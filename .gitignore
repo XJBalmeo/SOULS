@@ -1,0 +1,17 @@
+# Only the game itself goes to GitHub. Everything else stays on this PC.
+/*
+!/.gitignore
+!/index.html
+!/style.css
+!/js/
+!/sprites/
+!/levels/
+
+# Personal-use-only font (licence)
+sprites/FONTS/
+
+# Art the game does not load
+*.ase
+sprites/dim.png
+sprites/HERO/HERO_*.png
+sprites/ENEMIES/DEATHS_SHADOW/

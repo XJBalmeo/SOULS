@@ -1,33 +1,33 @@
 // Knight spawn (owner 2026-11-15): every time GameScene starts (New Game,
-// Continue, respawn, Retry) a beam comes down (sprites/HERO/BEAM.png, frames
+// Continue, respawn, Retry) a beam comes down (SPRITES/HERO/BEAM.png, frames
 // of 100x300 with the same bottom pixel row as the knight's 100x100 frame),
-// turns into NEW_SPAWN.png, then idle. Only then does the player get control,
+// turns into FACELESS_SPAWN.png, then idle. Only then does the player get control,
 // and at that moment the camera pans smoothly from its spawn framing to the
 // knight's centre.
-// After a death (not New Game / Continue / Retry) NEW_RESPAWN.png is used
+// After a death (not New Game / Continue / Retry) FACELESS_RESPAWN.png is used
 // instead: 25 full-screen frames of 512x288 that continue from the last YOU
 // DIED frame and end on the knight's spawn pose, drawn where the spawn camera
 // framing puts him, so the cut to the game and idle is seamless.
 const SPAWN_CONFIG = {
   beamFrameMs: 60,      // BEAM.png, 7 frames
-  spawnFrameMs: 100,    // NEW_SPAWN.png, 6 frames
-  // The screen shakes while NEW_SPAWN shows frames spawnShakeFrom to
+  spawnFrameMs: 100,    // FACELESS_SPAWN.png, 6 frames
+  // The screen shakes while FACELESS_SPAWN shows frames spawnShakeFrom to
   // spawnShakeTo (1-based, owner 2026-11-16: frames 2-4). Intensity is a
   // fraction of the screen size (0.004 of 1280 px = about 5 screen px).
   spawnShakeFrom: 2,
   spawnShakeTo: 4,
   spawnShakeIntensity: 0.004,
-  // NEW_RESPAWN.png, 25 full-screen frames (owner 2026-11-15): every frame
+  // FACELESS_RESPAWN.png, 25 full-screen frames (owner 2026-11-15): every frame
   // respawnFrameMs, the second-to-last respawnSecondLastMs, the last as long
-  // as frame 1 of NEW_DOWN (1000 / HURT_CONFIG.downFrameRate).
+  // as frame 1 of FACELESS_DOWN (1000 / HURT_CONFIG.downFrameRate).
   respawnFrameMs: 100,
   respawnSecondLastMs: 500,
   respawnUndimMs: 300,  // the black fades away during the last 300 ms of the second-to-last frame
   // Camera during the spawn: it looks this many px to the right of the
   // knight (positive = knight left of centre). Adjustable.
   // 55 puts the in-game beam (BEAM.png column x 30-67 of the knight frame) on
-  // the same screen column as sprites/menu_beam.png (x 181-218 of 512), and
-  // NEW_RESPAWN.png's last frame draws the knight at this same spot.
+  // the same screen column as SPRITES/MENU_BEAM.png (x 181-218 of 512), and
+  // FACELESS_RESPAWN.png's last frame draws the knight at this same spot.
   cameraLookRightPx: 55,
   centerPanMs: 800,     // smooth pan to the knight's centre after the spawn
   centerPanEase: "Sine.easeInOut",
@@ -38,9 +38,9 @@ const SPAWN_CONFIG = {
 
 const Spawn = {
   preload(scene) {
-    scene.load.spritesheet("hero_beam", "sprites/HERO/BEAM.png?v=" + Date.now(), { frameWidth: 100, frameHeight: 300 });
-    scene.load.spritesheet("hero_respawn", "sprites/HERO/NEW_RESPAWN.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
-    scene.load.spritesheet("hero_spawn", "sprites/HERO/NEW_SPAWN.png?v=" + Date.now(), { frameWidth: 100, frameHeight: 100 });
+    scene.load.spritesheet("hero_beam", "SPRITES/HERO/BEAM.png?v=" + Date.now(), { frameWidth: 100, frameHeight: 300 });
+    scene.load.spritesheet("hero_respawn", "SPRITES/HERO/FACELESS_RESPAWN.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
+    scene.load.spritesheet("hero_spawn", "SPRITES/HERO/FACELESS_SPAWN.png?v=" + Date.now(), { frameWidth: 100, frameHeight: 100 });
   },
 
   createAnims(scene) {
@@ -48,7 +48,7 @@ const Spawn = {
     scene.createAnimOnce({ key: "beam", frames: scene.anims.generateFrameNumbers("hero_beam"), frameRate: 1000 / C.beamFrameMs, repeat: 0 });
     const respawnFrames = scene.anims.generateFrameNumbers("hero_respawn");
     const n = respawnFrames.length;
-    const lastMs = Math.round(1000 / HURT_CONFIG.downFrameRate); // NEW_DOWN frame 1
+    const lastMs = Math.round(1000 / HURT_CONFIG.downFrameRate); // FACELESS_DOWN frame 1
     scene.createAnimOnce({
       key: "respawn",
       frames: respawnFrames.map((f, i) => ({
@@ -143,7 +143,7 @@ const Spawn = {
     });
   },
 
-  // Shakes the camera from the moment NEW_SPAWN shows frame spawnShakeFrom
+  // Shakes the camera from the moment FACELESS_SPAWN shows frame spawnShakeFrom
   // until it leaves frame spawnShakeTo (tied to the frames, not a timer).
   shakeDuringSpawn(scene) {
     const C = SPAWN_CONFIG;

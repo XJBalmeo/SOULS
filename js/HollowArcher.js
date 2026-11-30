@@ -26,7 +26,7 @@ const ARCHER_CONFIG = {
 const HollowArcher = {
   preload(scene) {
     const frame = { frameWidth: 100, frameHeight: 100 };
-    const dir = "sprites/ENEMIES/FAMINE/";
+    const dir = "SPRITES/ENEMIES/FAMINE/";
     scene.load.spritesheet("archer_idle", dir + "ARCHER_IDLE.png", frame);
     scene.load.spritesheet("archer_draw", dir + "ARCHER_DRAW.png", frame);
     scene.load.spritesheet("archer_release", dir + "ARCHER_RELEASE.png", frame);

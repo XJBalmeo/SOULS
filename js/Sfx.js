@@ -9,7 +9,7 @@ const SFX_KEYS = [
 const Sfx = {
   preload(scene) {
     SFX_KEYS.forEach((key) => {
-      if (!scene.cache.audio.exists(key)) scene.load.audio(key, "sprites/SFX/" + key + ".wav");
+      if (!scene.cache.audio.exists(key)) scene.load.audio(key, "SPRITES/SFX/" + key.toUpperCase() + ".wav");
     });
   },
 

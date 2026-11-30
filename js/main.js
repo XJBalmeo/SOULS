@@ -23,7 +23,7 @@ const game = new Phaser.Game(config);
 
 // The game is only played in fullscreen. Whenever the window is not
 // fullscreen (at load, on the menu, in a run, on the death screen) the
-// sprites/pause.png overlay covers the page; clicking it enters fullscreen.
+// SPRITES/PAUSE.png overlay covers the page; clicking it enters fullscreen.
 // Leaving fullscreen mid-run opens the pause menu under the overlay (or just
 // pauses the game when the menu can't open, for example while dying); the
 // click then returns to the pause menu, or resumes if no menu was opened.

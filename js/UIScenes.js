@@ -1,8 +1,8 @@
 // Menu, pause, settings and credits scenes for SOULS (Famine v0.1 Foundation).
 
-// Animated title logo: sprites/title.png, 5 frames of 177x39.
+// Animated title logo: SPRITES/TITLE.png, 5 frames of 177x39.
 // Frames 1-3 loop on the menu. New Game / Continue (owner 2026-11-15):
-// fullscreen, wait beamDelayMs, sprites/menu_beam.png plays over the whole
+// fullscreen, wait beamDelayMs, SPRITES/MENU_BEAM.png plays over the whole
 // screen, then title frames 4-5, a pause of lastFrameHoldMs on frame 5, then
 // the game starts (where the beam comes down on the same screen column).
 const TITLE_CONFIG = {
@@ -15,20 +15,20 @@ const TITLE_CONFIG = {
   backgroundDim: 0.5892, // black over the menu background: 0 = no dim, 1 = full black
 };
 
-// Knight hit reaction (sprites/HERO/NEW_HURT.png, NEW_DOWN.png).
+// Knight hit reaction (SPRITES/HERO/FACELESS_HURT.png, FACELESS_DOWN.png).
 const HURT_CONFIG = {
   knockbackX: 90, // sideways push on a hit, px/s (was 200)
   knockbackUp: 90, // upward hop on a hit, px/s (was 200)
-  hurtFrameRate: 14, // NEW_HURT: 7 frames -> 0.5 s
-  downFrameRate: 5, // NEW_DOWN: 2 frames (0.2 s each), ends holding the ground frame
+  hurtFrameRate: 14, // FACELESS_HURT: 7 frames -> 0.5 s
+  downFrameRate: 5, // FACELESS_DOWN: 2 frames (0.2 s each), ends holding the ground frame
 };
 
-// YOU DIED screen (sprites/HERO/YOU DIED.png: 15 frames of 512x288, scaled to fill the screen).
+// YOU DIED screen (SPRITES/HERO/YOU_DIED.png: 15 frames of 512x288, scaled to fill the screen).
 const DEATH_CONFIG = {
   // Dim layer while the knight collapses: everything except the knight and
   // Death goes dark; the HUD bars darken by tint (owner 2026-11-14).
   dimAlpha: 0.8, // 80 % dark
-  dimMs: 800, // fade-in time of the dim, starting with NEW_DOWN
+  dimMs: 800, // fade-in time of the dim, starting with FACELESS_DOWN
   dimDepth: 30, // above every world object (foreground tiles are 20); knight and Death go above it
   toBlackMs: 1000, // on death: the knight lies on the last down frame while the dim goes 80 % -> black
   firstFramesMs: 150, // YOU DIED frames 1-6 last this long each
@@ -40,7 +40,7 @@ const DEATH_CONFIG = {
 
 // UI text is drawn from images (owner 2026-11-18), not from a font: the
 // Knight Warrior font is personal-use only, so the game no longer loads it.
-// tools/art/ui_text.py renders every UI string into sprites/UI_TEXT/ui_text.png
+// tools/art/ui_text.py renders every UI string into SPRITES/UI_TEXT/UI_TEXT.png
 // (a Phaser atlas whose frame names are "size|colour|text"). A new or changed
 // string must be added there and the script run again.
 class TextImage extends Phaser.GameObjects.Image {
@@ -244,7 +244,7 @@ class BootScene extends Phaser.Scene {
   }
   preload() {
     const v = "?v=" + Date.now();
-    this.load.atlas("ui_text", "sprites/UI_TEXT/ui_text.png" + v, "sprites/UI_TEXT/ui_text.json" + v);
+    this.load.atlas("ui_text", "SPRITES/UI_TEXT/UI_TEXT.png" + v, "SPRITES/UI_TEXT/UI_TEXT.json" + v);
   }
   create() {
     this.scene.start("MenuScene");
@@ -256,9 +256,9 @@ class MenuScene extends Phaser.Scene {
     super("MenuScene");
   }
   preload() {
-    this.load.image("menu_bg", "levels/famine/FARBACKGROUND_LEVEL1.png");
-    this.load.spritesheet("title", "sprites/title.png", { frameWidth: 177, frameHeight: 39 });
-    this.load.spritesheet("menu_beam", "sprites/menu_beam.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
+    this.load.image("menu_bg", "LEVELS/FAMINE/FARBACKGROUND_LEVEL1.png");
+    this.load.spritesheet("title", "SPRITES/TITLE.png", { frameWidth: 177, frameHeight: 39 });
+    this.load.spritesheet("menu_beam", "SPRITES/MENU_BEAM.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
   }
   create() {
     const { width, height } = this.scale;
@@ -403,7 +403,7 @@ class DeathScene extends Phaser.Scene {
   constructor() {
     super("DeathScene");
   }
-  // data.facingLeft: the knight went down facing left -> YOU DIED MIRROR.png.
+  // data.facingLeft: the knight went down facing left -> YOU_DIED_MIRROR.png.
   create(data = {}) {
     const { width, height } = this.scale;
     const key = data.facingLeft ? "you_died_mirror" : "you_died";
@@ -448,7 +448,7 @@ class PauseScene extends Phaser.Scene {
   resumeGame() {
     // The game resumes in fullscreen. If the window left fullscreen and the
     // browser refuses to re-enter (Esc is not a user gesture), it waits behind
-    // the pause.png overlay, whose click re-enters fullscreen and resumes.
+    // the PAUSE.png overlay, whose click re-enters fullscreen and resumes.
     this.scene.stop();
     UI.enterFullscreen().then((ok) => {
       if (!game.scene.isPaused("GameScene")) return;

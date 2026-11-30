@@ -1,5 +1,5 @@
 // Parry Death (M1.4A): the once-per-campaign encounter on the first fatal hit.
-// The knight is downed, then Death plays (owner's sprites/DEATHS/DEATH.png,
+// The knight is downed, then Death plays (owner's SPRITES/DEATHS/DEATH.png,
 // owner 2026-11-18): 19 full-screen frames of 512x288 centred on the knight.
 //   frames 1-13   100 ms   skeletal hands summon the scythe   DEATH_APPROACH
 //   frames 14-16   80 ms   the spin, looped a random number of frames,
@@ -41,7 +41,7 @@ const PARRY_DEATH_CONFIG = {
   pushbackVelocityX: 220,
   calmExtraMs: 1000,     // enemies near the knight stay calm this long after the protection ends
   // After a successful parry: one of the owner's full-screen images
-  // (sprites/DEATHS/1.png to 5.png), picked at random.
+  // (SPRITES/DEATHS/1.png to 5.png), picked at random.
   victoryImages: [1, 2, 3, 4, 5].map((n) => "death_defied_" + n),
   // It appears with the white flash at the end of the success freeze.
   victoryHoldMs: 1000,   // fully visible
@@ -52,10 +52,10 @@ const PARRY_DEATH_CONFIG = {
 
 const ParryDeath = {
   preload(scene) {
-    scene.load.spritesheet("death_scythe", "sprites/DEATHS/DEATH.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
-    scene.load.image("death_crack", "sprites/DEATHS/crack.png?v=" + Date.now()); // 80 % black with glass cracks
+    scene.load.spritesheet("death_scythe", "SPRITES/DEATHS/DEATH.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
+    scene.load.image("death_crack", "SPRITES/DEATHS/CRACK.png?v=" + Date.now()); // 80 % black with glass cracks
     PARRY_DEATH_CONFIG.victoryImages.forEach((key) =>
-      scene.load.image(key, "sprites/DEATHS/" + key.replace("death_defied_", "") + ".png?v=" + Date.now()));
+      scene.load.image(key, "SPRITES/DEATHS/" + key.replace("death_defied_", "") + ".png?v=" + Date.now()));
   },
 };
 

@@ -1,13 +1,13 @@
 // Knight guard (owner 2026-11-14): right mouse button.
-// - Press: parry (sprites/HERO/NEW_PARRY.png, all frames). During the parry
+// - Press: parry (SPRITES/HERO/FACELESS_PARRY.png, all frames). During the parry
 //   window a melee hit from the front is cancelled and the attacker is
 //   stunned; an arrow from the front is deflected back.
-// - Hold: block (frame 1 of NEW_PARRY.png held). Hits from the front deal
+// - Hold: block (frame 1 of FACELESS_PARRY.png held). Hits from the front deal
 //   20 % damage. A parry that has ended turns into a block while still held.
 // - Parries have a cooldown; a press during the cooldown only blocks.
 // The same press parries Death's scythe (see ParryDeath.js).
 const GUARD_CONFIG = {
-  parryFrameMs: [60, 80, 160], // NEW_PARRY frames 1-3
+  parryFrameMs: [60, 80, 160], // FACELESS_PARRY frames 1-3
   parryWindowMs: 200,          // from the press: hits in this time are parried
   parryCooldownMs: 400,        // from one parry to the next
   blockDamageTaken: 0.2,       // 80 % less damage while blocking

@@ -19,100 +19,100 @@ class GameScene extends Phaser.Scene {
     super("GameScene");
   }
   preload() {
-    this.load.spritesheet("hero_idle", "sprites/HERO/NEW_IDLE.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_idle", "SPRITES/HERO/FACELESS_IDLE.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_run", "sprites/HERO/NEW_RUN.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_run", "SPRITES/HERO/FACELESS_RUN.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_jump", "sprites/HERO/NEW_JUMP.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_jump", "SPRITES/HERO/FACELESS_JUMP.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_roll", "sprites/HERO/NEW_ROLL.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_roll", "SPRITES/HERO/FACELESS_ROLL.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_attack", "sprites/HERO/NEW_ATTACK.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_attack", "SPRITES/HERO/FACELESS_ATTACK.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_climb", "sprites/HERO/NEW_CLIMB.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_climb", "SPRITES/HERO/FACELESS_CLIMB.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_crouch", "sprites/HERO/NEW_CROUCH.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_crouch", "SPRITES/HERO/FACELESS_CROUCH.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_hurt", "sprites/HERO/NEW_HURT.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_hurt", "SPRITES/HERO/FACELESS_HURT.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
     Spawn.preload(this);
-    this.load.spritesheet("hero_parry", "sprites/HERO/NEW_PARRY.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_parry", "SPRITES/HERO/FACELESS_PARRY.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("hero_down", "sprites/HERO/NEW_DOWN.png?v=" + Date.now(), {
+    this.load.spritesheet("hero_down", "SPRITES/HERO/FACELESS_DOWN.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
     // Full-screen death animation: 15 frames of 512x288 (the camera's view size).
-    this.load.spritesheet("you_died", "sprites/HERO/YOU%20DIED.png?v=" + Date.now(), {
+    this.load.spritesheet("you_died", "SPRITES/HERO/YOU_DIED.png?v=" + Date.now(), {
       frameWidth: 512,
       frameHeight: 288,
     });
     // Same animation for a knight who went down facing left.
-    this.load.spritesheet("you_died_mirror", "sprites/HERO/YOU%20DIED%20MIRROR.png?v=" + Date.now(), {
+    this.load.spritesheet("you_died_mirror", "SPRITES/HERO/YOU_DIED_MIRROR.png?v=" + Date.now(), {
       frameWidth: 512,
       frameHeight: 288,
     });
-    this.load.spritesheet("rat_walk", "sprites/ENEMIES/FAMINE/RAT_WALK.png", {
+    this.load.spritesheet("rat_walk", "SPRITES/ENEMIES/FAMINE/RAT_WALK.png", {
       frameWidth: 100,
       frameHeight: 100,
     });
-    this.load.spritesheet("rat_run", "sprites/ENEMIES/FAMINE/RAT_RUN.png", {
+    this.load.spritesheet("rat_run", "SPRITES/ENEMIES/FAMINE/RAT_RUN.png", {
       frameWidth: 100,
       frameHeight: 100,
     });
     this.load.spritesheet(
       "rat_attack",
-      "sprites/ENEMIES/FAMINE/RAT_ATTACK.png",
+      "SPRITES/ENEMIES/FAMINE/RAT_ATTACK.png",
       { frameWidth: 100, frameHeight: 100 },
     );
     HollowArcher.preload(this);
     Starved.preload(this);
     ParryDeath.preload(this);
     Sfx.preload(this);
-    this.load.json("famine_ldtk", "levels/famine/FAMINE.ldtk?v=" + Date.now());
+    this.load.json("famine_ldtk", "LEVELS/FAMINE/FAMINE.ldtk?v=" + Date.now());
     this.load.spritesheet(
       "famine_tiles",
-      "levels/famine/TILES_LEVEL1.png?v=" + Date.now(),
+      "LEVELS/FAMINE/TILES_LEVEL1.png?v=" + Date.now(),
       { frameWidth: 16, frameHeight: 16, spacing: 1 },
     );
     this.load.spritesheet(
       "famine_ledges",
-      "levels/famine/LEDGES_LEVEL1.png?v=" + Date.now(),
+      "LEVELS/FAMINE/LEDGES_LEVEL1.png?v=" + Date.now(),
       { frameWidth: 16, frameHeight: 16, spacing: 1 }
     );
     this.load.spritesheet(
       "famine_ropes",
-      "levels/famine/ROPES_LEVEL1.png?v=" + Date.now(),
+      "LEVELS/FAMINE/ROPES_LEVEL1.png?v=" + Date.now(),
       { frameWidth: 16, frameHeight: 16, spacing: 1 }
     );
     this.load.image(
       "famine_far_bg",
-      "levels/famine/FARBACKGROUND_LEVEL1.png?v=" + Date.now(),
+      "LEVELS/FAMINE/FARBACKGROUND_LEVEL1.png?v=" + Date.now(),
     );
-    this.load.image("hud_bar", "sprites/HERO/HEALTH_BAR.png?v=" + Date.now());
-    this.load.image("hud_hp", "sprites/HERO/HEALTH.png?v=" + Date.now());
-    this.load.image("hud_delay", "sprites/HERO/DELAY.png?v=" + Date.now());
-    this.load.image("hud_stamina", "sprites/HERO/STAMINA.png?v=" + Date.now());
+    this.load.image("hud_bar", "SPRITES/HERO/HEALTH_BAR.png?v=" + Date.now());
+    this.load.image("hud_hp", "SPRITES/HERO/HEALTH.png?v=" + Date.now());
+    this.load.image("hud_delay", "SPRITES/HERO/DELAY.png?v=" + Date.now());
+    this.load.image("hud_stamina", "SPRITES/HERO/STAMINA.png?v=" + Date.now());
   }
-  // data.respawn: restarted after a death (YOU DIED) -> NEW_RESPAWN instead of the beam.
+  // data.respawn: restarted after a death (YOU DIED) -> FACELESS_RESPAWN instead of the beam.
   create(data = {}) {
     this.respawnAfterDeath = !!data.respawn;
     // Phaser hands the last data to the next scene.start() that passes none
@@ -397,7 +397,7 @@ class GameScene extends Phaser.Scene {
       if (!event.repeat) this.requestPause();
     };
     // P pauses (owner 2026-11-16). Esc also leaves fullscreen in a real
-    // browser, which opens the pause menu behind the pause.png overlay.
+    // browser, which opens the pause menu behind the PAUSE.png overlay.
     this.input.keyboard.on("keydown-P", openPause);
     this.input.keyboard.on("keydown-ESC", openPause);
     if (DEBUG_CONFIG.instantDeathKey) {
@@ -500,7 +500,7 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.setZoom(2.5);
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.player.setCollideWorldBounds(true);
-    Spawn.start(this); // beam -> NEW_SPAWN -> idle, then control and the camera centres
+    Spawn.start(this); // beam -> FACELESS_SPAWN -> idle, then control and the camera centres
     if (UI.overlayVisible()) this.scene.pause();
   }
   generateWorld(ldtkData) {
@@ -851,7 +851,7 @@ class GameScene extends Phaser.Scene {
     enemy.setTint(0xff0000);
     this.time.delayedCall(200, () => enemy.destroy());
   }
-  // Fatal hit: the hurt reaction, then the collapse (NEW_DOWN), then the
+  // Fatal hit: the hurt reaction, then the collapse (FACELESS_DOWN), then the
   // full-screen YOU DIED animation, which respawns at the checkpoint.
   // knightDown: a failed parry; the knight already lies on the ground under the dim.
   die({ knightDown = false } = {}) {
@@ -908,7 +908,7 @@ class GameScene extends Phaser.Scene {
     else toBlack();
   }
   // Death parried: the dim is swapped for the owner's crack screen
-  // (sprites/DEATHS/crack.png, already 80 % black) over the visible area.
+  // (SPRITES/DEATHS/CRACK.png, already 80 % black) over the visible area.
   replaceDimWithCrack() {
     if (this.deathDimTween) this.deathDimTween.stop();
     if (this.deathDim) this.deathDim.destroy();
@@ -937,7 +937,7 @@ class GameScene extends Phaser.Scene {
     p.anims.play("hurt");
     p.anims.chain("down");
     const onComplete = (anim) => {
-      if (anim.key === "hurt") this.startDeathDim(); // the dim starts with NEW_DOWN
+      if (anim.key === "hurt") this.startDeathDim(); // the dim starts with FACELESS_DOWN
       if (anim.key !== "down") return;
       p.off("animationcomplete", onComplete);
       if (onDown) onDown();

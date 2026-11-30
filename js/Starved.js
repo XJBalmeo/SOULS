@@ -21,7 +21,7 @@ const STARVED_CONFIG = {
 const Starved = {
   preload(scene) {
     const frame = { frameWidth: 100, frameHeight: 100 };
-    const dir = "sprites/ENEMIES/FAMINE/";
+    const dir = "SPRITES/ENEMIES/FAMINE/";
     ["walk", "windup", "lunge", "ground", "death"].forEach((name) => {
       scene.load.spritesheet("starved_" + name, dir + "STARVED_" + name.toUpperCase() + ".png", frame);
     });

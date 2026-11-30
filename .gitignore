@@ -4,14 +4,13 @@
 !/index.html
 !/style.css
 !/js/
-!/sprites/
-!/levels/
+!/SPRITES/
+!/LEVELS/
 
 # Personal-use-only font (licence)
-sprites/FONTS/
+SPRITES/FONTS/
 
 # Art the game does not load
 *.ase
-sprites/dim.png
-sprites/HERO/HERO_*.png
-sprites/ENEMIES/DEATHS_SHADOW/
+SPRITES/DIM.png
+SPRITES/ENEMIES/DEATHS_SHADOW/

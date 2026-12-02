@@ -148,7 +148,7 @@ const CarrionCrow = {
     });
     crow.setVelocity(Math.cos(ang) * C.diveSpeed, Math.sin(ang) * C.diveSpeed);
     crow.anims.play("crow_dive");
-    Sfx.play(scene, "lunge_whoosh", 0.7);
+    Sfx.playVaried(scene, "crow_swoosh", 0.72, 120, 120);
   },
 
   update(scene, time) {
@@ -227,6 +227,7 @@ const CarrionCrow = {
         crow.setVelocity(0, 0);
         crow.setData("state", "telegraph");
         crow.anims.play("crow_telegraph");
+        Sfx.playVaried(scene, "crow_shriek", 0.65, 100, 220);
       }
     });
   },

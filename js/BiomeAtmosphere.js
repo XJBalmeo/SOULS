@@ -1,6 +1,7 @@
-// Famine atmospheric layers: mid-ground ruined aqueduct parallax, brick interior
-// walls with recessed Gothic windows, architectural props, flickering braziers
-// & torches with additive light halos, ambient ash motes, and hit spark bursts.
+// Famine atmospheric layers (Option A): mid-ground ruined Gothic skyline parallax,
+// RenderTexture-batched stratified stone interior walls, moonlit lancet windows with
+// diagonal pixel light shafts, architectural reliefs/props, flickering braziers & torches,
+// drifting ash/mist, and combat slash/parry/dust VFX.
 const BiomeAtmosphere = {
   preload(scene) {
     const v = "?v=" + Date.now();
@@ -25,6 +26,12 @@ const BiomeAtmosphere = {
       frameRate: 9,
       repeat: -1,
     });
+    scene.createAnimOnce({
+      key: "hero_slash_arc",
+      frames: [0, 1, 2].map((i) => ({ key: "famine_props", frame: "slash_arc_" + i })),
+      frameRate: 24,
+      repeat: 0,
+    });
 
     const vp = scene.viewport;
     scene.midBg = scene.add
@@ -38,6 +45,7 @@ const BiomeAtmosphere = {
 
     scene.lightHalos = [];
     scene.emberSources = [];
+    scene.mistWisps = [];
     scene.nextEmberAt = 0;
 
     // Lightweight drifting ash/spore motes in viewport space
@@ -64,63 +72,138 @@ const BiomeAtmosphere = {
     }
   },
 
-  renderRoomDecor(scene, decor, offsetX, offsetY) {
+  // Batches static interior brick walls, pilasters, arches, windows, and static stone props
+  // into a single RenderTexture per room to cut display-object count dramatically.
+  renderRoomDecor(scene, decor, offsetX, offsetY, roomW = 800, roomH = 800) {
     if (!decor) return;
     const padRows = decor.padRows || 0;
     const windows = decor.windows || [];
+    const hasTopDado = scene.textures.get("famine_props").has("bg_wall_top_0");
 
     const inWindow = (col, row) =>
       windows.some(
         (w) => col >= w.col && col < w.col + w.wCols && row >= w.row && row < w.row + w.hRows,
       );
 
-    // 1. Interior brick wall panels (16x16 sub-tiles), leaving Gothic window footprints clear
+    // Scratch sprite reused across RenderTexture stamps (never added to scene display list)
+    const stamp = scene.make.image({ key: "famine_props", frame: "bg_wall_q0", add: false });
+    const rt = scene.add.renderTexture(offsetX, offsetY, roomW, roomH).setOrigin(0, 0).setDepth(-3);
+    const drawFrame = (frameName, worldX, worldY, ox = 0, oy = 0, alpha = 1) => {
+      stamp.setFrame(frameName);
+      stamp.setOrigin(ox, oy);
+      stamp.setAlpha(alpha);
+      rt.draw(stamp, worldX - offsetX, worldY - offsetY);
+    };
+
+    // 1. Stratified interior stone walls (dark vault ceiling -> mid ashlar -> chamfered dado plinth)
     for (const [c0, r0, c1, r1] of decor.bgRects || []) {
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
           if (inWindow(c, r)) continue;
-          const q = "bg_wall_q" + ((r & 1) * 2 + (c & 1));
-          scene.add
-            .image(offsetX + c * 16, offsetY + (padRows + r) * 16, "famine_props", q)
-            .setOrigin(0, 0)
-            .setDepth(-3)
-            .setAlpha(0.82);
+          let frame;
+          if (hasTopDado && r <= r0 + 1) {
+            frame = "bg_wall_top_" + (c & 1);
+          } else if (hasTopDado && r >= r1 - 1) {
+            frame = "bg_wall_dado_" + (c & 1);
+          } else {
+            frame = "bg_wall_q" + ((r & 1) * 2 + (c & 1));
+          }
+          drawFrame(frame, offsetX + c * 16, offsetY + (padRows + r) * 16, 0, 0, 1);
+        }
+      }
+      // Optional Gothic pilaster ribs along tall halls (strictly opaque)
+      if (decor.pilasterCols) {
+        for (const pc of decor.pilasterCols) {
+          if (pc < c0 || pc > c1) continue;
+          for (let r = r0; r <= r1; r++) {
+            drawFrame("bg_pilaster", offsetX + pc * 16, offsetY + (padRows + r) * 16, 0, 0, 1);
+          }
         }
       }
     }
 
-    // 2. Gothic window frames + cool ruined-city moonlight wash
+    // 1b. Recessed Gothic blind arches stamped flush onto interior stone walls
+    if (scene.textures.get("famine_props").has("wall_arch_recess")) {
+      for (const wa of decor.wallArches || []) {
+        const wx = offsetX + wa.col * 16;
+        const wy = offsetY + (padRows + wa.floorRow) * 16;
+        drawFrame("wall_arch_recess", wx, wy, 0, 1, 1);
+      }
+    }
+
+    // 1c. Sealed vestibule doorway backing behind left/right room transitions
+    if (scene.textures.get("famine_props").has("portal_backing")) {
+      for (const pt of decor.portals || []) {
+        const px = offsetX + pt.col * 16;
+        const py = offsetY + (padRows + pt.floorRow) * 16;
+        drawFrame("portal_backing", px, py, 0, 1, 1);
+      }
+    }
+
+    // 2. Gothic window frames (baked into room backdrop) + live moonlight shafts & glow halos
     for (const w of windows) {
       const wx = offsetX + w.col * 16;
       const wy = offsetY + (padRows + w.row) * 16;
-      scene.add
-        .image(wx, wy, "famine_props", "bg_window_gothic")
-        .setOrigin(0, 0)
-        .setDepth(-2);
+      drawFrame("bg_window_gothic", wx, wy, 0, 0, 1);
+
       const halo = scene.add
         .image(wx + 24, wy + 34, "famine_props", "glow_teal")
         .setDepth(-1)
-        .setScale(1.15)
-        .setAlpha(0.18)
+        .setScale(1.16)
+        .setAlpha(0.22)
         .setBlendMode(Phaser.BlendModes.ADD);
-      scene.lightHalos.push({ sprite: halo, baseAlpha: 0.18, amp: 0.04, baseScale: 1.15, phase: wx * 0.01 });
+      scene.lightHalos.push({ sprite: halo, baseAlpha: 0.22, amp: 0.04, baseScale: 1.16, phase: wx * 0.01 });
+
+      if (decor.moonbeams && scene.textures.get("famine_props").has("moonbeam")) {
+        scene.add
+          .image(wx + 2, wy + 4, "famine_props", "moonbeam")
+          .setOrigin(0, 0)
+          .setDepth(13)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0.5);
+      }
     }
 
-    // 3. Architectural props & animated light sources
+    // 2b. Full ceiling-to-floor fluted Gothic columns (no floating shafts)
+    if (scene.textures.get("famine_props").has("pillar_shaft")) {
+      for (const fp of decor.fullPillars || []) {
+        const px = offsetX + fp.col * 16 - 2;
+        const topY = offsetY + (padRows + fp.topRow) * 16;
+        const floorY = offsetY + (padRows + fp.floorRow) * 16;
+        for (let sy = topY + 14; sy < floorY - 14; sy += 28) {
+          drawFrame("pillar_shaft", px + 2, Math.min(sy, floorY - 32), 0, 0, 1);
+        }
+        drawFrame("pillar_capital", px, topY, 0, 0, 1);
+        drawFrame("pillar_base", px, floorY, 0, 1, 1);
+      }
+    }
+
+    // 2c. Carved Gothic transition portals framing entrance/exit thresholds
+    if (scene.textures.get("famine_props").has("portal_arch_l")) {
+      for (const pt of decor.portals || []) {
+        if (pt.jamb === false) continue;
+        const px = offsetX + pt.col * 16;
+        const py = offsetY + (padRows + pt.floorRow) * 16;
+        drawFrame(pt.side === "right" ? "portal_arch_r" : "portal_arch_l", px, py, 0, 1, 1);
+      }
+    }
+
+    // 3. Static architectural props (stamped into backdrop) vs animated braziers/torches/foreground props
     for (const p of decor.props || []) {
       const px = offsetX + p.col * 16;
+      const yOff = p.yOffset || 0;
       if (p.type === "brazier") {
         const fy = offsetY + (padRows + p.floorRow) * 16;
         const spr = scene.add.sprite(px + 12, fy, "famine_props", "brazier_0").setOrigin(0.5, 1).setDepth(4);
         spr.play("brazier_burn");
         const halo = scene.add
-          .image(px + 12, fy - 20, "famine_props", "glow_warm")
+          .image(px + 12, fy - 22, "famine_props", "glow_warm")
           .setDepth(14)
-          .setScale(1.25)
+          .setScale(1.2)
           .setAlpha(0.36)
           .setBlendMode(Phaser.BlendModes.ADD);
-        scene.lightHalos.push({ sprite: halo, baseAlpha: 0.36, amp: 0.09, baseScale: 1.25, phase: px * 0.03 });
-        scene.emberSources.push({ x: px + 12, y: fy - 22 });
+        scene.lightHalos.push({ sprite: halo, baseAlpha: 0.36, amp: 0.08, baseScale: 1.2, phase: px * 0.03 });
+        scene.emberSources.push({ x: px + 12, y: fy - 24 });
       } else if (p.type === "torch") {
         const ty = offsetY + (padRows + p.topRow) * 16;
         const spr = scene.add.sprite(px + 8, ty, "famine_props", "torch_0").setOrigin(0.5, 0).setDepth(4);
@@ -128,33 +211,94 @@ const BiomeAtmosphere = {
         const halo = scene.add
           .image(px + 8, ty + 8, "famine_props", "glow_warm")
           .setDepth(14)
-          .setScale(0.95)
-          .setAlpha(0.30)
+          .setScale(0.9)
+          .setAlpha(0.28)
           .setBlendMode(Phaser.BlendModes.ADD);
-        scene.lightHalos.push({ sprite: halo, baseAlpha: 0.30, amp: 0.08, baseScale: 0.95, phase: px * 0.05 });
+        scene.lightHalos.push({ sprite: halo, baseAlpha: 0.28, amp: 0.07, baseScale: 0.9, phase: px * 0.05 });
         scene.emberSources.push({ x: px + 8, y: ty + 6 });
-      } else if (p.floorRow !== undefined) {
+      } else if (p.type === "mist_wisp") {
         const fy = offsetY + (padRows + p.floorRow) * 16;
-        const depth = p.type === "grate_sewer" ? -1 : 3;
-        scene.add.image(px, fy, "famine_props", p.type).setOrigin(0, 1).setDepth(depth);
+        const m = scene.add
+          .image(px, fy - 10, "famine_props", "mist_wisp")
+          .setDepth(12)
+          .setAlpha(0.24);
+        scene.mistWisps.push({ sprite: m, baseX: px, phase: px * 0.02 });
+      } else if (p.floorRow !== undefined) {
+        const fy = offsetY + (padRows + p.floorRow) * 16 + yOff;
+        drawFrame(p.type, px, fy, 0, 1, 1);
       } else if (p.topRow !== undefined) {
-        const ty = offsetY + (padRows + p.topRow) * 16;
-        const depth = p.type === "bg_arch_wide" ? -2 : 3;
-        scene.add.image(px, ty, "famine_props", p.type).setOrigin(0, 0).setDepth(depth);
+        const ty = offsetY + (padRows + p.topRow) * 16 + yOff;
+        drawFrame(p.type, px, ty, 0, 0, 1);
       }
+    }
+
+    stamp.destroy();
+  },
+
+  spawnSlashArc(scene, player) {
+    if (!scene.textures.exists("famine_props")) return;
+    const dir = player.flipX ? -1 : 1;
+    const arc = scene.add
+      .sprite(player.x + dir * 24, player.y + 4, "famine_props", "slash_arc_0")
+      .setDepth(player.depth + 2)
+      .setFlipX(player.flipX)
+      .setAlpha(0.95);
+    arc.play("hero_slash_arc");
+    arc.once("animationcomplete", () => arc.destroy());
+  },
+
+  spawnParryRing(scene, x, y) {
+    if (!scene.textures.exists("famine_props")) return;
+    const ring = scene.add
+      .image(x, y, "famine_props", "parry_ring")
+      .setDepth(18)
+      .setScale(0.45)
+      .setAlpha(0.95)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    scene.tweens.add({
+      targets: ring,
+      scale: 1.35,
+      alpha: 0,
+      duration: 210,
+      ease: "Quad.easeOut",
+      onComplete: () => ring.destroy(),
+    });
+    BiomeAtmosphere.burstSparks(scene, x, y, 0xffe48a, 10);
+  },
+
+  spawnDustPuff(scene, x, y, count = 4) {
+    if (!scene.textures.exists("famine_props")) return;
+    for (let i = 0; i < count; i++) {
+      const vx = (Math.random() - 0.5) * 26;
+      const dot = scene.add
+        .image(x + (Math.random() - 0.5) * 8, y - 2, "famine_props", "particle_dot")
+        .setDepth(12)
+        .setTint(0x9ab299)
+        .setScale(0.85)
+        .setAlpha(0.65);
+      scene.tweens.add({
+        targets: dot,
+        x: dot.x + vx,
+        y: dot.y - (5 + Math.random() * 8),
+        alpha: 0,
+        scale: 0.25,
+        duration: 280,
+        onComplete: () => dot.destroy(),
+      });
     }
   },
 
-  burstSparks(scene, x, y, tint = 0xffe4a0) {
+  burstSparks(scene, x, y, tint = 0xffe4a0, count = 6) {
     if (!scene.textures.exists("famine_props")) return;
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.6;
-      const dist = 14 + Math.random() * 18;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+      const dist = 14 + Math.random() * 20;
       const dot = scene.add
         .image(x, y, "famine_props", "particle_dot")
         .setDepth(16)
         .setTint(tint)
-        .setScale(0.9);
+        .setScale(0.95)
+        .setBlendMode(Phaser.BlendModes.ADD);
       scene.tweens.add({
         targets: dot,
         x: x + Math.cos(ang) * dist,
@@ -188,6 +332,11 @@ const BiomeAtmosphere = {
         const wave = Math.sin(time * 0.007 + h.phase);
         h.sprite.setAlpha(h.baseAlpha + wave * h.amp);
         h.sprite.setScale(h.baseScale + wave * 0.04);
+      }
+    }
+    if (scene.mistWisps) {
+      for (const w of scene.mistWisps) {
+        w.sprite.x = w.baseX + Math.sin(time * 0.0009 + w.phase) * 14;
       }
     }
     if (scene.emberSources && scene.emberSources.length && time >= scene.nextEmberAt) {

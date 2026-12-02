@@ -4,6 +4,8 @@
   "rooms": [
     {
       "id": "Famine_Cathedral",
+      "role": "showcase",
+      "difficulty": 2,
       "width": 44,
       "height": 24,
       "floorL": 16,
@@ -24,43 +26,74 @@
         [31, 13, 15]
       ],
       "bgRects": [
-        [6, 3, 37, 15]
+        [0, 10, 5, 15],
+        [6, 3, 37, 15],
+        [38, 10, 43, 15]
       ],
+      "pilasterCols": [9, 17, 26, 34],
+      "moonbeams": true,
+      "useOptionATraversal": true,
       "windows": [
         { "col": 11, "row": 5, "wCols": 3, "hRows": 5 },
         { "col": 20, "row": 4, "wCols": 3, "hRows": 5 },
         { "col": 29, "row": 5, "wCols": 3, "hRows": 5 }
       ],
+      "portals": [
+        { "col": 0, "floorRow": 16, "side": "left" },
+        { "col": 41, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "wallArches": [
+        { "col": 11, "floorRow": 16 },
+        { "col": 29, "floorRow": 16 }
+      ],
+      "fullPillars": [
+        { "col": 7, "topRow": 3, "floorRow": 16 },
+        { "col": 35, "topRow": 3, "floorRow": 16 }
+      ],
       "props": [
-        { "type": "pillar_tall", "col": 8, "floorRow": 16 },
-        { "type": "pillar_tall", "col": 35, "floorRow": 16 },
-        { "type": "pillar_broken", "col": 16, "floorRow": 16 },
-        { "type": "statue_weeping", "col": 22, "floorRow": 16 },
-        { "type": "brazier", "col": 6, "floorRow": 16 },
-        { "type": "brazier", "col": 19, "floorRow": 16 },
-        { "type": "brazier", "col": 25, "floorRow": 16 },
-        { "type": "brazier", "col": 37, "floorRow": 16 },
-        { "type": "banner_tattered", "col": 9, "topRow": 4 },
-        { "type": "banner_tattered", "col": 34, "topRow": 4 },
-        { "type": "chain_seg", "col": 14, "topRow": 3 },
-        { "type": "chain_seg", "col": 14, "topRow": 5 },
-        { "type": "cage_hanging", "col": 14, "topRow": 7 },
-        { "type": "chain_seg", "col": 29, "topRow": 3 },
-        { "type": "chain_seg", "col": 29, "topRow": 5 },
-        { "type": "cage_hanging", "col": 29, "topRow": 7 },
-        { "type": "rubble_pile", "col": 14, "floorRow": 16 },
-        { "type": "rubble_pile", "col": 29, "floorRow": 16 }
+        { "type": "pillar_broken", "col": 15, "floorRow": 16 },
+        { "type": "altar_relief", "col": 19, "floorRow": 16 },
+        { "type": "brazier", "col": 9, "floorRow": 16 },
+        { "type": "brazier", "col": 18, "floorRow": 16 },
+        { "type": "brazier", "col": 24, "floorRow": 16 },
+        { "type": "brazier", "col": 33, "floorRow": 16 },
+        { "type": "torch", "col": 4, "topRow": 12 },
+        { "type": "torch", "col": 39, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 10, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 15, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 18, "topRow": 10, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 25, "topRow": 10, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 28, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 33, "topRow": 12, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 9, "topRow": 3 },
+        { "col": 9, "topRow": 3, "yOffset": 5, "type": "banner_tattered" },
+        { "type": "ceiling_ring", "col": 33, "topRow": 3 },
+        { "col": 33, "topRow": 3, "yOffset": 5, "type": "banner_tattered" },
+        { "type": "ceiling_ring", "col": 14, "topRow": 3 },
+        { "type": "chain_seg", "col": 14, "topRow": 3, "yOffset": 5 },
+        { "type": "chain_seg", "col": 14, "topRow": 5, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 14, "topRow": 7, "yOffset": 5 },
+        { "type": "ceiling_ring", "col": 28, "topRow": 3 },
+        { "type": "chain_seg", "col": 28, "topRow": 3, "yOffset": 5 },
+        { "type": "chain_seg", "col": 28, "topRow": 5, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 28, "topRow": 7, "yOffset": 5 },
+        { "type": "rubble_pile", "col": 13, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 27, "floorRow": 16 },
+        { "type": "mist_wisp", "col": 12, "floorRow": 16 },
+        { "type": "mist_wisp", "col": 22, "floorRow": 16 },
+        { "type": "mist_wisp", "col": 32, "floorRow": 16 }
       ],
       "enemies": [
-        { "type": "Rat", "col": 12, "floorRow": 16 },
-        { "type": "Starved", "col": 23, "floorRow": 16 },
-        { "type": "Rat", "col": 32, "floorRow": 16 },
+        { "type": "Rat", "col": 16, "floorRow": 16 },
+        { "type": "Starved", "col": 34, "floorRow": 16 },
         { "type": "HollowArcher", "col": 21, "floorRow": 10 },
-        { "type": "CarrionCrow", "col": 17, "row": 6 }
+        { "type": "CarrionCrow", "col": 31, "row": 7 }
       ]
     },
     {
       "id": "Famine_Aqueduct",
+      "role": "traversal",
+      "difficulty": 2,
       "width": 46,
       "height": 24,
       "floorL": 12,
@@ -82,28 +115,49 @@
         [32, 13, 17]
       ],
       "bgRects": [
+        [0, 6, 8, 11],
         [6, 3, 39, 11],
-        [12, 12, 33, 17]
+        [12, 12, 33, 17],
+        [34, 9, 45, 15]
       ],
+      "pilasterCols": [11, 21, 31],
+      "moonbeams": true,
+      "useOptionATraversal": true,
       "windows": [
         { "col": 16, "row": 4, "wCols": 3, "hRows": 5 },
         { "col": 28, "row": 4, "wCols": 3, "hRows": 5 }
+      ],
+      "portals": [
+        { "col": 0, "floorRow": 12, "side": "left", "jamb": false },
+        { "col": 43, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "fullPillars": [
+        { "col": 10, "topRow": 3, "floorRow": 12 },
+        { "col": 35, "topRow": 3, "floorRow": 12 }
       ],
       "props": [
         { "type": "bg_arch_wide", "col": 14, "topRow": 15 },
         { "type": "bg_arch_wide", "col": 26, "topRow": 15 },
         { "type": "grate_sewer", "col": 18, "floorRow": 18 },
         { "type": "grate_sewer", "col": 28, "floorRow": 18 },
+        { "type": "torch", "col": 5, "topRow": 8 },
         { "type": "torch", "col": 8, "topRow": 9 },
         { "type": "torch", "col": 19, "topRow": 14 },
         { "type": "torch", "col": 30, "topRow": 14 },
-        { "type": "torch", "col": 38, "topRow": 13 },
+        { "type": "torch", "col": 40, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 13, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 19, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 22, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 27, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 30, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 34, "topRow": 12, "yOffset": 4 },
         { "type": "brazier", "col": 14, "floorRow": 18 },
         { "type": "crates_stack", "col": 10, "floorRow": 12 },
         { "type": "crates_stack", "col": 36, "floorRow": 16 },
         { "type": "rubble_pile", "col": 22, "floorRow": 18 },
-        { "type": "chain_seg", "col": 22, "topRow": 3 },
-        { "type": "cage_hanging", "col": 22, "topRow": 5 }
+        { "type": "ceiling_ring", "col": 22, "topRow": 3 },
+        { "type": "chain_seg", "col": 22, "topRow": 3, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 22, "topRow": 5, "yOffset": 5 }
       ],
       "enemies": [
         { "type": "Rat", "col": 16, "floorRow": 18 },
@@ -115,6 +169,8 @@
     },
     {
       "id": "Famine_BellTower",
+      "role": "vertical",
+      "difficulty": 3,
       "width": 36,
       "height": 28,
       "floorL": 22,
@@ -137,32 +193,346 @@
         [13, 12, 15]
       ],
       "bgRects": [
-        [6, 4, 29, 21]
+        [0, 16, 8, 21],
+        [6, 4, 29, 21],
+        [28, 10, 35, 15]
       ],
+      "pilasterCols": [10, 18, 26],
+      "moonbeams": true,
+      "useOptionATraversal": true,
       "windows": [
         { "col": 11, "row": 5, "wCols": 3, "hRows": 5 },
         { "col": 22, "row": 5, "wCols": 3, "hRows": 5 }
       ],
+      "portals": [
+        { "col": 0, "floorRow": 22, "side": "left", "jamb": false },
+        { "col": 33, "floorRow": 16, "side": "right" }
+      ],
+      "wallArches": [
+        { "col": 20, "floorRow": 22 }
+      ],
+      "fullPillars": [
+        { "col": 8, "topRow": 17, "floorRow": 22 },
+        { "col": 27, "topRow": 4, "floorRow": 22 }
+      ],
       "props": [
-        { "type": "pillar_tall", "col": 8, "floorRow": 22 },
         { "type": "statue_weeping", "col": 9, "floorRow": 16 },
         { "type": "brazier", "col": 12, "floorRow": 22 },
-        { "type": "brazier", "col": 26, "floorRow": 22 },
+        { "type": "brazier", "col": 25, "floorRow": 22 },
         { "type": "brazier", "col": 29, "floorRow": 16 },
+        { "type": "torch", "col": 5, "topRow": 18 },
         { "type": "torch", "col": 7, "topRow": 13 },
-        { "type": "torch", "col": 25, "topRow": 12 },
-        { "type": "banner_tattered", "col": 16, "topRow": 5 },
-        { "type": "chain_seg", "col": 18, "topRow": 4 },
-        { "type": "cage_hanging", "col": 18, "topRow": 6 },
+        { "type": "torch", "col": 30, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 17, "topRow": 19, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 24, "topRow": 19, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 16, "topRow": 15, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 28, "topRow": 15, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 10, "topRow": 11, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 18, "topRow": 11, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 16, "topRow": 4 },
+        { "type": "banner_tattered", "col": 16, "topRow": 4, "yOffset": 5 },
+        { "type": "ceiling_ring", "col": 18, "topRow": 4 },
+        { "type": "chain_seg", "col": 18, "topRow": 4, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 18, "topRow": 6, "yOffset": 5 },
         { "type": "crates_stack", "col": 15, "floorRow": 22 },
         { "type": "rubble_pile", "col": 22, "floorRow": 22 }
       ],
       "enemies": [
-        { "type": "Rat", "col": 10, "floorRow": 22 },
+        { "type": "Rat", "col": 16, "floorRow": 22 },
         { "type": "Starved", "col": 23, "floorRow": 22 },
         { "type": "HollowArcher", "col": 11, "floorRow": 16 },
         { "type": "Rat", "col": 22, "floorRow": 15 },
         { "type": "CarrionCrow", "col": 19, "row": 7 }
+      ]
+    },
+    {
+      "id": "Famine_StarvationMarket",
+      "role": "pressure",
+      "difficulty": 2,
+      "width": 46,
+      "height": 24,
+      "floorL": 16,
+      "floorR": 16,
+      "carves": [
+        [3, 10, 5, 15],
+        [6, 3, 39, 15],
+        [40, 10, 42, 15]
+      ],
+      "solids": [
+        [19, 14, 24, 15]
+      ],
+      "ledges": [
+        [10, 11, 7],
+        [27, 11, 8]
+      ],
+      "ropes": [
+        [13, 12, 15],
+        [31, 12, 15]
+      ],
+      "bgRects": [
+        [0, 10, 5, 15],
+        [6, 3, 39, 15],
+        [40, 10, 45, 15]
+      ],
+      "pilasterCols": [9, 18, 27, 36],
+      "moonbeams": true,
+      "useOptionATraversal": true,
+      "windows": [
+        { "col": 12, "row": 5, "wCols": 3, "hRows": 5 },
+        { "col": 21, "row": 4, "wCols": 3, "hRows": 5 },
+        { "col": 30, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "portals": [
+        { "col": 0, "floorRow": 16, "side": "left", "jamb": false },
+        { "col": 43, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "wallArches": [
+        { "col": 11, "floorRow": 16 },
+        { "col": 29, "floorRow": 16 }
+      ],
+      "fullPillars": [
+        { "col": 7, "topRow": 3, "floorRow": 16 },
+        { "col": 37, "topRow": 3, "floorRow": 16 }
+      ],
+      "props": [
+        { "type": "crates_stack", "col": 14, "floorRow": 16 },
+        { "type": "crates_stack", "col": 20, "floorRow": 14 },
+        { "type": "statue_weeping", "col": 22, "floorRow": 14 },
+        { "type": "brazier", "col": 9, "floorRow": 16 },
+        { "type": "brazier", "col": 25, "floorRow": 16 },
+        { "type": "brazier", "col": 34, "floorRow": 16 },
+        { "type": "torch", "col": 4, "topRow": 12 },
+        { "type": "torch", "col": 41, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 10, "topRow": 11, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 16, "topRow": 11, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 27, "topRow": 11, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 34, "topRow": 11, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 17, "topRow": 3 },
+        { "type": "banner_tattered", "col": 17, "topRow": 3, "yOffset": 5 },
+        { "type": "ceiling_ring", "col": 35, "topRow": 3 },
+        { "type": "banner_tattered", "col": 35, "topRow": 3, "yOffset": 5 },
+        { "type": "rubble_pile", "col": 11, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 28, "floorRow": 16 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 12, "floorRow": 16 },
+        { "type": "GutCrawler", "col": 29, "floorRow": 16 },
+        { "type": "HollowArcher", "col": 30, "floorRow": 11 },
+        { "type": "Starved", "col": 35, "floorRow": 16 },
+        { "type": "CarrionCrow", "col": 18, "row": 7 }
+      ]
+    },
+    {
+      "id": "Famine_SealedGranary",
+      "role": "teach",
+      "difficulty": 1,
+      "width": 42,
+      "height": 24,
+      "floorL": 14,
+      "floorR": 16,
+      "carves": [
+        [3, 8, 12, 13],
+        [10, 3, 33, 15],
+        [34, 10, 38, 15]
+      ],
+      "solids": [],
+      "ledges": [
+        [15, 13, 6],
+        [22, 10, 7]
+      ],
+      "ropes": [
+        [17, 14, 15],
+        [25, 11, 15]
+      ],
+      "bgRects": [
+        [0, 8, 12, 13],
+        [10, 3, 33, 15],
+        [34, 10, 41, 15]
+      ],
+      "pilasterCols": [14, 21, 29],
+      "moonbeams": true,
+      "useOptionATraversal": true,
+      "windows": [
+        { "col": 16, "row": 4, "wCols": 3, "hRows": 5 },
+        { "col": 26, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "portals": [
+        { "col": 0, "floorRow": 14, "side": "left", "jamb": false },
+        { "col": 39, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "wallArches": [
+        { "col": 18, "floorRow": 16 }
+      ],
+      "fullPillars": [
+        { "col": 11, "topRow": 3, "floorRow": 14 },
+        { "col": 32, "topRow": 3, "floorRow": 16 }
+      ],
+      "checkpoints": [
+        { "iid": "shrine_granary", "col": 7, "floorRow": 14 }
+      ],
+      "props": [
+        { "type": "crates_stack", "col": 5, "floorRow": 14 },
+        { "type": "crates_stack", "col": 29, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 22, "floorRow": 16 },
+        { "type": "brazier", "col": 14, "floorRow": 16 },
+        { "type": "brazier", "col": 27, "floorRow": 16 },
+        { "type": "torch", "col": 4, "topRow": 10 },
+        { "type": "torch", "col": 36, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 15, "topRow": 13, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 20, "topRow": 13, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 22, "topRow": 10, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 28, "topRow": 10, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 20, "topRow": 3 },
+        { "type": "chain_seg", "col": 20, "topRow": 3, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 20, "topRow": 5, "yOffset": 5 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 18, "floorRow": 16 },
+        { "type": "RotCarrier", "col": 26, "floorRow": 16 },
+        { "type": "HollowArcher", "col": 24, "floorRow": 10 },
+        { "type": "Rat", "col": 33, "floorRow": 16 }
+      ]
+    },
+    {
+      "id": "Famine_OssuaryPassage",
+      "role": "pressure",
+      "difficulty": 3,
+      "width": 44,
+      "height": 24,
+      "floorL": 16,
+      "floorR": 16,
+      "carves": [
+        [3, 10, 5, 15],
+        [6, 3, 37, 15],
+        [38, 10, 40, 15]
+      ],
+      "solids": [],
+      "ledges": [
+        [9, 12, 6],
+        [18, 9, 8],
+        [29, 12, 6]
+      ],
+      "ropes": [
+        [12, 13, 15],
+        [31, 13, 15]
+      ],
+      "bgRects": [
+        [0, 10, 5, 15],
+        [6, 3, 37, 15],
+        [38, 10, 43, 15]
+      ],
+      "pilasterCols": [10, 17, 26, 33],
+      "moonbeams": true,
+      "useOptionATraversal": true,
+      "windows": [
+        { "col": 13, "row": 5, "wCols": 3, "hRows": 5 },
+        { "col": 28, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "portals": [
+        { "col": 0, "floorRow": 16, "side": "left", "jamb": false },
+        { "col": 41, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "wallArches": [
+        { "col": 11, "floorRow": 16 },
+        { "col": 20, "floorRow": 16 },
+        { "col": 29, "floorRow": 16 }
+      ],
+      "fullPillars": [
+        { "col": 7, "topRow": 3, "floorRow": 16 },
+        { "col": 35, "topRow": 3, "floorRow": 16 }
+      ],
+      "props": [
+        { "type": "statue_weeping", "col": 16, "floorRow": 16 },
+        { "type": "statue_weeping", "col": 26, "floorRow": 16 },
+        { "type": "grate_sewer", "col": 21, "floorRow": 16 },
+        { "type": "brazier", "col": 9, "floorRow": 16 },
+        { "type": "brazier", "col": 23, "floorRow": 16 },
+        { "type": "brazier", "col": 33, "floorRow": 16 },
+        { "type": "torch", "col": 4, "topRow": 12 },
+        { "type": "torch", "col": 39, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 9, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 14, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 18, "topRow": 9, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 25, "topRow": 9, "yOffset": 4 },
+        { "type": "support_corbel_l", "col": 29, "topRow": 12, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 34, "topRow": 12, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 20, "topRow": 3 },
+        { "type": "chain_seg", "col": 20, "topRow": 3, "yOffset": 5 },
+        { "type": "cage_hanging", "col": 20, "topRow": 5, "yOffset": 5 },
+        { "type": "rubble_pile", "col": 13, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 28, "floorRow": 16 }
+      ],
+      "enemies": [
+        { "type": "GutCrawler", "col": 14, "floorRow": 16 },
+        { "type": "RotCarrier", "col": 24, "floorRow": 16 },
+        { "type": "Starved", "col": 34, "floorRow": 16 },
+        { "type": "CarrionCrow", "col": 22, "row": 6 }
+      ]
+    },
+    {
+      "id": "Famine_PilgrimsRefuge",
+      "role": "respite",
+      "difficulty": 1,
+      "width": 38,
+      "height": 24,
+      "floorL": 16,
+      "floorR": 16,
+      "carves": [
+        [3, 10, 5, 15],
+        [6, 3, 31, 15],
+        [32, 10, 34, 15]
+      ],
+      "solids": [],
+      "ledges": [
+        [14, 10, 10]
+      ],
+      "ropes": [],
+      "bgRects": [
+        [0, 10, 5, 15],
+        [6, 3, 31, 15],
+        [32, 10, 37, 15]
+      ],
+      "pilasterCols": [10, 17, 21, 27],
+      "moonbeams": true,
+      "useOptionATraversal": true,
+      "windows": [
+        { "col": 11, "row": 5, "wCols": 3, "hRows": 5 },
+        { "col": 18, "row": 4, "wCols": 3, "hRows": 5 },
+        { "col": 25, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "portals": [
+        { "col": 0, "floorRow": 16, "side": "left", "jamb": false },
+        { "col": 35, "floorRow": 16, "side": "right", "jamb": false }
+      ],
+      "wallArches": [
+        { "col": 11, "floorRow": 16 },
+        { "col": 25, "floorRow": 16 }
+      ],
+      "fullPillars": [
+        { "col": 8, "topRow": 3, "floorRow": 16 },
+        { "col": 29, "topRow": 3, "floorRow": 16 }
+      ],
+      "checkpoints": [
+        { "iid": "shrine_refuge", "col": 18, "floorRow": 16 }
+      ],
+      "props": [
+        { "type": "brazier", "col": 14, "floorRow": 16 },
+        { "type": "brazier", "col": 23, "floorRow": 16 },
+        { "type": "torch", "col": 4, "topRow": 12 },
+        { "type": "torch", "col": 33, "topRow": 12 },
+        { "type": "support_corbel_l", "col": 14, "topRow": 10, "yOffset": 4 },
+        { "type": "support_corbel_r", "col": 23, "topRow": 10, "yOffset": 4 },
+        { "type": "ceiling_ring", "col": 10, "topRow": 3 },
+        { "type": "banner_tattered", "col": 10, "topRow": 3, "yOffset": 5 },
+        { "type": "ceiling_ring", "col": 27, "topRow": 3 },
+        { "type": "banner_tattered", "col": 27, "topRow": 3, "yOffset": 5 },
+        { "type": "rubble_pile", "col": 12, "floorRow": 16 },
+        { "type": "crates_stack", "col": 25, "floorRow": 16 },
+        { "type": "mist_wisp", "col": 18, "floorRow": 16 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 30, "floorRow": 16 },
+        { "type": "CarrionCrow", "col": 26, "row": 6 }
       ]
     }
   ],
@@ -185,7 +555,6 @@
       "windows": [],
       "props": [
         { "type": "brazier", "col": 4, "floorRow": 26 },
-        { "type": "torch", "col": 2, "topRow": 22 },
         { "type": "statue_weeping", "col": 10, "floorRow": 34 },
         { "type": "rubble_pile", "col": 7, "floorRow": 34 }
       ]

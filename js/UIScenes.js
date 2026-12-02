@@ -177,17 +177,20 @@ const UI = {
       index = i;
       const item = items[i];
       if (item.disabled) {
+        Sfx.play(scene, "parry_fail", 0.35, { cooldownMs: 120 });
         const t = texts[i];
         scene.tweens.killTweensOf(t);
         t.x = x;
         scene.tweens.add({ targets: t, x: x + 6, duration: 40, yoyo: true, repeat: 2 });
       } else if (item.onSelect) {
+        Sfx.play(scene, "ui_confirm", 0.55, { cooldownMs: 80 });
         item.onSelect();
       }
       if (scene.sys.isActive()) render();
     }
     function adjust(fn) {
       if (fn && !items[index].disabled) {
+        Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
         fn();
         render();
       }
@@ -199,11 +202,13 @@ const UI = {
         case "ArrowUp":
         case "KeyW":
           index = (index - 1 + items.length) % items.length;
+          Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
           render();
           break;
         case "ArrowDown":
         case "KeyS":
           index = (index + 1) % items.length;
+          Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
           render();
           break;
         case "ArrowLeft":
@@ -245,6 +250,7 @@ class BootScene extends Phaser.Scene {
   preload() {
     const v = "?v=" + Date.now();
     this.load.atlas("ui_text", "sprites/UI_TEXT/ui_text.png" + v, "sprites/UI_TEXT/ui_text.json" + v);
+    if (typeof Sfx !== "undefined") Sfx.preload(this);
   }
   create() {
     this.scene.start("MenuScene");
@@ -457,6 +463,7 @@ class PauseScene extends Phaser.Scene {
     });
   }
   quitToMenu() {
+    if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
     this.scene.stop("GameScene");
     this.scene.start("MenuScene");
   }
@@ -510,6 +517,9 @@ class SettingsScene extends Phaser.Scene {
     this.settings[key] = typeof value === "number" ? Math.round(value * 10) / 10 : value;
     SoulsSettings.save(this.settings);
     if (key === "masterVolume") this.sound.volume = this.settings.masterVolume;
+    if ((key === "masterVolume" || key === "musicVolume") && typeof AudioDirector !== "undefined") {
+      AudioDirector.syncVolume(this);
+    }
     if (key === "showHitboxes" && (this.scene.isActive("GameScene") || this.scene.isPaused("GameScene"))) {
       this.scene.get("GameScene").setHitboxDebug(value);
     }

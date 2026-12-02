@@ -96,13 +96,34 @@ const RoomBlueprints = {
         const idx = r * w + c;
         if (ch === "#") {
           if (hasAir8(r, c)) intGridCsv[idx] = 1;
-          if (hasAir4(r, c)) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([6, 7, 8]), 5, w));
-          } else if (r >= padTop && r < fullH - padBot && hasAir8(r, c) && rng() < 0.22) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([11, 12, 13]), 5, w));
-          } else {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, 17, 5, w));
-          }
+          const u = isSolid(r - 1, c);
+          const d = isSolid(r + 1, c);
+          const l = isSolid(r, c - 1);
+          const ri = isSolid(r, c + 1);
+          const ul = isSolid(r - 1, c - 1);
+          const ur = isSolid(r - 1, c + 1);
+          const dl = isSolid(r + 1, c - 1);
+          const dr = isSolid(r + 1, c + 1);
+
+          let tid;
+          if (!u && !d && !l && !ri) tid = 30;
+          else if (!u && !d) tid = !l ? 26 : !ri ? 29 : pick([27, 28]);
+          else if (!u && !l) tid = 4;
+          else if (!u && !ri) tid = 5;
+          else if (!d && !l) tid = 16;
+          else if (!d && !ri) tid = 17;
+          else if (!u) tid = pick([0, 1, 2, 3, 31, 32]);
+          else if (!d) tid = pick([18, 19, 20, 21]);
+          else if (!l) tid = pick([6, 7]);
+          else if (!ri) tid = pick([11, 12]);
+          else if (!ul) tid = 22;
+          else if (!ur) tid = 23;
+          else if (!dl) tid = 24;
+          else if (!dr) tid = 25;
+          else if (r >= padTop + 1 && r < fullH - padBot - 1) tid = pick([8, 9, 10, 13, 14, 15]);
+          else tid = pick([34, 35]);
+
+          tilesGrid.push(RoomBlueprints._makeTile(c, r, tid, 6, w));
         } else if (ch === "-") {
           intGridCsv[idx] = 2;
           const leftLedge = at(r, c - 1) === "-";
@@ -116,26 +137,8 @@ const RoomBlueprints = {
         } else if (ch === "|") {
           intGridCsv[idx] = 3;
           ropesGrid.push(RoomBlueprints._makeTile(c, r, (r + c) % 2 === 0 ? 0 : 1, 1, w));
-        } else {
-          const sUp = isSolid(r - 1, c);
-          const sDown = isSolid(r + 1, c);
-          const sLeft = isSolid(r, c - 1);
-          const sRight = isSolid(r, c + 1);
-          if (at(r + 1, c) === "-") {
-            ledgesGrid.push(RoomBlueprints._makeTile(c, r, pick([1, 2, 3, 0, 4]), 5, w));
-          } else if (sUp && sLeft) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, 16, 5, w));
-          } else if (sUp && sRight) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, 18, 5, w));
-          } else if (sUp) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([21, 22, 23, 21, 22, 23, 20, 24]), 5, w));
-          } else if (sDown) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([1, 2, 3, 1, 2, 3, 0, 4]), 5, w));
-          } else if (sLeft) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([9, 14, 19]), 5, w));
-          } else if (sRight) {
-            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([5, 10, 15]), 5, w));
-          }
+        } else if (at(r + 1, c) === "-") {
+          ledgesGrid.push(RoomBlueprints._makeTile(c, r, pick([1, 2, 3, 0, 4]), 5, w));
         }
       }
     }
@@ -164,16 +167,40 @@ const RoomBlueprints = {
         fieldInstances: [],
       });
     }
+    for (const cp of room.checkpoints || []) {
+      const gy = padTop + cp.floorRow - 4;
+      entityInstances.push({
+        __identifier: "Checkpoint",
+        iid: cp.iid || "shrine",
+        __grid: [cp.col, gy],
+        width: 48,
+        height: 64,
+        px: [cp.col * 16, gy * 16],
+        fieldInstances: [],
+      });
+    }
 
     return {
       identifier: room.id,
       pxWid: w * 16,
       pxHei: fullH * 16,
+      tilesetKey: "famine_terrain",
+      roomMeta: {
+        role: room.role || "standard",
+        difficulty: room.difficulty || 1,
+        hasCheckpoint: !!(room.checkpoints && room.checkpoints.length),
+      },
       blueprintDecor: {
         padRows: padTop,
         bgRects: room.bgRects || [],
         windows: room.windows || [],
+        wallArches: room.wallArches || [],
+        fullPillars: room.fullPillars || [],
+        portals: room.portals || [],
         props: room.props || [],
+        pilasterCols: room.pilasterCols || null,
+        moonbeams: !!room.moonbeams,
+        useOptionATraversal: !!room.useOptionATraversal,
       },
       layerInstances: [
         { __identifier: "Spawns", __type: "Entities", __cWid: w, __cHei: fullH, gridTiles: [], intGridCsv: [], entityInstances },

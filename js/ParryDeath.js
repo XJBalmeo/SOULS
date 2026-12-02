@@ -123,7 +123,9 @@ class ParryDeathEncounter {
     this.persisted = SaveManager.write();
     if (!this.persisted) console.warn("Parry Death used; could not be saved (storage unavailable).");
 
-    // Freeze the fight.
+    // Freeze the fight cleanly (clearing any transient combat hitstop first).
+    if (scene.clearHitstop) scene.clearHitstop();
+    if (typeof AudioDirector !== "undefined") AudioDirector.duck(0.25);
     scene.physics.pause();
     scene.attackHitbox.body.enable = false;
     scene.isAttacking = false;
@@ -348,6 +350,7 @@ class ParryDeathEncounter {
     p.setData("hitInvulnerableUntil", now + C.reviveInvulnerableMs);
     p.setData("knockbackUntil", 0);
     if (scene.arrows) scene.arrows.clear(true, true);
+    if (scene.sporeClouds) scene.sporeClouds.clear(true, true);
     if (scene.archers) scene.archers.getChildren().forEach((a) => {
       a.setData("arrow", null);
       if (a.getData("state") === "draw") {
@@ -366,6 +369,13 @@ class ParryDeathEncounter {
             e.setData("state", "ground");
             e.anims.play("starved_ground");
           }
+        } else if (e.getData("kind") === "rot_carrier") {
+          e.setData("nextRuptureAt", now + C.reviveInvulnerableMs + C.calmExtraMs);
+          e.setData("state", "patrol");
+        } else if (e.getData("kind") === "gut_crawler") {
+          e.setData("nextRushAt", now + C.reviveInvulnerableMs + C.calmExtraMs);
+          e.setData("state", "cooldown");
+          e.anims.play("crawler_idle");
         } else if (!e.getData("kind")) {
           e.setData("state", "recover");
           e.setData("recoverUntil", now + C.reviveInvulnerableMs);
@@ -384,6 +394,7 @@ class ParryDeathEncounter {
     scene.input.keyboard.resetKeys();
     scene.ignorePointerUntilUp = true;
     scene.physics.resume();
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     this.cleanupVisuals();
     this.state = "IDLE";
   }
@@ -398,6 +409,7 @@ class ParryDeathEncounter {
     }
     this.cleanupVisuals();
     this.state = "IDLE";
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     scene.player.setData("hp", 0);
     scene.die({ knightDown: true });
   }
@@ -428,6 +440,7 @@ class ParryDeathEncounter {
       }
     });
     this.sounds = [];
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     if (this.reaper && this.reaper.active) this.reaper.destroy();
     this.reaper = null;
     this.state = "IDLE";

@@ -115,8 +115,13 @@ const Guard = {
 
   parryFeedback(scene) {
     Sfx.play(scene, "parry_clang", 0.9);
-    scene.cameras.main.shake(90, 0.003);
     const p = scene.player;
+    const hitX = p.x + (p.flipX ? -12 : 12);
+    if (typeof BiomeAtmosphere !== "undefined") BiomeAtmosphere.spawnParryRing(scene, hitX, p.y + 4);
+    if (scene.triggerHitstop && typeof FEEL_CONFIG !== "undefined") {
+      scene.triggerHitstop(FEEL_CONFIG.hitstopParryMs);
+    }
+    scene.cameras.main.shake(90, typeof FEEL_CONFIG !== "undefined" ? FEEL_CONFIG.shakeParryIntensity : 0.003);
     p.setTintFill(0xffffff);
     scene.time.delayedCall(60, () => p.active && p.clearTint());
   },

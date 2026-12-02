@@ -1,12 +1,16 @@
-// Sound effects (v0.3): original procedural WAVs from tools/audio/sfx.py.
+// Sound effects (Famine Overhaul): original procedural WAVs from tools/audio/sfx.py.
 // Volume = Effects Volume setting; Master Volume is applied by the sound manager.
 const SFX_KEYS = [
   "bow_draw", "bow_release", "arrow_hit", "enemy_hit", "player_hurt",
   "starved_rasp", "lunge_whoosh", "body_thud",
   "reaper_arrive", "reaper_telegraph", "scythe_swing", "parry_clang", "parry_fail", "revive",
+  "sword_whoosh", "footstep_0", "footstep_1", "jump_whoosh", "land_stone",
+  "roll_cloth", "block_thud", "crow_shriek", "crow_swoosh", "ui_move", "ui_confirm",
 ];
 
 const Sfx = {
+  _lastPlayedAt: {},
+
   preload(scene) {
     SFX_KEYS.forEach((key) => {
       if (!scene.cache.audio.exists(key)) scene.load.audio(key, "sprites/SFX/" + key + ".wav");
@@ -22,12 +26,25 @@ const Sfx = {
   },
 
   // Fire-and-forget. Returns the sound (or null) so callers can stop long ones.
-  play(scene, key, volume = 1) {
-    if (!SHOWCASE_CONFIG.audio) return null; // TEMPORARY: sound is off for the showcase (js/GameScene.js)
-    if (!scene || !scene.cache.audio.exists(key)) return null;
-    const sound = scene.sound.add(key, { volume: volume * Sfx.volume() });
+  play(scene, key, volume = 1, config = {}) {
+    if (!SHOWCASE_CONFIG.audio) return null;
+    if (!scene || !scene.cache || !scene.cache.audio || !scene.cache.audio.exists(key)) return null;
+    const minIntervalMs = config.cooldownMs || 0;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (minIntervalMs > 0 && now - (Sfx._lastPlayedAt[key] || 0) < minIntervalMs) return null;
+    Sfx._lastPlayedAt[key] = now;
+    const sound = scene.sound.add(key, {
+      volume: volume * Sfx.volume(),
+      detune: config.detune || 0,
+    });
     sound.once("complete", () => sound.destroy());
     sound.play();
     return sound;
+  },
+
+  // Subtle pitch jitter + cooldown to prevent listener fatigue on repeated combat foley.
+  playVaried(scene, key, volume = 0.8, detuneRange = 140, cooldownMs = 70) {
+    const detune = Math.round((Math.random() * 2 - 1) * detuneRange);
+    return Sfx.play(scene, key, volume, { detune, cooldownMs });
   },
 };

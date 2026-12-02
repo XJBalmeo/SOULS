@@ -2527,7 +2527,7 @@
 						},
 						{
 							"__identifier": "HollowArcher",
-							"__grid": [19,30],
+							"__grid": [15,30],
 							"__pivot": [0,0],
 							"__tags": [],
 							"__tile": null,
@@ -2536,10 +2536,26 @@
 							"width": 32,
 							"height": 32,
 							"defUid": 28,
-							"px": [304,480],
+							"px": [240,480],
 							"fieldInstances": [],
-							"__worldX": 752,
+							"__worldX": 688,
 							"__worldY": 480
+						},
+						{
+							"__identifier": "HollowArcher",
+							"__grid": [24,24],
+							"__pivot": [0,0],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#5B6EE1",
+							"iid": "7c4a9e12-5b8d-41a6-9f23-c8d1e4b2a901",
+							"width": 32,
+							"height": 32,
+							"defUid": 28,
+							"px": [384,384],
+							"fieldInstances": [],
+							"__worldX": 832,
+							"__worldY": 384
 						},
 						{
 							"__identifier": "Rat",
@@ -4613,7 +4629,7 @@
 						},
 						{
 							"__identifier": "HollowArcher",
-							"__grid": [30,24],
+							"__grid": [23,24],
 							"__pivot": [0,0],
 							"__tags": [],
 							"__tile": null,
@@ -4622,9 +4638,9 @@
 							"width": 32,
 							"height": 32,
 							"defUid": 28,
-							"px": [480,384],
+							"px": [368,384],
 							"fieldInstances": [],
-							"__worldX": 1488,
+							"__worldX": 1376,
 							"__worldY": 384
 						},
 						{
@@ -6725,7 +6741,7 @@
 						},
 						{
 							"__identifier": "HollowArcher",
-							"__grid": [15,30],
+							"__grid": [13,30],
 							"__pivot": [0,0],
 							"__tags": [],
 							"__tile": null,
@@ -6734,9 +6750,9 @@
 							"width": 32,
 							"height": 32,
 							"defUid": 28,
-							"px": [240,480],
+							"px": [208,480],
 							"fieldInstances": [],
-							"__worldX": 1248,
+							"__worldX": 1216,
 							"__worldY": 1200
 						},
 						{

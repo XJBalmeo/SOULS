@@ -1,0 +1,199 @@
+// Compiles declarative JSON room blueprints (levels/famine/rooms.json) into
+// LDtk-compatible level objects at runtime so GameScene can stitch, collide,
+// auto-tile, and decorate rooms without needing the LDtk GUI.
+const RoomBlueprints = {
+  preload(scene) {
+    scene.load.json("famine_blueprints", "levels/famine/rooms.json?v=" + Date.now());
+  },
+
+  _rng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return () => {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
+
+  _makeTile(col, row, t, tsCWid, cWid) {
+    return {
+      px: [col * 16, row * 16],
+      src: [(t % tsCWid) * 17, Math.floor(t / tsCWid) * 17],
+      f: 0,
+      t,
+      d: [row * cWid + col],
+      a: 1,
+    };
+  },
+
+  compileRoom(room, padTop = 12, padBot = 12) {
+    const w = room.width;
+    const h = room.height;
+    const fullH = padTop + h + padBot;
+    const grid = Array.from({ length: h }, () => Array(w).fill("#"));
+
+    const set = (c, r, ch) => {
+      if (c >= 0 && c < w && r >= 0 && r < h) grid[r][c] = ch;
+    };
+    const fillRect = (c0, r0, c1, r1, ch) => {
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) set(c, r, ch);
+      }
+    };
+
+    for (const [c0, r0, c1, r1] of room.carves || []) fillRect(c0, r0, c1, r1, ".");
+    for (const [c0, r0, c1, r1] of room.solids || []) fillRect(c0, r0, c1, r1, "#");
+    for (const [c0, r, len] of room.ledges || []) {
+      for (let i = 0; i < len; i++) set(c0 + i, r, "-");
+    }
+    for (const [c, rTop, rBot] of room.ropes || []) {
+      for (let r = rTop; r <= rBot; r++) set(c, r, "|");
+    }
+
+    // Standard left/right doorway openings (6 open air rows above floor)
+    fillRect(0, room.floorL - 6, 2, room.floorL - 1, ".");
+    fillRect(0, room.floorL, 2, h - 1, "#");
+    fillRect(0, 0, 2, room.floorL - 7, "#");
+
+    fillRect(w - 3, room.floorR - 6, w - 1, room.floorR - 1, ".");
+    fillRect(w - 3, room.floorR, w - 1, h - 1, "#");
+    fillRect(w - 3, 0, w - 1, room.floorR - 7, "#");
+
+    const full = Array.from({ length: fullH }, (_, r) =>
+      r < padTop || r >= padTop + h ? Array(w).fill("#") : [...grid[r - padTop]],
+    );
+
+    const at = (r, c) => (r < 0 || r >= fullH || c < 0 || c >= w ? "#" : full[r][c]);
+    const isSolid = (r, c) => at(r, c) === "#";
+    const isAir = (r, c) => at(r, c) !== "#";
+    const hasAir4 = (r, c) =>
+      isAir(r - 1, c) || isAir(r + 1, c) || isAir(r, c - 1) || isAir(r, c + 1);
+    const hasAir8 = (r, c) => {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if ((dr !== 0 || dc !== 0) && isAir(r + dr, c + dc)) return true;
+        }
+      }
+      return false;
+    };
+
+    const rng = RoomBlueprints._rng(room.id + "-tiles");
+    const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+
+    const intGridCsv = new Array(fullH * w).fill(0);
+    const tilesGrid = [];
+    const ropesGrid = [];
+    const ledgesGrid = [];
+
+    for (let r = 0; r < fullH; r++) {
+      for (let c = 0; c < w; c++) {
+        const ch = full[r][c];
+        const idx = r * w + c;
+        if (ch === "#") {
+          if (hasAir8(r, c)) intGridCsv[idx] = 1;
+          if (hasAir4(r, c)) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([6, 7, 8]), 5, w));
+          } else if (r >= padTop && r < fullH - padBot && hasAir8(r, c) && rng() < 0.22) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([11, 12, 13]), 5, w));
+          } else {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, 17, 5, w));
+          }
+        } else if (ch === "-") {
+          intGridCsv[idx] = 2;
+          const leftLedge = at(r, c - 1) === "-";
+          const rightLedge = at(r, c + 1) === "-";
+          let t;
+          if (!leftLedge && (isSolid(r, c - 1) || rightLedge)) t = 5;
+          else if (!rightLedge && (isSolid(r, c + 1) || leftLedge)) t = 9;
+          else t = pick([6, 7, 8]);
+          ledgesGrid.push(RoomBlueprints._makeTile(c, r, t, 5, w));
+          if (at(r + 1, c) === "|") ropesGrid.push(RoomBlueprints._makeTile(c, r, 1, 1, w));
+        } else if (ch === "|") {
+          intGridCsv[idx] = 3;
+          ropesGrid.push(RoomBlueprints._makeTile(c, r, (r + c) % 2 === 0 ? 0 : 1, 1, w));
+        } else {
+          const sUp = isSolid(r - 1, c);
+          const sDown = isSolid(r + 1, c);
+          const sLeft = isSolid(r, c - 1);
+          const sRight = isSolid(r, c + 1);
+          if (at(r + 1, c) === "-") {
+            ledgesGrid.push(RoomBlueprints._makeTile(c, r, pick([1, 2, 3, 0, 4]), 5, w));
+          } else if (sUp && sLeft) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, 16, 5, w));
+          } else if (sUp && sRight) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, 18, 5, w));
+          } else if (sUp) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([21, 22, 23, 21, 22, 23, 20, 24]), 5, w));
+          } else if (sDown) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([1, 2, 3, 1, 2, 3, 0, 4]), 5, w));
+          } else if (sLeft) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([9, 14, 19]), 5, w));
+          } else if (sRight) {
+            tilesGrid.push(RoomBlueprints._makeTile(c, r, pick([5, 10, 15]), 5, w));
+          }
+        }
+      }
+    }
+
+    const mkDoor = (col, floorRow, dir) => ({
+      __identifier: "Door",
+      __grid: [col, padTop + floorRow - 2],
+      width: 32,
+      height: 32,
+      px: [col * 16, (padTop + floorRow - 2) * 16],
+      fieldInstances: [{ __identifier: "direction", __value: dir }],
+    });
+
+    const entityInstances = [
+      mkDoor(0, room.floorL, "left"),
+      mkDoor(w - 2, room.floorR, "right"),
+    ];
+    for (const e of room.enemies || []) {
+      const gy = e.floorRow !== undefined ? padTop + e.floorRow - 2 : padTop + (e.row || 8);
+      entityInstances.push({
+        __identifier: e.type,
+        __grid: [e.col, gy],
+        width: 32,
+        height: 32,
+        px: [e.col * 16, gy * 16],
+        fieldInstances: [],
+      });
+    }
+
+    return {
+      identifier: room.id,
+      pxWid: w * 16,
+      pxHei: fullH * 16,
+      blueprintDecor: {
+        padRows: padTop,
+        bgRects: room.bgRects || [],
+        windows: room.windows || [],
+        props: room.props || [],
+      },
+      layerInstances: [
+        { __identifier: "Spawns", __type: "Entities", __cWid: w, __cHei: fullH, gridTiles: [], intGridCsv: [], entityInstances },
+        { __identifier: "Tiles", __type: "Tiles", __cWid: w, __cHei: fullH, gridTiles: tilesGrid, intGridCsv: [], entityInstances: [] },
+        { __identifier: "Ropes", __type: "Tiles", __cWid: w, __cHei: fullH, gridTiles: ropesGrid, intGridCsv: [], entityInstances: [] },
+        { __identifier: "Ledges", __type: "Tiles", __cWid: w, __cHei: fullH, gridTiles: ledgesGrid, intGridCsv: [], entityInstances: [] },
+        { __identifier: "Collision", __type: "IntGrid", __cWid: w, __cHei: fullH, gridTiles: [], intGridCsv, entityInstances: [] },
+      ],
+    };
+  },
+
+  mergeIntoLdtk(ldtkData, blueprintData) {
+    if (!blueprintData) return ldtkData;
+    const padTop = blueprintData.padTop ?? 12;
+    const padBot = blueprintData.padBottom ?? 12;
+    const decorMap = blueprintData.ldtkDecor || {};
+    const existingLevels = ldtkData.levels.map((lvl) =>
+      decorMap[lvl.identifier] ? { ...lvl, blueprintDecor: decorMap[lvl.identifier] } : lvl,
+    );
+    const compiled = (blueprintData.rooms || []).map((r) => RoomBlueprints.compileRoom(r, padTop, padBot));
+    return { ...ldtkData, levels: [...existingLevels, ...compiled] };
+  },
+};

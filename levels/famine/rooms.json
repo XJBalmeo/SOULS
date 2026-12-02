@@ -1,0 +1,194 @@
+{
+  "padTop": 12,
+  "padBottom": 12,
+  "rooms": [
+    {
+      "id": "Famine_Cathedral",
+      "width": 44,
+      "height": 24,
+      "floorL": 16,
+      "floorR": 16,
+      "carves": [
+        [3, 10, 5, 15],
+        [6, 3, 37, 15],
+        [38, 10, 40, 15]
+      ],
+      "solids": [],
+      "ledges": [
+        [10, 12, 6],
+        [18, 10, 8],
+        [28, 12, 6]
+      ],
+      "ropes": [
+        [12, 13, 15],
+        [31, 13, 15]
+      ],
+      "bgRects": [
+        [6, 3, 37, 15]
+      ],
+      "windows": [
+        { "col": 11, "row": 5, "wCols": 3, "hRows": 5 },
+        { "col": 20, "row": 4, "wCols": 3, "hRows": 5 },
+        { "col": 29, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "props": [
+        { "type": "pillar_tall", "col": 8, "floorRow": 16 },
+        { "type": "pillar_tall", "col": 35, "floorRow": 16 },
+        { "type": "pillar_broken", "col": 16, "floorRow": 16 },
+        { "type": "statue_weeping", "col": 22, "floorRow": 16 },
+        { "type": "brazier", "col": 6, "floorRow": 16 },
+        { "type": "brazier", "col": 19, "floorRow": 16 },
+        { "type": "brazier", "col": 25, "floorRow": 16 },
+        { "type": "brazier", "col": 37, "floorRow": 16 },
+        { "type": "banner_tattered", "col": 9, "topRow": 4 },
+        { "type": "banner_tattered", "col": 34, "topRow": 4 },
+        { "type": "chain_seg", "col": 14, "topRow": 3 },
+        { "type": "chain_seg", "col": 14, "topRow": 5 },
+        { "type": "cage_hanging", "col": 14, "topRow": 7 },
+        { "type": "chain_seg", "col": 29, "topRow": 3 },
+        { "type": "chain_seg", "col": 29, "topRow": 5 },
+        { "type": "cage_hanging", "col": 29, "topRow": 7 },
+        { "type": "rubble_pile", "col": 14, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 29, "floorRow": 16 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 12, "floorRow": 16 },
+        { "type": "Starved", "col": 23, "floorRow": 16 },
+        { "type": "Rat", "col": 32, "floorRow": 16 },
+        { "type": "HollowArcher", "col": 21, "floorRow": 10 },
+        { "type": "CarrionCrow", "col": 17, "row": 6 }
+      ]
+    },
+    {
+      "id": "Famine_Aqueduct",
+      "width": 46,
+      "height": 24,
+      "floorL": 12,
+      "floorR": 16,
+      "carves": [
+        [3, 6, 8, 11],
+        [6, 3, 39, 11],
+        [12, 12, 33, 17],
+        [34, 9, 42, 15]
+      ],
+      "solids": [],
+      "ledges": [
+        [13, 12, 7],
+        [22, 12, 6],
+        [30, 12, 5]
+      ],
+      "ropes": [
+        [15, 13, 17],
+        [32, 13, 17]
+      ],
+      "bgRects": [
+        [6, 3, 39, 11],
+        [12, 12, 33, 17]
+      ],
+      "windows": [
+        { "col": 16, "row": 4, "wCols": 3, "hRows": 5 },
+        { "col": 28, "row": 4, "wCols": 3, "hRows": 5 }
+      ],
+      "props": [
+        { "type": "bg_arch_wide", "col": 14, "topRow": 15 },
+        { "type": "bg_arch_wide", "col": 26, "topRow": 15 },
+        { "type": "grate_sewer", "col": 18, "floorRow": 18 },
+        { "type": "grate_sewer", "col": 28, "floorRow": 18 },
+        { "type": "torch", "col": 8, "topRow": 9 },
+        { "type": "torch", "col": 19, "topRow": 14 },
+        { "type": "torch", "col": 30, "topRow": 14 },
+        { "type": "torch", "col": 38, "topRow": 13 },
+        { "type": "brazier", "col": 14, "floorRow": 18 },
+        { "type": "crates_stack", "col": 10, "floorRow": 12 },
+        { "type": "crates_stack", "col": 36, "floorRow": 16 },
+        { "type": "rubble_pile", "col": 22, "floorRow": 18 },
+        { "type": "chain_seg", "col": 22, "topRow": 3 },
+        { "type": "cage_hanging", "col": 22, "topRow": 5 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 16, "floorRow": 18 },
+        { "type": "Starved", "col": 24, "floorRow": 18 },
+        { "type": "HollowArcher", "col": 25, "floorRow": 12 },
+        { "type": "Rat", "col": 37, "floorRow": 16 },
+        { "type": "CarrionCrow", "col": 21, "row": 6 }
+      ]
+    },
+    {
+      "id": "Famine_BellTower",
+      "width": 36,
+      "height": 28,
+      "floorL": 22,
+      "floorR": 16,
+      "carves": [
+        [3, 16, 8, 21],
+        [6, 4, 29, 21],
+        [28, 10, 32, 15]
+      ],
+      "solids": [
+        [7, 16, 14, 16]
+      ],
+      "ledges": [
+        [17, 19, 8],
+        [16, 15, 13],
+        [10, 11, 9]
+      ],
+      "ropes": [
+        [20, 16, 21],
+        [13, 12, 15]
+      ],
+      "bgRects": [
+        [6, 4, 29, 21]
+      ],
+      "windows": [
+        { "col": 11, "row": 5, "wCols": 3, "hRows": 5 },
+        { "col": 22, "row": 5, "wCols": 3, "hRows": 5 }
+      ],
+      "props": [
+        { "type": "pillar_tall", "col": 8, "floorRow": 22 },
+        { "type": "statue_weeping", "col": 9, "floorRow": 16 },
+        { "type": "brazier", "col": 12, "floorRow": 22 },
+        { "type": "brazier", "col": 26, "floorRow": 22 },
+        { "type": "brazier", "col": 29, "floorRow": 16 },
+        { "type": "torch", "col": 7, "topRow": 13 },
+        { "type": "torch", "col": 25, "topRow": 12 },
+        { "type": "banner_tattered", "col": 16, "topRow": 5 },
+        { "type": "chain_seg", "col": 18, "topRow": 4 },
+        { "type": "cage_hanging", "col": 18, "topRow": 6 },
+        { "type": "crates_stack", "col": 15, "floorRow": 22 },
+        { "type": "rubble_pile", "col": 22, "floorRow": 22 }
+      ],
+      "enemies": [
+        { "type": "Rat", "col": 10, "floorRow": 22 },
+        { "type": "Starved", "col": 23, "floorRow": 22 },
+        { "type": "HollowArcher", "col": 11, "floorRow": 16 },
+        { "type": "Rat", "col": 22, "floorRow": 15 },
+        { "type": "CarrionCrow", "col": 19, "row": 7 }
+      ]
+    }
+  ],
+  "ldtkDecor": {
+    "Level_0": {
+      "padRows": 0,
+      "bgRects": [],
+      "windows": [],
+      "props": [
+        { "type": "brazier", "col": 19, "floorRow": 26 },
+        { "type": "brazier", "col": 33, "floorRow": 26 },
+        { "type": "rubble_pile", "col": 25, "floorRow": 26 },
+        { "type": "statue_weeping", "col": 36, "floorRow": 26 },
+        { "type": "banner_tattered", "col": 30, "topRow": 20 }
+      ]
+    },
+    "Level_4": {
+      "padRows": 0,
+      "bgRects": [],
+      "windows": [],
+      "props": [
+        { "type": "brazier", "col": 4, "floorRow": 26 },
+        { "type": "torch", "col": 2, "topRow": 22 },
+        { "type": "statue_weeping", "col": 10, "floorRow": 34 },
+        { "type": "rubble_pile", "col": 7, "floorRow": 34 }
+      ]
+    }
+  }
+}

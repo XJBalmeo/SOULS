@@ -5,12 +5,13 @@ const DEBUG_CONFIG = {
   instantDeathKey: true,
 };
 
-// TEMPORARY for the showcase (owner 2026-11-18): the Hollow Archer, the
-// Starved and all sound are switched off until the owner brings them back.
-// Set a value to true to return it. The test suites switch the enemies on.
+// TEMPORARY for the showcase (owner 2026-11-18): the Starved and all
+// sound are switched off until the owner brings them back; Hollow Archer is now
+// active. Set a value to true to return it. The test suites switch enemies on.
 const SHOWCASE_CONFIG = {
-  hollowArcher: false,
+  hollowArcher: true,
   starved: false,
+  carrionCrow: true,
   audio: false,
 };
 
@@ -85,8 +86,11 @@ class GameScene extends Phaser.Scene {
     );
     HollowArcher.preload(this);
     Starved.preload(this);
+    CarrionCrow.preload(this);
     ParryDeath.preload(this);
     Sfx.preload(this);
+    RoomBlueprints.preload(this);
+    BiomeAtmosphere.preload(this);
     this.load.json("famine_ldtk", "levels/famine/FAMINE.ldtk?v=" + Date.now());
     this.load.spritesheet(
       "famine_tiles",
@@ -125,6 +129,7 @@ class GameScene extends Phaser.Scene {
     this.archers = null;
     this.arrows = null;
     this.starved = null;
+    this.crows = null;
     this.parryDeath = null;
     this.vaultTween = null;
     this.isDead = false;
@@ -278,7 +283,10 @@ class GameScene extends Phaser.Scene {
       })),
       repeat: 0,
     }));
-    const ldtkData = this.cache.json.get("famine_ldtk");
+    const ldtkData = RoomBlueprints.mergeIntoLdtk(
+      this.cache.json.get("famine_ldtk"),
+      this.cache.json.get("famine_blueprints"),
+    );
     const zoom = 2.5;
     const screenW = this.sys.game.config.width;
     const screenH = this.sys.game.config.height;
@@ -309,10 +317,12 @@ class GameScene extends Phaser.Scene {
     this.farBg.tileScaleX = 0.4;
     this.farBg.tileScaleY = 0.4;
     this.farBg.y = viewportY + verticalShift;
+    BiomeAtmosphere.setup(this);
     this.ground = this.physics.add.staticGroup();
     this.ratSpawns = [];
     this.archerSpawns = [];
     this.starvedSpawns = [];
+    this.crowSpawns = [];
     const playerSpawn = this.generateWorld(ldtkData);
     this.player = this.physics.add.sprite(
       playerSpawn.x,
@@ -386,6 +396,8 @@ class GameScene extends Phaser.Scene {
     if (SHOWCASE_CONFIG.hollowArcher) this.archerSpawns.forEach((spawn) => HollowArcher.spawn(this, spawn.x, spawn.y));
     Starved.setup(this);
     if (SHOWCASE_CONFIG.starved) this.starvedSpawns.forEach((spawn) => Starved.spawn(this, spawn.x, spawn.y));
+    CarrionCrow.setup(this);
+    if (SHOWCASE_CONFIG.carrionCrow) this.crowSpawns.forEach((spawn) => CarrionCrow.spawn(this, spawn.x, spawn.y));
     this.parryDeath = new ParryDeathEncounter(this);
     Guard.setup(this);
     this.setHitboxDebug(SoulsSettings.load().showHitboxes);
@@ -597,8 +609,15 @@ class GameScene extends Phaser.Scene {
       state.checkpointId = "famine-start"; // the old checkpoint may name a room that no longer exists
     }
     const rng = new Phaser.Math.RandomDataGenerator([String(state.seed)]);
-    const templates = ["Level_0"];
-    for (let i = 0; i < 3; i++) templates.push(rng.pick(["Level_1", "Level_2", "Level_3"]));
+    const pool = ["Famine_Cathedral", "Famine_Aqueduct", "Famine_BellTower", "Level_1", "Level_2", "Level_3"]
+      .filter(exists);
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = rng.integerInRange(0, i);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const templates = ["Level_0", ...shuffled.slice(0, 3)];
+    while (templates.length < 4 && pool.length > 0) templates.push(rng.pick(pool));
     templates.push("Level_4");
     state.rooms = templates.map((template, i) => ({ id: "famine-room-" + i, template }));
     SaveManager.write();
@@ -615,42 +634,56 @@ class GameScene extends Phaser.Scene {
     const doors = [];
     if (collisionLayer) {
       const cWidth = collisionLayer.__cWid;
+      const cHeight = Math.floor(collisionLayer.intGridCsv.length / cWidth);
       const gridData = collisionLayer.intGridCsv;
-      for (let i = 0; i < gridData.length; i++) {
-        const val = gridData[i];
-        if (val === 1 || val === 2 || val === 3) {
-          const isPlatform = val === 2;
-          const isRope = val === 3;
-          let w = gridSize;
-          let h = gridSize;
-          let bx = (i % cWidth) * gridSize;
-          let by = Math.floor(i / cWidth) * gridSize;
-          const cx = offsetX + bx + w / 2;
-          const cy = offsetY + by + h / 2;
-          const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
-          this.physics.add.existing(block, true);
-          if (isRope) {
-            block.body.checkCollision.none = true;
-            block.isRope = true;
-          } else if (isPlatform) {
-            block.body.checkCollision.up = true;
-            block.body.checkCollision.down = false;
-            block.body.checkCollision.left = false;
-            block.body.checkCollision.right = false;
-            block.isPlatform = true;
-          } else {
-            const hasTop = i - cWidth >= 0 && gridData[i - cWidth] === 1;
-            const hasBottom =
-              i + cWidth < gridData.length && gridData[i + cWidth] === 1;
-            const hasLeft = i % cWidth > 0 && gridData[i - 1] === 1;
-            const hasRight = i % cWidth < cWidth - 1 && gridData[i + 1] === 1;
-            block.body.checkCollision.up = !hasTop;
-            block.body.checkCollision.down = !hasBottom;
-            block.body.checkCollision.left = !hasLeft;
-            block.body.checkCollision.right = !hasRight;
+
+      for (let row = 0; row < cHeight; row++) {
+        let col = 0;
+        while (col < cWidth) {
+          const i = row * cWidth + col;
+          const val = gridData[i];
+
+          if (val === 1) {
+            let runEnd = col + 1;
+            while (runEnd < cWidth && gridData[row * cWidth + runEnd] === 1) {
+              runEnd++;
+            }
+            const runLen = runEnd - col;
+            const w = gridSize * runLen;
+            const h = gridSize;
+            const cx = offsetX + col * gridSize + w / 2;
+            const cy = offsetY + row * gridSize + h / 2;
+            const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
+            this.physics.add.existing(block, true);
             block.isPlatform = false;
+            this.ground.add(block);
+            col = runEnd;
+          } else if (val === 2 || val === 3) {
+            const isPlatform = val === 2;
+            const isRope = val === 3;
+            let w = gridSize;
+            let h = gridSize;
+            let bx = col * gridSize;
+            let by = row * gridSize;
+            const cx = offsetX + bx + w / 2;
+            const cy = offsetY + by + h / 2;
+            const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
+            this.physics.add.existing(block, true);
+            if (isRope) {
+              block.body.checkCollision.none = true;
+              block.isRope = true;
+            } else if (isPlatform) {
+              block.body.checkCollision.up = true;
+              block.body.checkCollision.down = false;
+              block.body.checkCollision.left = false;
+              block.body.checkCollision.right = false;
+              block.isPlatform = true;
+            }
+            this.ground.add(block);
+            col++;
+          } else {
+            col++;
           }
-          this.ground.add(block);
         }
       }
     }
@@ -667,15 +700,18 @@ class GameScene extends Phaser.Scene {
             tile.t,
           );
           if (layer.__identifier === "Tiles") {
-              img.setDepth(20);
+            img.setDepth(20);
           } else {
-              img.setDepth(5);
+            img.setDepth(5);
           }
           if (tile.f === 1 || tile.f === 3) img.setFlipX(true);
           if (tile.f === 2 || tile.f === 3) img.setFlipY(true);
         });
       }
     });
+    if (level.blueprintDecor) {
+      BiomeAtmosphere.renderRoomDecor(this, level.blueprintDecor, offsetX, offsetY);
+    }
     if (spawnsLayer) {
       spawnsLayer.entityInstances.forEach((ent) => {
         const spawnX = offsetX + ent.px[0] + ent.width / 2;
@@ -688,6 +724,8 @@ class GameScene extends Phaser.Scene {
           this.archerSpawns.push({ x: spawnX, y: spawnY });
         } else if (ent.__identifier === "Starved") {
           this.starvedSpawns.push({ x: spawnX, y: spawnY });
+        } else if (ent.__identifier === "CarrionCrow") {
+          this.crowSpawns.push({ x: spawnX, y: offsetY + ent.px[1] + ent.height / 2 });
         } else if (ent.__identifier === "Door") {
           const dirField = ent.fieldInstances.find(
             (f) => f.__identifier === "direction",
@@ -830,6 +868,10 @@ class GameScene extends Phaser.Scene {
     const hp = Math.max(0, enemy.getData("hp") - amount);
     enemy.setData("hp", hp);
     Sfx.play(this, "enemy_hit", 0.8);
+    BiomeAtmosphere.burstSparks(this, enemy.x, enemy.y);
+    if (enemy.getData("kind") === "archer") {
+      HollowArcher.onDamaged(this, enemy, hp);
+    }
     if (hp > 0) {
       enemy.setTintFill(0xffffff);
       this.time.delayedCall(80, () => enemy.active && enemy.clearTint());
@@ -1005,7 +1047,7 @@ class GameScene extends Phaser.Scene {
   // Every enemy sprite that has AI or animations to freeze.
   getEnemySprites() {
     const all = [];
-    [this.rats, this.archers, this.starved].forEach((group) => {
+    [this.rats, this.archers, this.starved, this.crows].forEach((group) => {
       if (group) group.getChildren().forEach((e) => e.active && all.push(e));
     });
     return all;
@@ -1247,7 +1289,6 @@ class GameScene extends Phaser.Scene {
         const bBody = block.body;
         const inX = pBody.right > bBody.center.x - ROPE_ATTACH_RANGE_X && pBody.left < bBody.center.x + ROPE_ATTACH_RANGE_X;
         const inY = pBody.bottom > bBody.top - ROPE_ATTACH_RANGE_Y && pBody.top < bBody.bottom;
-        
         if (inX) {
           columnRopes.push(block);
           if (inY) {
@@ -1616,9 +1657,11 @@ class GameScene extends Phaser.Scene {
         }
       }
     }
+    BiomeAtmosphere.update(this, time, delta);
     HollowArcher.update(this, time);
     Guard.updateDeflected(this);
     if (this.starved) Starved.update(this, time);
+    if (this.crows) CarrionCrow.update(this, time);
     if (this.rats) {
       this.rats.getChildren().forEach((rat) => {
         if (!rat.active || rat.getData("hp") <= 0) return;

@@ -22,7 +22,7 @@ const Starved = {
   preload(scene) {
     const frame = { frameWidth: 100, frameHeight: 100 };
     const dir = "sprites/ENEMIES/FAMINE/";
-    ["walk", "windup", "lunge", "ground", "death"].forEach((name) => {
+    ["idle", "walk", "windup", "lunge", "ground", "hurt", "death"].forEach((name) => {
       scene.load.spritesheet("starved_" + name, dir + "STARVED_" + name.toUpperCase() + ".png", frame);
     });
   },
@@ -30,11 +30,13 @@ const Starved = {
   createAnims(scene) {
     const C = STARVED_CONFIG;
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
+    scene.createAnimOnce({ key: "starved_idle", frames: scene.anims.generateFrameNumbers("starved_idle"), frameRate: 8, repeat: -1 });
     scene.createAnimOnce({ key: "starved_walk", frames: scene.anims.generateFrameNumbers("starved_walk"), frameRate: 6, repeat: -1 });
     scene.createAnimOnce({ key: "starved_windup", frames: timed("starved_windup", [C.windupFrameMs, C.windupFrameMs, C.windupFrameMs, C.windupFrameMs]), repeat: 0 });
-    scene.createAnimOnce({ key: "starved_lunge", frames: timed("starved_lunge", [80, C.lungeMs - 80, 200]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_lunge", frames: timed("starved_lunge", [60, C.lungeMs - 60, 200]), repeat: 0 });
     scene.createAnimOnce({ key: "starved_ground", frames: timed("starved_ground", C.groundFrameMs), repeat: 0 });
-    scene.createAnimOnce({ key: "starved_death", frames: timed("starved_death", [120, 160, 160, 400]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_hurt", frames: timed("starved_hurt", [45, 50, 50, 55, 55, 45, 40, 40]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_death", frames: timed("starved_death", [80, 85, 85, 90, 95, 100, 120, 300]), repeat: 0 });
   },
 
   setup(scene) {
@@ -44,21 +46,20 @@ const Starved = {
 
   spawn(scene, x, y) {
     const C = STARVED_CONFIG;
-    const s = scene.physics.add.sprite(x, y, "starved_walk");
+    const s = scene.physics.add.sprite(x, y, "starved_idle");
     s.setDepth(10);
     s.body.setSize(C.body.w, C.body.h);
     s.setCollideWorldBounds(true);
     scene.physics.add.collider(s, scene.ground);
     s.setData({ kind: "starved", hp: C.hp, state: "idle", nextLungeAt: 0, lungeUntil: 0, lungeHit: false, deathAnim: "starved_death" });
     Starved.face(s, -1);
-    s.anims.play("starved_walk");
-    s.anims.pause();
+    s.anims.play("starved_idle");
     s.on("animationcomplete", (anim) => {
       if (s.getData("hp") <= 0) return;
       if (anim.key === "starved_windup") Starved.startLunge(scene, s);
-      else if (anim.key === "starved_ground") {
+      else if (anim.key === "starved_ground" || anim.key === "starved_hurt") {
         s.setData("state", "idle");
-        s.anims.play("starved_walk");
+        s.anims.play("starved_idle");
       }
     });
     scene.physics.add.overlap(scene.attackHitbox, s, (hitbox, target) => {
@@ -89,9 +90,19 @@ const Starved = {
   startLunge(scene, s) {
     const C = STARVED_CONFIG;
     s.setData({ state: "lunge", lungeUntil: scene.time.now + C.lungeMs, lungeHit: false });
+    s.setDragX(0);
     s.setVelocityX(s.getData("dir") * C.lungeSpeed);
     s.anims.play("starved_lunge");
+    BiomeAtmosphere.burstSparks(scene, s.x, s.body.bottom - 4, 0x878467, 6);
     Sfx.play(scene, "lunge_whoosh", 0.8);
+  },
+
+  onDamaged(scene, s, hp, hitDir) {
+    if (hp <= 0 || s.getData("state") !== "idle") return; // preserve windup super-armor & ground punish
+    s.setData({ state: "hurt", hurtUntil: scene.time.now + 240 });
+    s.setDragX(650);
+    s.setVelocityX(hitDir * 68);
+    s.anims.play("starved_hurt");
   },
 
   // World rectangle the lunge can grab: just in front of the body.
@@ -115,6 +126,10 @@ const Starved = {
     scene.starved.getChildren().forEach((s) => {
       if (!s.active || s.getData("hp") <= 0) return;
       const state = s.getData("state");
+      if (state === "idle" && (Math.abs(s.y - player.y) > 720 || Math.abs(s.x - player.x) > 1100)) {
+        if (s.body && s.body.velocity.x !== 0) s.setVelocityX(0);
+        return;
+      }
       const toward = player.x < s.x ? -1 : 1;
       if (state === "lunge") {
         if (!s.getData("lungeHit") && !scene.isPlayerInvulnerable() &&
@@ -125,10 +140,20 @@ const Starved = {
         }
         const atLedge = s.body.blocked.down && !Starved.groundAhead(scene, s, s.getData("dir"));
         if (time >= s.getData("lungeUntil") || s.body.blocked.left || s.body.blocked.right || atLedge) {
-          s.setVelocityX(0);
+          s.setDragX(800);
+          s.setVelocityX(s.body.velocity.x * 0.25);
           s.setData("state", "ground");
           s.anims.play("starved_ground");
+          BiomeAtmosphere.burstSparks(scene, s.x, s.body.bottom - 3, 0x6c694e, 8);
           Sfx.play(scene, "body_thud", 0.7);
+        }
+        return;
+      }
+      if (state === "hurt") {
+        if (time >= (s.getData("hurtUntil") || 0)) {
+          s.setVelocityX(0);
+          s.setData("state", "idle");
+          s.anims.play("starved_idle");
         }
         return;
       }
@@ -148,7 +173,7 @@ const Starved = {
       // idle / approach
       if (!Starved.canSee(scene, s)) {
         s.setVelocityX(0);
-        s.anims.pause();
+        if (!s.anims.isPlaying || s.anims.currentAnim.key !== "starved_idle") s.anims.play("starved_idle");
         return;
       }
       Starved.face(s, toward);
@@ -167,7 +192,7 @@ const Starved = {
         if (!s.anims.isPlaying || s.anims.currentAnim.key !== "starved_walk") s.anims.play("starved_walk");
       } else {
         s.setVelocityX(0);
-        s.anims.pause();
+        if (!s.anims.isPlaying || s.anims.currentAnim.key !== "starved_idle") s.anims.play("starved_idle");
       }
     });
   },

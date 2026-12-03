@@ -426,6 +426,9 @@ const HollowArcher = {
     });
     scene.archers.getChildren().forEach((archer) => {
       if (!archer.active) return;
+      if (archer.getData("state") === "idle" && scene.player && (Math.abs(archer.y - scene.player.y) > 720 || Math.abs(archer.x - scene.player.x) > 1100)) {
+        return;
+      }
       HollowArcher.syncHealthBar(scene, archer);
       HollowArcher.syncGlint(archer);
       if (archer.getData("hp") <= 0) return;

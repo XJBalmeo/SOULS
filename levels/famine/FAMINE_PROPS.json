@@ -1160,10 +1160,370 @@
         "h": 48
       }
     },
-    "brazier_0": {
+    "tree_dead_tall": {
       "frame": {
         "x": 98,
         "y": 498,
+        "w": 64,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 96
+      }
+    },
+    "tree_dead_crooked": {
+      "frame": {
+        "x": 164,
+        "y": 498,
+        "w": 48,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 72
+      }
+    },
+    "iron_fence": {
+      "frame": {
+        "x": 214,
+        "y": 498,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "iron_gate_pillar": {
+      "frame": {
+        "x": 248,
+        "y": 498,
+        "w": 16,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 48
+      }
+    },
+    "battlement_merlon": {
+      "frame": {
+        "x": 266,
+        "y": 498,
+        "w": 32,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 24
+      }
+    },
+    "lamp_post_0": {
+      "frame": {
+        "x": 300,
+        "y": 498,
+        "w": 24,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 64
+      }
+    },
+    "lamp_post_1": {
+      "frame": {
+        "x": 326,
+        "y": 498,
+        "w": 24,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 64
+      }
+    },
+    "lamp_post_2": {
+      "frame": {
+        "x": 352,
+        "y": 498,
+        "w": 24,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 64
+      }
+    },
+    "lamp_post_3": {
+      "frame": {
+        "x": 378,
+        "y": 498,
+        "w": 24,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 64
+      }
+    },
+    "gallows_frame": {
+      "frame": {
+        "x": 404,
+        "y": 498,
+        "w": 48,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 72
+      }
+    },
+    "gravestone_cross": {
+      "frame": {
+        "x": 454,
+        "y": 498,
+        "w": 20,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 32
+      }
+    },
+    "gravestone_slab": {
+      "frame": {
+        "x": 476,
+        "y": 498,
+        "w": 24,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 26
+      }
+    },
+    "market_awning": {
+      "frame": {
+        "x": 2,
+        "y": 596,
+        "w": 48,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      }
+    },
+    "skull_reliquary": {
+      "frame": {
+        "x": 52,
+        "y": 596,
+        "w": 32,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 40
+      }
+    },
+    "broken_bridge_arch": {
+      "frame": {
+        "x": 86,
+        "y": 596,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      }
+    },
+    "vine_drape_long": {
+      "frame": {
+        "x": 136,
+        "y": 596,
+        "w": 16,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 48
+      }
+    },
+    "branch_archway_up": {
+      "frame": {
+        "x": 154,
+        "y": 596,
+        "w": 48,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 64
+      }
+    },
+    "branch_archway_down": {
+      "frame": {
+        "x": 204,
+        "y": 596,
+        "w": 48,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 64
+      }
+    },
+    "brazier_0": {
+      "frame": {
+        "x": 254,
+        "y": 596,
         "w": 28,
         "h": 40
       },
@@ -1182,8 +1542,8 @@
     },
     "torch_0": {
       "frame": {
-        "x": 128,
-        "y": 498,
+        "x": 284,
+        "y": 596,
         "w": 16,
         "h": 28
       },
@@ -1202,8 +1562,8 @@
     },
     "brazier_1": {
       "frame": {
-        "x": 146,
-        "y": 498,
+        "x": 302,
+        "y": 596,
         "w": 28,
         "h": 40
       },
@@ -1222,8 +1582,8 @@
     },
     "torch_1": {
       "frame": {
-        "x": 176,
-        "y": 498,
+        "x": 332,
+        "y": 596,
         "w": 16,
         "h": 28
       },
@@ -1242,8 +1602,8 @@
     },
     "brazier_2": {
       "frame": {
-        "x": 194,
-        "y": 498,
+        "x": 350,
+        "y": 596,
         "w": 28,
         "h": 40
       },
@@ -1262,8 +1622,8 @@
     },
     "torch_2": {
       "frame": {
-        "x": 224,
-        "y": 498,
+        "x": 380,
+        "y": 596,
         "w": 16,
         "h": 28
       },
@@ -1282,8 +1642,8 @@
     },
     "brazier_3": {
       "frame": {
-        "x": 242,
-        "y": 498,
+        "x": 398,
+        "y": 596,
         "w": 28,
         "h": 40
       },
@@ -1302,8 +1662,8 @@
     },
     "torch_3": {
       "frame": {
-        "x": 272,
-        "y": 498,
+        "x": 428,
+        "y": 596,
         "w": 16,
         "h": 28
       },
@@ -1326,7 +1686,7 @@
     "image": "FAMINE_PROPS.png",
     "size": {
       "w": 512,
-      "h": 548
+      "h": 662
     },
     "scale": "1"
   }

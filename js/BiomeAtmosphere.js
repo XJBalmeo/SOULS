@@ -27,6 +27,12 @@ const BiomeAtmosphere = {
       repeat: -1,
     });
     scene.createAnimOnce({
+      key: "lamp_burn",
+      frames: [0, 1, 2, 3].map((i) => ({ key: "famine_props", frame: "lamp_post_" + i })),
+      frameRate: 8,
+      repeat: -1,
+    });
+    scene.createAnimOnce({
       key: "hero_slash_arc",
       frames: [0, 1, 2].map((i) => ({ key: "famine_props", frame: "slash_arc_" + i })),
       frameRate: 24,
@@ -34,6 +40,26 @@ const BiomeAtmosphere = {
     });
 
     const vp = scene.viewport;
+    BiomeAtmosphere.ensureSkyTextures(scene);
+    scene.skyBg = scene.add
+      .image(vp.x, vp.y, "famine_sky_bg")
+      .setOrigin(0, 0)
+      .setDisplaySize(vp.w, vp.h)
+      .setScrollFactor(0)
+      .setDepth(-9);
+    scene.cloudLayer = scene.add
+      .tileSprite(vp.x, vp.y + 18, vp.w, 128, "famine_sky_clouds")
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(-8)
+      .setAlpha(0.52);
+    scene.spireBg = scene.add
+      .tileSprite(vp.x, vp.y + 38, vp.w, 220, "famine_far_spires")
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(-7)
+      .setAlpha(0.82);
+
     scene.midBg = scene.add
       .tileSprite(vp.x, vp.y + 42, 8000, 288, "famine_mid_bg")
       .setOrigin(0, 0)
@@ -216,6 +242,18 @@ const BiomeAtmosphere = {
           .setBlendMode(Phaser.BlendModes.ADD);
         scene.lightHalos.push({ sprite: halo, baseAlpha: 0.28, amp: 0.07, baseScale: 0.9, phase: px * 0.05 });
         scene.emberSources.push({ x: px + 8, y: ty + 6 });
+      } else if (p.type === "lamp_post") {
+        const fy = offsetY + (padRows + p.floorRow) * 16;
+        const spr = scene.add.sprite(px + 12, fy, "famine_props", "lamp_post_0").setOrigin(0.5, 1).setDepth(4);
+        spr.play("lamp_burn");
+        const halo = scene.add
+          .image(px + 17, fy - 48, "famine_props", "glow_warm")
+          .setDepth(14)
+          .setScale(1.1)
+          .setAlpha(0.32)
+          .setBlendMode(Phaser.BlendModes.ADD);
+        scene.lightHalos.push({ sprite: halo, baseAlpha: 0.32, amp: 0.06, baseScale: 1.1, phase: px * 0.04 });
+        scene.emberSources.push({ x: px + 17, y: fy - 48 });
       } else if (p.type === "mist_wisp") {
         const fy = offsetY + (padRows + p.floorRow) * 16;
         const m = scene.add
@@ -311,7 +349,118 @@ const BiomeAtmosphere = {
     }
   },
 
+  ensureSkyTextures(scene) {
+    if (!scene.textures.exists("famine_sky_bg")) {
+      const w = 512, h = 288;
+      const tex = scene.textures.createCanvas("famine_sky_bg", w, h);
+      const ctx = tex.getContext();
+      // Banded twilight sky (no mushy blur) + pale harvest moon + faint stars
+      const bands = [
+        [0, 64, "#0b1210"], [64, 128, "#111e1a"], [128, 192, "#192a23"],
+        [192, 240, "#23392e"], [240, 288, "#2c4637"],
+      ];
+      for (const [y0, y1, col] of bands) {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, y0, w, y1 - y0);
+      }
+      // Clean stepped twilight transitions between sky bands (no harsh dotted scanline)
+      const bandTransitions = [
+        [63, 2, "#0e1815"],
+        [127, 2, "#15241e"],
+        [191, 2, "#1e3229"],
+        [239, 2, "#284033"],
+      ];
+      for (const [yy, hh, col] of bandTransitions) {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, yy, w, hh);
+      }
+      // Distant pale stars
+      for (let i = 0; i < 48; i++) {
+        const sx = (i * 97 + 31) % w;
+        const sy = (i * 53 + 17) % 142;
+        ctx.fillStyle = i % 3 === 0 ? "#c8dec0" : "#6c876e";
+        ctx.fillRect(sx, sy, 1, 1);
+      }
+      // Giant Pale Moon + subtle ringed aureole + pixel craters
+      const mx = 392, my = 72;
+      for (const [r, col] of [
+        [52, "rgba(130, 174, 146, 0.14)"],
+        [39, "rgba(156, 200, 168, 0.24)"],
+        [30, "#a8c6ad"],
+        [27, "#d4e6cf"],
+        [24, "#e6f2de"],
+      ]) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const [cx, cy, cr, col] of [
+        [mx - 8, my - 6, 5, "#b7ceb4"], [mx + 9, my + 4, 6, "#b7ceb4"], [mx - 3, my + 10, 4, "#c5dac0"],
+      ]) {
+        ctx.fillStyle = col;
+        ctx.fillRect(cx - cr, cy - cr + 1, cr * 2, cr * 2 - 2);
+      }
+      tex.refresh();
+    }
+    if (!scene.textures.exists("famine_sky_clouds")) {
+      const w = 512, h = 128;
+      const tex = scene.textures.createCanvas("famine_sky_clouds", w, h);
+      const ctx = tex.getContext();
+      const puffs = [
+        [48, 44, 34, 10], [82, 40, 26, 12], [180, 74, 42, 11], [218, 70, 28, 12],
+        [330, 36, 48, 12], [372, 34, 30, 10], [450, 82, 36, 10],
+      ];
+      for (const [cx, cy, rx, ry] of puffs) {
+        for (let y = cy - ry; y <= cy + ry; y++) {
+          for (let x = cx - rx; x <= cx + rx; x++) {
+            const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+            if (d <= 1.0) {
+              const wx = ((x % w) + w) % w;
+              ctx.fillStyle = y < cy - 2 ? "#2d4539" : "#1c2d25";
+              ctx.fillRect(wx, y, 1, 1);
+            }
+          }
+        }
+      }
+      tex.refresh();
+    }
+    if (!scene.textures.exists("famine_far_spires")) {
+      const w = 512, h = 220;
+      const tex = scene.textures.createCanvas("famine_far_spires", w, h);
+      const ctx = tex.getContext();
+      ctx.fillStyle = "#111b15";
+      const towers = [
+        [16, 42, 72], [58, 28, 56], [108, 64, 96], [182, 36, 68],
+        [236, 54, 88], [304, 34, 64], [348, 70, 112], [430, 44, 78], [478, 32, 62],
+      ];
+      for (const [x, bw, th] of towers) {
+        const y0 = h - th;
+        ctx.fillRect(x, y0 + 26, bw, th - 26);
+        // Pointed Gothic gable + thin belfry lancet
+        const mid = x + bw / 2;
+        for (let row = 0; row < 26; row++) {
+          const span = Math.max(1, Math.floor((row / 26) * (bw * 0.45)));
+          ctx.fillRect(mid - span, y0 + row, span * 2, 1);
+        }
+        ctx.fillStyle = "#294036";
+        ctx.fillRect(mid - 1, y0 + 30, 2, 14);
+        ctx.fillStyle = "#111b15";
+      }
+      // Leave 2px transparent bottom margin so GL_REPEAT vertical sampling
+      // on tileSprite never wraps the solid base band into row 0 at the top.
+      ctx.fillRect(0, h - 36, w, 34);
+      tex.refresh();
+    }
+  },
+
   update(scene, time, delta) {
+    if (scene.cloudLayer) {
+      scene.cloudLayer.tilePositionX = scene.cameras.main.scrollX * 0.08 + time * 0.008;
+    }
+    if (scene.spireBg) {
+      scene.spireBg.tilePositionX = scene.cameras.main.scrollX * 0.2;
+    }
     if (scene.midBg) {
       scene.midBg.tilePositionX = scene.cameras.main.scrollX * 0.42;
     }

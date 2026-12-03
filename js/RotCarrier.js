@@ -26,49 +26,55 @@ const RotCarrier = {
     scene.load.spritesheet("rot_walk", dir + "ROT_WALK.png" + v, frame);
     scene.load.spritesheet("rot_telegraph", dir + "ROT_TELEGRAPH.png" + v, frame);
     scene.load.spritesheet("rot_rupture", dir + "ROT_RUPTURE.png" + v, frame);
+    scene.load.spritesheet("rot_hurt", dir + "ROT_HURT.png" + v, frame);
     scene.load.spritesheet("rot_death", dir + "ROT_DEATH.png" + v, frame);
   },
 
   createAnims(scene) {
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
-    scene.createAnimOnce({ key: "rot_idle", frames: scene.anims.generateFrameNumbers("rot_idle"), frameRate: 6, repeat: -1 });
+    scene.createAnimOnce({ key: "rot_idle", frames: scene.anims.generateFrameNumbers("rot_idle"), frameRate: 7, repeat: -1 });
     scene.createAnimOnce({ key: "rot_walk", frames: scene.anims.generateFrameNumbers("rot_walk"), frameRate: 8, repeat: -1 });
-    scene.createAnimOnce({ key: "rot_telegraph", frames: timed("rot_telegraph", [160, 160, 180, 180]), repeat: 0 });
-    scene.createAnimOnce({ key: "rot_rupture", frames: timed("rot_rupture", [90, 110, 120, 140]), repeat: 0 });
-    scene.createAnimOnce({ key: "rot_death", frames: timed("rot_death", [80, 90, 95, 105, 120, 320]), repeat: 0 });
+    scene.createAnimOnce({ key: "rot_telegraph", frames: timed("rot_telegraph", [140, 150, 180, 210]), repeat: 0 });
+    scene.createAnimOnce({ key: "rot_rupture", frames: timed("rot_rupture", [70, 110, 130, 140]), repeat: 0 });
+    scene.createAnimOnce({ key: "rot_hurt", frames: timed("rot_hurt", [55, 70, 75, 50]), repeat: 0 });
+    scene.createAnimOnce({ key: "rot_death", frames: timed("rot_death", [70, 80, 90, 95, 110, 280]), repeat: 0 });
   },
 
   ensureCloudTexture(scene) {
     if (scene.textures.exists("spore_cloud_px")) return;
-    const size = 72;
+    const size = 76;
     const tex = scene.textures.createCanvas("spore_cloud_px", size, size);
     const ctx = tex.getContext();
     const c = size / 2;
-    const drawPixelDisc = (cx, cy, r, fill, edge) => {
-      for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) {
-        for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
-          if (x < 0 || y < 0 || x >= size || y >= size) continue;
-          const d = Math.hypot(x - cx, y - cy);
-          if (d <= r - 1) {
-            ctx.fillStyle = fill;
-            ctx.fillRect(x, y, 1, 1);
-          } else if (d <= r) {
-            ctx.fillStyle = edge;
-            ctx.fillRect(x, y, 1, 1);
-          }
+    const lobes = [
+      [c, c + 6, 17], [c - 13, c + 8, 12], [c + 14, c + 7, 11],
+      [c - 6, c - 6, 13], [c + 8, c - 4, 12], [c, c - 13, 9],
+    ];
+    for (let y = 2; y < size - 2; y++) {
+      for (let x = 2; x < size - 2; x++) {
+        // Pseudo-noise jagged miasma boundary + multi-lobe volume
+        const noise = ((Math.sin(x * 0.43 + y * 0.31) + Math.cos(x * 0.27 - y * 0.51)) * 1.4);
+        let best = 999;
+        for (const [lx, ly, lr] of lobes) {
+          const d = Math.hypot(x - lx, y - ly) - lr + noise;
+          if (d < best) best = d;
+        }
+        if (best <= -4.5) {
+          ctx.fillStyle = ((x + y) % 3 === 0) ? "rgba(135, 158, 70, 0.62)" : "rgba(86, 114, 48, 0.56)";
+          ctx.fillRect(x, y, 1, 1);
+        } else if (best <= -1.2) {
+          ctx.fillStyle = ((x * 3 + y) % 4 === 0) ? "rgba(176, 198, 86, 0.55)" : "rgba(62, 86, 38, 0.62)";
+          ctx.fillRect(x, y, 1, 1);
+        } else if (best <= 0.3) {
+          ctx.fillStyle = "rgba(24, 34, 24, 0.88)";
+          ctx.fillRect(x, y, 1, 1);
         }
       }
-    };
-    // Crisp dark outline + toxic olive haze clusters (easy to read against dark masonry)
-    drawPixelDisc(c, c + 4, 24, "rgba(88, 136, 42, 0.58)", "rgba(10, 16, 12, 0.92)");
-    drawPixelDisc(c - 12, c + 6, 15, "rgba(128, 178, 62, 0.62)", "rgba(10, 16, 12, 0.90)");
-    drawPixelDisc(c + 13, c + 5, 14, "rgba(128, 178, 62, 0.62)", "rgba(10, 16, 12, 0.90)");
-    drawPixelDisc(c, c - 8, 17, "rgba(176, 212, 86, 0.55)", "rgba(10, 16, 12, 0.90)");
-    // Floating pixel spore motes inside cloud perimeter
-    const spores = [[c - 8, c - 4], [c + 9, c - 2], [c - 4, c + 12], [c + 7, c + 14], [c, c + 2]];
+    }
+    const spores = [[c - 11, c - 3], [c + 10, c - 6], [c - 4, c + 12], [c + 9, c + 10], [c, c - 15], [c - 15, c + 4]];
     for (const [sx, sy] of spores) {
-      ctx.fillStyle = "#b0d456";
-      ctx.fillRect(sx, sy, 2, 2);
+      ctx.fillStyle = "#d8b454";
+      ctx.fillRect(sx, sy, 2, 1);
     }
     tex.refresh();
   },
@@ -116,6 +122,9 @@ const RotCarrier = {
       } else if (anim.key === "rot_rupture" && rot.getData("state") === "rupture") {
         rot.setData("state", "cooldown");
         rot.anims.play("rot_idle", true);
+      } else if (anim.key === "rot_hurt" && rot.getData("state") === "hurt") {
+        rot.setData("state", "patrol");
+        rot.anims.play("rot_walk", true);
       }
     });
 
@@ -157,16 +166,24 @@ const RotCarrier = {
     rot.setVelocityX(0);
     rot.setData({ state: "rupture", nextRuptureAt: scene.time.now + C.cooldownMs });
     rot.anims.play("rot_rupture");
+    BiomeAtmosphere.burstSparks(scene, rot.x, rot.y - 10, 0xd8b454, 10);
     Sfx.play(scene, "starved_rasp", 0.65);
     RotCarrier.spawnSporeCloud(scene, rot.x, rot.body.bottom);
   },
 
-  onDamaged(scene, rot, hp) {
+  onDamaged(scene, rot, hp, hitDir = -1) {
     if (hp <= 0) {
       rot.setData("state", "dead");
       // Brief telegraphed death-spore puff (can be stepped away from cleanly)
       RotCarrier.spawnSporeCloud(scene, rot.x, rot.body.bottom, 480, 1800);
+      return;
     }
+    const state = rot.getData("state");
+    if (state === "telegraph" || state === "rupture" || state === "stunned" || state === "hold") return;
+    rot.setData({ state: "hurt", hurtUntil: scene.time.now + 250 });
+    rot.setDragX(650);
+    rot.setVelocityX(hitDir * 58);
+    rot.anims.play("rot_hurt", true);
   },
 
   update(scene, time) {
@@ -177,6 +194,10 @@ const RotCarrier = {
       scene.rotCarriers.getChildren().forEach((rot) => {
         if (!rot.active || rot.getData("hp") <= 0) return;
         const state = rot.getData("state");
+        if ((state === "patrol" || state === "hold") && (Math.abs(rot.y - p.y) > 720 || Math.abs(rot.x - p.x) > 1100)) {
+          if (rot.body && rot.body.velocity.x !== 0) rot.setVelocityX(0);
+          return;
+        }
 
         if (state === "stunned") {
           if (rot.body.blocked.down) rot.setVelocityX(0);
@@ -184,6 +205,13 @@ const RotCarrier = {
             Guard.endStun(rot);
             rot.setData({ state: "patrol", nextRuptureAt: time + 900 });
             rot.anims.play("rot_walk", true);
+          }
+          return;
+        }
+        if (state === "hurt") {
+          if (time >= (rot.getData("hurtUntil") || 0)) {
+            rot.setVelocityX(0);
+            rot.setData("state", "patrol");
           }
           return;
         }

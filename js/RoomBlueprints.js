@@ -55,20 +55,41 @@ const RoomBlueprints = {
       for (let r = rTop; r <= rBot; r++) set(c, r, "|");
     }
 
-    // Standard left/right doorway openings (6 open air rows above floor)
-    fillRect(0, room.floorL - 6, 2, room.floorL - 1, ".");
-    fillRect(0, room.floorL, 2, h - 1, "#");
-    fillRect(0, 0, 2, room.floorL - 7, "#");
+    // Standard or outdoor left/right doorway openings (supports closed wing ends)
+    if (!room.closedLeft) {
+      if (room.outdoor) {
+        fillRect(0, 0, 2, room.floorL - 1, ".");
+      } else {
+        fillRect(0, room.floorL - 6, 2, room.floorL - 1, ".");
+        fillRect(0, 0, 2, room.floorL - 7, "#");
+      }
+      fillRect(0, room.floorL, 2, h - 1, "#");
+    } else {
+      fillRect(0, 0, 2, h - 1, "#");
+    }
 
-    fillRect(w - 3, room.floorR - 6, w - 1, room.floorR - 1, ".");
-    fillRect(w - 3, room.floorR, w - 1, h - 1, "#");
-    fillRect(w - 3, 0, w - 1, room.floorR - 7, "#");
+    if (!room.closedRight) {
+      if (room.outdoor) {
+        fillRect(w - 3, 0, w - 1, room.floorR - 1, ".");
+      } else {
+        fillRect(w - 3, room.floorR - 6, w - 1, room.floorR - 1, ".");
+        fillRect(w - 3, 0, w - 1, room.floorR - 7, "#");
+      }
+      fillRect(w - 3, room.floorR, w - 1, h - 1, "#");
+    } else {
+      fillRect(w - 3, 0, w - 1, h - 1, "#");
+    }
 
     const full = Array.from({ length: fullH }, (_, r) =>
-      r < padTop || r >= padTop + h ? Array(w).fill("#") : [...grid[r - padTop]],
+      r < padTop
+        ? Array(w).fill(room.outdoor ? "." : "#")
+        : r >= padTop + h
+          ? Array(w).fill("#")
+          : [...grid[r - padTop]],
     );
 
-    const at = (r, c) => (r < 0 || r >= fullH || c < 0 || c >= w ? "#" : full[r][c]);
+    const at = (r, c) =>
+      r < 0 ? (room.outdoor ? "." : "#") : r >= fullH || c < 0 || c >= w ? "#" : full[r][c];
     const isSolid = (r, c) => at(r, c) === "#";
     const isAir = (r, c) => at(r, c) !== "#";
     const hasAir4 = (r, c) =>
@@ -152,10 +173,26 @@ const RoomBlueprints = {
       fieldInstances: [{ __identifier: "direction", __value: dir }],
     });
 
-    const entityInstances = [
-      mkDoor(0, room.floorL, "left"),
-      mkDoor(w - 2, room.floorR, "right"),
-    ];
+    const entityInstances = [];
+    if (!room.closedLeft) entityInstances.push(mkDoor(0, room.floorL, "left"));
+    if (!room.closedRight) entityInstances.push(mkDoor(w - 2, room.floorR, "right"));
+    for (const bp of room.branchPortals || []) {
+      const gy = padTop + bp.floorRow - 4;
+      entityInstances.push({
+        __identifier: "BranchPortal",
+        __grid: [bp.col, gy],
+        width: 48,
+        height: 64,
+        px: [bp.col * 16, gy * 16],
+        fieldInstances: [
+          { __identifier: "portalId", __value: bp.portalId },
+          { __identifier: "targetRoom", __value: bp.targetRoom },
+          { __identifier: "targetPortal", __value: bp.targetPortal },
+          { __identifier: "direction", __value: bp.direction || "up" },
+          { __identifier: "label", __value: bp.label || "Passage" },
+        ],
+      });
+    }
     for (const e of room.enemies || []) {
       const gy = e.floorRow !== undefined ? padTop + e.floorRow - 2 : padTop + (e.row || 8);
       entityInstances.push({
@@ -189,6 +226,10 @@ const RoomBlueprints = {
         role: room.role || "standard",
         difficulty: room.difficulty || 1,
         hasCheckpoint: !!(room.checkpoints && room.checkpoints.length),
+        displayName: room.displayName || room.id,
+        district: room.district || "Famine",
+        outdoor: !!room.outdoor,
+        wing: room.wing || "main",
       },
       blueprintDecor: {
         padRows: padTop,

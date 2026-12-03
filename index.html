@@ -24,7 +24,7 @@
       (function () {
         var v = Date.now();
         ["SaveManager", "Sfx", "AudioDirector", "HollowArcher", "Starved", "CarrionCrow", "RotCarrier", "GutCrawler", "ParryDeath", "Guard", "Spawn",
-         "RoomBlueprints", "BiomeAtmosphere", "GameScene", "UIScenes", "main"].forEach(function (name) {
+         "RoomBlueprints", "WorldGraph", "WorldMapHUD", "BiomeAtmosphere", "GameScene", "UIScenes", "main"].forEach(function (name) {
           var s = document.createElement("script");
           s.src = "js/" + name + ".js?v=" + v;
           s.async = false;

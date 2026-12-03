@@ -154,6 +154,18 @@ class GameScene extends Phaser.Scene {
     this.arrows = null;
     this.starved = null;
     this.crows = null;
+    this.rotCarriers = null;
+    this.sporeClouds = null;
+    this.gutCrawlers = null;
+    this.roomEntries = [];
+    this.portalSpawns = [];
+    this.branchPortals = [];
+    this.activePortal = null;
+    this.portalPrompt = null;
+    this.isPortalTransitioning = false;
+    this.wingBounds = {};
+    this.currentWing = "main";
+    this.currentRoomEntry = null;
     this.parryDeath = null;
     this.vaultTween = null;
     this.isDead = false;
@@ -352,6 +364,7 @@ class GameScene extends Phaser.Scene {
     this.checkpointSpawns = [];
     this.checkpoints = [];
     const playerSpawn = this.generateWorld(ldtkData);
+    this.setupBranchPortals();
     this.player = this.physics.add.sprite(
       playerSpawn.x,
       playerSpawn.y,
@@ -516,6 +529,9 @@ class GameScene extends Phaser.Scene {
       attack: Phaser.Input.Keyboard.KeyCodes.Z,
       roll: Phaser.Input.Keyboard.KeyCodes.X,
       shift: Phaser.Input.Keyboard.KeyCodes.SHIFT,
+      interact: Phaser.Input.Keyboard.KeyCodes.E,
+      mapToggle: Phaser.Input.Keyboard.KeyCodes.M,
+      tab: Phaser.Input.Keyboard.KeyCodes.TAB,
     });
     this.isAttacking = false;
     this.isRolling = false;
@@ -575,6 +591,7 @@ class GameScene extends Phaser.Scene {
     this.player.setData("canDoubleJump", false);
     this.hudDelay.displayWidth = this.HUD_MAX_WIDTH;
     this.hudStamDelay.displayWidth = this.HUD_MAX_WIDTH;
+    if (typeof WorldMapHUD !== "undefined") WorldMapHUD.setup(this);
     this.cameras.main.setZoom(2.5);
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.player.setCollideWorldBounds(true);
@@ -584,96 +601,111 @@ class GameScene extends Phaser.Scene {
   generateWorld(ldtkData) {
     let playerSpawn = { x: 400, y: 300 };
     this.lastPlayerSpawn = null;
-    let bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-    const level0 = ldtkData.levels.find((l) => l.identifier === "Level_0");
-    if (!level0) {
-      console.error("Could not find Level_0");
-      return playerSpawn;
-    }
-    const room0Doors = this.buildRoom(level0, 0, 0, "famine-room-0");
-    if (this.lastPlayerSpawn) playerSpawn = this.lastPlayerSpawn;
-    bounds.maxX = level0.pxWid;
-    bounds.maxY = level0.pxHei;
-    let currentRightDoor = room0Doors.find(
-      (d) => d.dir.toLowerCase() === "right",
-    );
-    if (!currentRightDoor) {
-      console.warn("No 'right' door found in Level_0!");
-    } else {
-      this.roomPlan = this.planRooms(ldtkData, SaveManager.chapterState());
-      for (let i = 1; i < this.roomPlan.length; i++) {
-        if (!currentRightDoor) break;
-        const selectedLevel = ldtkData.levels.find((l) => l.identifier === this.roomPlan[i]);
-        if (!selectedLevel) {
-          console.warn("Could not find a valid level to attach");
-          break;
-        }
-        const spawns = selectedLevel.layerInstances.find(
-          (ly) => ly.__identifier === "Spawns",
-        );
-        const leftDoorEntity = spawns.entityInstances.find((e) => {
-          if (e.__identifier === "Door") {
-            const dirField = e.fieldInstances.find(
-              (f) => f.__identifier === "direction",
-            );
-            return (
-              dirField &&
-              dirField.__value &&
-              dirField.__value.toLowerCase() === "left"
-            );
+    this.roomEntries = [];
+    this.portalSpawns = [];
+    this.wingBounds = {};
+
+    const state = SaveManager.chapterState();
+    this.roomPlan = this.planRooms(ldtkData, state);
+    const roomEntriesCfg =
+      state && state.rooms && state.rooms.length
+        ? state.rooms
+        : this.roomPlan.map((template, i) => ({ id: "famine-room-" + i, template, wing: "main" }));
+
+    const layout = WorldGraph.layoutWorld(ldtkData, roomEntriesCfg);
+    this.wingBounds = layout.wingBounds;
+
+    for (const pl of layout.placements) {
+      const prevSpawn = this.lastPlayerSpawn;
+      this.buildRoom(pl.level, pl.offsetX, pl.offsetY, pl.id);
+      if (pl.roomIndex === 0 && this.lastPlayerSpawn && this.lastPlayerSpawn !== prevSpawn) {
+        playerSpawn = { ...this.lastPlayerSpawn };
+      }
+
+      if (pl.roomIndex >= 0) {
+        const meta = pl.level.roomMeta || {};
+        const leftDoor = pl.leftDoor;
+        let entryX = pl.offsetX + pl.width * 0.2;
+        let entryFloorY = pl.offsetY + pl.height * 0.6;
+        if (leftDoor) {
+          entryX = pl.offsetX + leftDoor.px[0] + (leftDoor.width || 32) + 28;
+          entryFloorY = pl.offsetY + leftDoor.px[1] + (leftDoor.height || 32);
+        } else {
+          const roomPortal = this.portalSpawns.find((p) => p.roomId === pl.id);
+          if (roomPortal) {
+            entryX = roomPortal.x;
+            entryFloorY = roomPortal.floorY;
           }
-          return false;
-        });
-        if (!leftDoorEntity) {
-          console.warn(
-            `Selected level ${selectedLevel.identifier} missing left door!`,
-          );
-          break;
         }
-        const leftDoorLocalX = leftDoorEntity.px[0];
-        const leftDoorLocalY = leftDoorEntity.px[1];
-        const offsetX =
-          currentRightDoor.absoluteX + currentRightDoor.width - leftDoorLocalX;
-        const offsetY = currentRightDoor.absoluteY - leftDoorLocalY;
-        const savedRoom = SaveManager.chapterState().rooms && SaveManager.chapterState().rooms[i];
-        const roomId = savedRoom ? savedRoom.id : "famine-room-" + i;
-        const newRoomDoors = this.buildRoom(selectedLevel, offsetX, offsetY, roomId);
-        bounds.minX = Math.min(bounds.minX, offsetX);
-        bounds.minY = Math.min(bounds.minY, offsetY);
-        bounds.maxX = Math.max(bounds.maxX, offsetX + selectedLevel.pxWid);
-        bounds.maxY = Math.max(bounds.maxY, offsetY + selectedLevel.pxHei);
-        currentRightDoor = newRoomDoors.find(
-          (d) => d.dir.toLowerCase() === "right",
-        );
+        this.roomEntries.push({
+          id: pl.roomIndex === 0 ? "famine-start" : pl.id + ":entry",
+          roomId: pl.id,
+          template: pl.template,
+          wing: pl.wing,
+          roomIndex: pl.roomIndex,
+          displayName: meta.displayName || pl.template,
+          district: meta.district || "Outskirts of Famine",
+          outdoor: !!meta.outdoor,
+          isBoss: pl.template === "Level_4",
+          hasShrine: !!meta.hasCheckpoint,
+          minX: pl.offsetX,
+          maxX: pl.offsetX + pl.width,
+          minY: pl.offsetY,
+          maxY: pl.offsetY + pl.height,
+          x: entryX,
+          floorY: entryFloorY,
+        });
       }
     }
-    const activeCpId = SaveManager.chapterState() && SaveManager.chapterState().checkpointId;
+
+    let spawnWing = "main";
+    const activeCpId = state && state.checkpointId;
+    let spawnRoom = this.roomEntries[0] || null;
     if (activeCpId && activeCpId !== "famine-start") {
-      const matchedCp = this.checkpointSpawns.find((cp) => cp.id === activeCpId);
+      const matchedCp =
+        this.checkpointSpawns.find((cp) => cp.id === activeCpId) ||
+        this.roomEntries.find((re) => re.roomIndex > 0 && re.id === activeCpId);
       if (matchedCp) {
         playerSpawn = { x: matchedCp.x, y: matchedCp.floorY - 50 };
+        const matchedRoom = this.roomEntries.find(
+          (re) => matchedCp.x >= re.minX && matchedCp.x <= re.maxX && matchedCp.floorY >= re.minY && matchedCp.floorY <= re.maxY,
+        );
+        if (matchedRoom) {
+          spawnWing = matchedRoom.wing || "main";
+          spawnRoom = matchedRoom;
+        }
       }
     }
-    // Wider than the map on the left and right so the camera can centre the
-    // knight next to a room edge (owner 2026-11-15).
-    const camMargin = SPAWN_CONFIG.cameraEdgeMarginPx;
-    this.cameras.main.setBounds(
-      bounds.minX - camMargin,
-      bounds.minY,
-      bounds.maxX - bounds.minX + camMargin * 2,
-      bounds.maxY - bounds.minY,
-    );
+    this.currentWing = spawnWing;
+    this.currentRoomEntry = spawnRoom;
+    this.applyWingCameraBounds(spawnWing);
+    const gb = layout.globalBounds;
     this.physics.world.setBounds(
-      bounds.minX,
-      bounds.minY,
-      bounds.maxX - bounds.minX,
-      bounds.maxY - bounds.minY,
+      gb.minX,
+      gb.minY,
+      gb.maxX - gb.minX,
+      gb.maxY - gb.minY,
     );
     return playerSpawn;
   }
+  applyWingCameraBounds(wing) {
+    const camMargin = SPAWN_CONFIG.cameraEdgeMarginPx;
+    const wb = (this.wingBounds && (this.wingBounds[wing] || this.wingBounds.main)) || {
+      minX: 0,
+      minY: 0,
+      maxX: 800,
+      maxY: 800,
+    };
+    this.cameras.main.setBounds(
+      wb.minX - camMargin,
+      wb.minY,
+      wb.maxX - wb.minX + camMargin * 2,
+      wb.maxY - wb.minY,
+    );
+  }
   // Room templates for this chapter, in order. Uses the saved list so death,
-  // retry and Continue rebuild the same map; on first build picks from the
-  // campaign seed and saves the result (docs/SAVE_CONTRACT.md).
+  // retry and Continue rebuild the same map; on first build builds the non-linear
+  // 20-room multi-wing world from the campaign seed and saves it (docs/SAVE_CONTRACT.md).
   planRooms(ldtkData, state) {
     const exists = (template) => ldtkData.levels.some((l) => l.identifier === template);
     if (state.rooms && state.rooms.every((room) => exists(room.template))) {
@@ -683,49 +715,10 @@ class GameScene extends Phaser.Scene {
       console.warn("Saved rooms are missing from FAMINE.ldtk; regenerating the layout from the seed.");
       state.checkpointId = "famine-start"; // the old checkpoint may name a room that no longer exists
     }
-    const rng = new Phaser.Math.RandomDataGenerator([String(state.seed)]);
-    const blueprintPool = [
-      "Famine_Cathedral",
-      "Famine_Aqueduct",
-      "Famine_BellTower",
-      "Famine_StarvationMarket",
-      "Famine_SealedGranary",
-      "Famine_OssuaryPassage",
-      "Famine_PilgrimsRefuge",
-    ].filter(exists);
-    const metaOf = (id) => {
-      const lvl = ldtkData.levels.find((l) => l.identifier === id);
-      return (lvl && lvl.roomMeta) || { role: "standard", difficulty: 1, hasCheckpoint: false };
-    };
-    const pickOne = (arr) => arr[rng.integerInRange(0, arr.length - 1)];
-
-    let picked = [];
-    if (blueprintPool.length >= 3) {
-      const s1Pool = blueprintPool.filter((id) => metaOf(id).role !== "respite");
-      const slot1 = pickOne(s1Pool.length ? s1Pool : blueprintPool);
-
-      const remAfter1 = blueprintPool.filter((id) => id !== slot1);
-      const r1 = metaOf(slot1).role;
-      let s2Pool = remAfter1.filter((id) => metaOf(id).hasCheckpoint && metaOf(id).role !== r1);
-      if (!s2Pool.length) s2Pool = remAfter1.filter((id) => metaOf(id).hasCheckpoint);
-      if (!s2Pool.length) s2Pool = remAfter1.filter((id) => metaOf(id).role !== r1);
-      const slot2 = pickOne(s2Pool.length ? s2Pool : remAfter1);
-
-      const remAfter2 = remAfter1.filter((id) => id !== slot2);
-      const r2 = metaOf(slot2).role;
-      let s3Pool = remAfter2.filter((id) => metaOf(id).role !== r2 && metaOf(id).difficulty >= 2);
-      if (!s3Pool.length) s3Pool = remAfter2.filter((id) => metaOf(id).role !== r2);
-      const slot3 = pickOne(s3Pool.length ? s3Pool : remAfter2);
-      picked = [slot1, slot2, slot3];
-    } else {
-      const legacy = ["Level_1", "Level_2", "Level_3"].filter(exists);
-      for (let i = 0; i < 3 && legacy.length; i++) picked.push(rng.pick(legacy));
-    }
-
-    const templates = ["Level_0", ...picked, "Level_4"];
-    state.rooms = templates.map((template, i) => ({ id: "famine-room-" + i, template }));
+    const built = WorldGraph.build20RoomPlan(ldtkData, state.seed);
+    state.rooms = built.entries;
     SaveManager.write();
-    return templates;
+    return built.templates;
   }
   buildRoom(level, offsetX, offsetY, roomId = "") {
     const collisionLayer = level.layerInstances.find(
@@ -883,6 +876,23 @@ class GameScene extends Phaser.Scene {
             x: offsetX + ent.px[0] + ent.width / 2,
             floorY: offsetY + ent.px[1] + ent.height,
           });
+        } else if (ent.__identifier === "BranchPortal") {
+          const gf = (n, d) => {
+            const f = ent.fieldInstances.find((fi) => fi.__identifier === n);
+            return f && f.__value !== undefined ? f.__value : d;
+          };
+          this.portalSpawns.push({
+            portalId: gf("portalId", ""),
+            targetRoom: gf("targetRoom", ""),
+            targetPortal: gf("targetPortal", ""),
+            direction: gf("direction", "up"),
+            label: gf("label", "Passage"),
+            roomId: roomId || level.identifier,
+            template: level.identifier,
+            wing: (level.roomMeta && level.roomMeta.wing) || "main",
+            x: offsetX + ent.px[0] + ent.width / 2,
+            floorY: offsetY + ent.px[1] + ent.height,
+          });
         } else if (ent.__identifier === "Door") {
           const dirField = ent.fieldInstances.find(
             (f) => f.__identifier === "direction",
@@ -974,6 +984,153 @@ class GameScene extends Phaser.Scene {
       Sfx.play(this, "revive", 0.72);
     } else {
       BiomeAtmosphere.burstSparks(this, cp.x, cp.floorY - 34, 0x98f2d8, 6);
+    }
+  }
+  // Links bidirectional wing portals (e.g., Gallows <-> Weeping Ramparts, Starvation Market <-> Sunken Cistern).
+  // Unlinked portals whose target wing is omitted (5-room test runs) are left unbuilt cleanly.
+  setupBranchPortals() {
+    this.branchPortals = [];
+    if (!this.portalSpawns || !this.portalSpawns.length || !this.textures.exists("famine_props")) return;
+    const byPortalId = {};
+    for (const p of this.portalSpawns) {
+      if (p.portalId) byPortalId[p.portalId] = p;
+    }
+    for (const p of this.portalSpawns) {
+      const target = byPortalId[p.targetPortal];
+      if (!target) continue;
+      const frameName = p.direction === "down" ? "branch_archway_down" : "branch_archway_up";
+      const sprite = this.add.image(p.x, p.floorY, "famine_props", frameName).setOrigin(0.5, 1).setDepth(3);
+      const halo = this.add
+        .image(p.x, p.floorY - 36, "famine_props", "glow_teal")
+        .setDepth(4)
+        .setScale(0.75)
+        .setAlpha(0.28)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      if (this.lightHalos) {
+        this.lightHalos.push({ sprite: halo, baseAlpha: 0.28, amp: 0.08, baseScale: 0.75, phase: p.x * 0.02 });
+      }
+      this.branchPortals.push({
+        ...p,
+        target,
+        sprite,
+        halo,
+        rect: new Phaser.Geom.Rectangle(p.x - 22, p.floorY - 58, 44, 58),
+      });
+    }
+  }
+  getPortalPromptTexture(text) {
+    const key = "portal_prompt_" + text;
+    if (this.textures.exists(key)) return key;
+    const tex = this.textures.createCanvas(key, 240, 24);
+    const ctx = tex.getContext();
+    ctx.fillStyle = "rgba(10, 16, 12, 0.88)";
+    ctx.fillRect(0, 0, 240, 24);
+    ctx.strokeStyle = "#8ac4b2";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, 239, 23);
+    ctx.font = "bold 10px monospace";
+    ctx.fillStyle = "#e6f2de";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 120, 12);
+    tex.refresh();
+    return key;
+  }
+  updateBranchPortals(wantsActivate) {
+    this.activePortal = null;
+    if (!this.branchPortals || !this.branchPortals.length || !this.player || !this.player.body) return;
+    if (this.isPortalTransitioning) return;
+    for (const bp of this.branchPortals) {
+      if (Phaser.Geom.Intersects.RectangleToRectangle(this.player.body, bp.rect)) {
+        this.activePortal = bp;
+        break;
+      }
+    }
+    if (this.activePortal) {
+      const label = `[E / W] ${this.activePortal.label}`;
+      const texKey = this.getPortalPromptTexture(label);
+      if (!this.portalPrompt || !this.portalPrompt.scene) {
+        this.portalPrompt = this.add.image(0, 0, texKey).setDepth(35).setScale(0.55);
+      } else if (this.portalPrompt.texture.key !== texKey) {
+        this.portalPrompt.setTexture(texKey);
+      }
+      this.portalPrompt.setPosition(this.activePortal.x, this.activePortal.floorY - 72).setVisible(true);
+      if (wantsActivate) {
+        this.useBranchPortal(this.activePortal);
+      }
+    } else if (this.portalPrompt && this.portalPrompt.scene) {
+      this.portalPrompt.setVisible(false);
+    }
+  }
+  useBranchPortal(portal) {
+    if (!portal || !portal.target || this.isPortalTransitioning || this.isDead || this.isSpawning) return;
+    this.isPortalTransitioning = true;
+    const dst = portal.target;
+    Sfx.play(this, "roll_cloth", 0.72);
+    this.cameras.main.fadeOut(130, 6, 10, 8);
+    this.cameras.main.once("camerafadeoutcomplete", () => {
+      if (!this.player || !this.player.body) return;
+      this.player.body.reset(dst.x, dst.floorY - 50);
+      this.player.setVelocity(0, 0);
+      this.currentWing = dst.wing || "main";
+      this.applyWingCameraBounds(this.currentWing);
+      this.cameras.main.centerOn(dst.x, dst.floorY - 40);
+      this.updateRoomEntryCheckpoint();
+      this.cameras.main.fadeIn(140, 6, 10, 8);
+      this.time.delayedCall(150, () => {
+        this.isPortalTransitioning = false;
+      });
+    });
+  }
+  getCheckpointRoomIndex(cpId) {
+    if (!cpId || cpId === "famine-start") return 0;
+    if (this.roomEntries) {
+      const matched = this.roomEntries.find((re) => cpId === re.id || (re.roomId && cpId.startsWith(re.roomId + ":")));
+      if (matched) return matched.roomIndex;
+    }
+    const m = /room-(\d+)/.exec(cpId);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  // Tracks which room the knight occupies in the non-linear world, advancing the
+  // respawn checkpoint automatically so dying in any wing respawns at that room's
+  // entrance (or its lit Wayshrine if activated).
+  updateRoomEntryCheckpoint() {
+    if (!this.roomEntries || !this.roomEntries.length || !this.player || !this.player.body) return;
+    if (this.isDead || this.isSpawning || this.isPortalTransitioning) return;
+    if (this.parryDeath && this.parryDeath.isActive()) return;
+    const st = SaveManager.chapterState();
+    if (!st) return;
+    const px = this.player.body.center.x;
+    const py = this.player.body.bottom;
+    let activeEntry = null;
+    for (let i = 0; i < this.roomEntries.length; i++) {
+      const entry = this.roomEntries[i];
+      if (px >= entry.minX + 8 && px <= entry.maxX - 8 && py >= entry.minY && py <= entry.maxY + 16) {
+        activeEntry = entry;
+        break;
+      }
+    }
+    if (!activeEntry) return;
+    if (activeEntry.wing && activeEntry.wing !== this.currentWing) {
+      this.currentWing = activeEntry.wing;
+      this.applyWingCameraBounds(this.currentWing);
+    }
+    const prevRoomId = this.currentRoomEntry ? this.currentRoomEntry.roomId : null;
+    this.currentRoomEntry = activeEntry;
+    if (typeof WorldMapHUD !== "undefined" && prevRoomId !== activeEntry.roomId) {
+      WorldMapHUD.onRoomChanged(this, activeEntry);
+    }
+    if (activeEntry.roomIndex === 0) return;
+    // Keep any activated physical Wayshrine inside the current room
+    const shrineInSameRoom =
+      st.checkpointId &&
+      activeEntry.roomId &&
+      st.checkpointId.startsWith(activeEntry.roomId + ":") &&
+      st.checkpointId !== activeEntry.id;
+    if (shrineInSameRoom) return;
+    if (st.checkpointId !== activeEntry.id) {
+      st.checkpointId = activeEntry.id;
+      SaveManager.write();
     }
   }
   spawnRat(x, y, faceRight) {
@@ -1121,14 +1278,41 @@ class GameScene extends Phaser.Scene {
     enemy.setData("lastHitStrike", hitKey);
     const hp = Math.max(0, enemy.getData("hp") - amount);
     enemy.setData("hp", hp);
-    Sfx.playVaried(this, "enemy_hit", 0.85, 110, 40);
-    BiomeAtmosphere.burstSparks(this, enemy.x, enemy.y, 0xffe4a0, 8);
-    this.triggerHitstop(FEEL_CONFIG.hitstopLightMs);
-    this.cameras.main.shake(65, FEEL_CONFIG.shakeLightIntensity);
-    if (enemy.getData("kind") === "archer") {
+    const hitDir = enemy.x < this.player.x ? -1 : 1;
+    Sfx.playVaried(this, "enemy_hit", hp === 0 ? 0.96 : 0.85, 110, 40);
+    BiomeAtmosphere.burstSparks(this, enemy.x, enemy.y - 6, 0xffe4a0, hp === 0 ? 12 : 8);
+    BiomeAtmosphere.burstSparks(this, enemy.x + hitDir * 4, enemy.y - 4, 0x7c8f79, hp === 0 ? 8 : 4);
+    this.triggerHitstop(hp === 0 ? (FEEL_CONFIG.hitstopHeavyMs || 65) : FEEL_CONFIG.hitstopLightMs);
+    this.cameras.main.shake(hp === 0 ? 90 : 65, hp === 0 ? (FEEL_CONFIG.shakeHeavyIntensity || 0.004) : FEEL_CONFIG.shakeLightIntensity);
+    if (enemy.__hitTween) {
+      enemy.__hitTween.stop();
+      enemy.setScale(1, 1);
+    }
+    enemy.__hitTween = this.tweens.add({
+      targets: enemy,
+      scaleX: hp === 0 ? 1.15 : 0.86,
+      scaleY: hp === 0 ? 0.85 : 1.14,
+      duration: 55,
+      yoyo: true,
+      ease: "Back.easeOut",
+      onComplete: () => {
+        if (enemy.active) enemy.setScale(1, 1);
+      },
+    });
+    const kind = enemy.getData("kind");
+    if (kind === "archer") {
       HollowArcher.onDamaged(this, enemy, hp);
-    } else if (enemy.getData("kind") === "rot_carrier") {
-      RotCarrier.onDamaged(this, enemy, hp);
+    } else if (kind === "rot_carrier") {
+      RotCarrier.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "starved") {
+      Starved.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "gut_crawler") {
+      GutCrawler.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "crow") {
+      CarrionCrow.onDamaged(this, enemy, hp, hitDir);
+    } else if (hp > 0 && enemy.body && enemy.getData("state") !== "stunned") {
+      enemy.setDragX(650);
+      enemy.setVelocityX(hitDir * 68);
     }
     if (hp > 0) {
       enemy.setTintFill(0xffffff);
@@ -1136,6 +1320,7 @@ class GameScene extends Phaser.Scene {
       return;
     }
     enemy.setVelocityX(0);
+    if (enemy.setAngle) enemy.setAngle(0);
     const deathAnim = enemy.getData("deathAnim");
     if (deathAnim) {
       // Real death animation, then a short fade. The body stops colliding at once.
@@ -1968,6 +2153,15 @@ class GameScene extends Phaser.Scene {
       }
     }
     BiomeAtmosphere.update(this, time, delta);
+    const wantsPortal =
+      !isClimbing &&
+      !touchingRope &&
+      (Phaser.Input.Keyboard.JustDown(this.keys.interact) ||
+        Phaser.Input.Keyboard.JustDown(this.keys.w) ||
+        Phaser.Input.Keyboard.JustDown(this.cursors.up));
+    this.updateBranchPortals(wantsPortal);
+    this.updateRoomEntryCheckpoint();
+    if (typeof WorldMapHUD !== "undefined") WorldMapHUD.update(this);
     HollowArcher.update(this, time);
     Guard.updateDeflected(this);
     if (this.starved) Starved.update(this, time);
@@ -1978,6 +2172,10 @@ class GameScene extends Phaser.Scene {
       this.rats.getChildren().forEach((rat) => {
         if (!rat.active || rat.getData("hp") <= 0) return;
         const state = rat.getData("state");
+        if (state === "patrol" && (Math.abs(rat.y - this.player.y) > 720 || Math.abs(rat.x - this.player.x) > 1100)) {
+          if (rat.body && rat.body.velocity.x !== 0) rat.setVelocityX(0);
+          return;
+        }
         if (state === "stunned") {
           if (rat.body.blocked.down) rat.setVelocityX(0);
           if (!Guard.isStunned(rat, this.time.now)) {

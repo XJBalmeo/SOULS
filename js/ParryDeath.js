@@ -265,7 +265,8 @@ class ParryDeathEncounter {
       // Owner 2026-11-14: the dim becomes the crack screen at once, the parry
       // plays and freezes on its last frame; the flash comes in endSuccessFreeze.
       // Death holds frame 18 (the blocked strike).
-      this.track(Sfx.play(scene, "parry_clang"));
+      this.track(Sfx.play(scene, "parry_clang", 0.95));
+      this.track(Sfx.play(scene, "parry_death_shatter", 1.0));
       const p = scene.player;
       p.clearTint();
       p.anims.play("parry");
@@ -295,6 +296,7 @@ class ParryDeathEncounter {
     const img = scene.add.image(v.x + v.w / 2, v.y + v.h / 2, key)
       .setScrollFactor(0).setDisplaySize(v.w, v.h).setDepth(DEATH_CONFIG.dimDepth + 0.5);
     this.victoryImage = img;
+    this.track(Sfx.play(scene, "parry_death_stomp", 1.0));
     const p = scene.player;
     p.setDepth(DEATH_CONFIG.dimDepth + 1); // the knight stays in front of the image
     scene.tweens.add({

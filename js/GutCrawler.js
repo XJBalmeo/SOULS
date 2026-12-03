@@ -25,16 +25,18 @@ const GutCrawler = {
     scene.load.spritesheet("crawler_skitter", dir + "CRAWLER_SKITTER.png" + v, frame);
     scene.load.spritesheet("crawler_telegraph", dir + "CRAWLER_TELEGRAPH.png" + v, frame);
     scene.load.spritesheet("crawler_rush", dir + "CRAWLER_RUSH.png" + v, frame);
+    scene.load.spritesheet("crawler_hurt", dir + "CRAWLER_HURT.png" + v, frame);
     scene.load.spritesheet("crawler_death", dir + "CRAWLER_DEATH.png" + v, frame);
   },
 
   createAnims(scene) {
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
-    scene.createAnimOnce({ key: "crawler_idle", frames: scene.anims.generateFrameNumbers("crawler_idle"), frameRate: 7, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_skitter", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 14, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_telegraph", frames: timed("crawler_telegraph", [110, 110, 120, 120]), repeat: 0 });
-    scene.createAnimOnce({ key: "crawler_rush", frames: scene.anims.generateFrameNumbers("crawler_rush"), frameRate: 14, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_death", frames: timed("crawler_death", [75, 85, 95, 110, 300]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_idle", frames: scene.anims.generateFrameNumbers("crawler_idle"), frameRate: 9, repeat: -1 });
+    scene.createAnimOnce({ key: "crawler_skitter", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 13, repeat: -1 });
+    scene.createAnimOnce({ key: "crawler_telegraph", frames: timed("crawler_telegraph", [90, 100, 120, 150]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_rush", frames: scene.anims.generateFrameNumbers("crawler_rush"), frameRate: 16, repeat: -1 });
+    scene.createAnimOnce({ key: "crawler_hurt", frames: timed("crawler_hurt", [55, 65, 65, 50]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_death", frames: timed("crawler_death", [65, 70, 80, 90, 110, 260]), repeat: 0 });
   },
 
   setup(scene) {
@@ -76,6 +78,9 @@ const GutCrawler = {
       if (!crawler.active || crawler.getData("hp") <= 0) return;
       if (anim.key === "crawler_telegraph" && crawler.getData("state") === "telegraph") {
         GutCrawler.startRush(scene, crawler);
+      } else if (anim.key === "crawler_hurt" && crawler.getData("state") === "hurt") {
+        crawler.setData("state", "patrol");
+        crawler.anims.play("crawler_skitter", true);
       }
     });
 
@@ -113,9 +118,21 @@ const GutCrawler = {
       rushHit: false,
       nextRushAt: scene.time.now + C.cooldownMs,
     });
+    crawler.setDragX(0);
     crawler.setVelocityX(dir * C.rushSpeed);
     crawler.anims.play("crawler_rush", true);
+    BiomeAtmosphere.burstSparks(scene, crawler.x - dir * 8, crawler.body.bottom - 2, 0x878467, 6);
     Sfx.play(scene, "lunge_whoosh", 0.72);
+  },
+
+  onDamaged(scene, crawler, hp, hitDir) {
+    if (hp <= 0) return;
+    const state = crawler.getData("state");
+    if (state === "telegraph" || state === "rush" || state === "stunned" || state === "hold") return;
+    crawler.setData({ state: "hurt", hurtUntil: scene.time.now + 230 });
+    crawler.setDragX(680);
+    crawler.setVelocityX(hitDir * 72);
+    crawler.anims.play("crawler_hurt", true);
   },
 
   update(scene, time) {
@@ -126,6 +143,10 @@ const GutCrawler = {
     scene.gutCrawlers.getChildren().forEach((crawler) => {
       if (!crawler.active || crawler.getData("hp") <= 0) return;
       const state = crawler.getData("state");
+      if ((state === "patrol" || state === "hold") && (Math.abs(crawler.y - p.y) > 720 || Math.abs(crawler.x - p.x) > 1100)) {
+        if (crawler.body && crawler.body.velocity.x !== 0) crawler.setVelocityX(0);
+        return;
+      }
 
       if (state === "stunned") {
         if (crawler.body.blocked.down) crawler.setVelocityX(0);
@@ -143,6 +164,14 @@ const GutCrawler = {
         return;
       }
 
+      if (state === "hurt") {
+        if (time >= (crawler.getData("hurtUntil") || 0)) {
+          crawler.setVelocityX(0);
+          crawler.setData("state", "patrol");
+        }
+        return;
+      }
+
       if (state === "telegraph") {
         crawler.setVelocityX(0);
         return;
@@ -155,16 +184,19 @@ const GutCrawler = {
           (dir < 0 && crawler.body.blocked.left) ||
           (dir > 0 && crawler.body.blocked.right)
         ) {
-          crawler.setVelocityX(0);
+          crawler.setDragX(920);
+          crawler.setVelocityX(crawler.body.velocity.x * 0.35);
           crawler.setData("state", "cooldown");
+          BiomeAtmosphere.burstSparks(scene, crawler.x, crawler.body.bottom - 2, 0x6c694e, 5);
           crawler.anims.play("crawler_idle", true);
         }
         return;
       }
 
       if (state === "cooldown") {
-        crawler.setVelocityX(0);
+        if (Math.abs(crawler.body.velocity.x) < 12) crawler.setVelocityX(0);
         if (time >= crawler.getData("nextRushAt") - 600) {
+          crawler.setDragX(0);
           crawler.setData("state", "patrol");
         }
         return;

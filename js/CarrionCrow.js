@@ -25,6 +25,7 @@ const CarrionCrow = {
     scene.load.spritesheet("crow_idle", dir + "CROW_IDLE.png" + v, frame);
     scene.load.spritesheet("crow_telegraph", dir + "CROW_TELEGRAPH.png" + v, frame);
     scene.load.spritesheet("crow_dive", dir + "CROW_DIVE.png" + v, frame);
+    scene.load.spritesheet("crow_hurt", dir + "CROW_HURT.png" + v, frame);
     scene.load.spritesheet("crow_death", dir + "CROW_DEATH.png" + v, frame);
   },
 
@@ -33,23 +34,28 @@ const CarrionCrow = {
     scene.createAnimOnce({
       key: "crow_idle",
       frames: scene.anims.generateFrameNumbers("crow_idle"),
-      frameRate: 10,
+      frameRate: 12,
       repeat: -1,
     });
     scene.createAnimOnce({
       key: "crow_telegraph",
-      frames: timed("crow_telegraph", [110, 120, 140, 180]),
+      frames: timed("crow_telegraph", [95, 120, 150, 185]),
       repeat: 0,
     });
     scene.createAnimOnce({
       key: "crow_dive",
       frames: scene.anims.generateFrameNumbers("crow_dive"),
-      frameRate: 12,
+      frameRate: 14,
       repeat: -1,
     });
     scene.createAnimOnce({
+      key: "crow_hurt",
+      frames: timed("crow_hurt", [55, 65, 65, 50]),
+      repeat: 0,
+    });
+    scene.createAnimOnce({
       key: "crow_death",
-      frames: timed("crow_death", [80, 90, 95, 105, 120, 320]),
+      frames: timed("crow_death", [65, 75, 85, 95, 110, 280]),
       repeat: 0,
     });
   },
@@ -102,6 +108,9 @@ const CarrionCrow = {
       if (crow.getData("hp") <= 0 || !crow.active) return;
       if (anim.key === "crow_telegraph" && crow.getData("state") === "telegraph") {
         CarrionCrow.startDive(scene, crow);
+      } else if (anim.key === "crow_hurt" && crow.getData("state") === "hurt") {
+        crow.setData("state", "recover");
+        crow.anims.play("crow_idle", true);
       }
     });
 
@@ -147,8 +156,24 @@ const CarrionCrow = {
       nextDiveAt: scene.time.now + C.cooldownMs,
     });
     crow.setVelocity(Math.cos(ang) * C.diveSpeed, Math.sin(ang) * C.diveSpeed);
+    const facing = crow.getData("dir") || 1;
+    const tilt = Phaser.Math.Clamp(Math.sin(ang) * 20 * facing, -22, 22);
+    crow.setAngle(tilt);
     crow.anims.play("crow_dive");
     Sfx.playVaried(scene, "crow_swoosh", 0.72, 120, 120);
+  },
+
+  onDamaged(scene, crow, hp, hitDir) {
+    BiomeAtmosphere.burstSparks(scene, crow.x, crow.y - 4, 0x504e39, hp <= 0 ? 10 : 5);
+    if (hp <= 0) {
+      crow.setAngle(0);
+      return;
+    }
+    if (crow.getData("state") === "stunned") return;
+    crow.setData({ state: "hurt", hurtUntil: scene.time.now + 220 });
+    crow.setAngle(-10 * hitDir);
+    crow.setVelocity(hitDir * 52, 0);
+    crow.anims.play("crow_hurt", true);
   },
 
   update(scene, time) {
@@ -157,9 +182,14 @@ const CarrionCrow = {
     scene.crows.getChildren().forEach((crow) => {
       if (!crow.active || crow.getData("hp") <= 0) return;
       const state = crow.getData("state");
+      if (state === "patrol" && (Math.abs(crow.y - p.y) > 720 || Math.abs(crow.x - p.x) > 1100)) {
+        if (crow.body && (crow.body.velocity.x !== 0 || crow.body.velocity.y !== 0)) crow.setVelocity(0, 0);
+        return;
+      }
 
       if (state === "stunned") {
         crow.setVelocity(crow.body.velocity.x * 0.92, crow.body.velocity.y * 0.92);
+        crow.setAngle(crow.angle * 0.85);
         if (!Guard.isStunned(crow, time)) {
           Guard.endStun(crow);
           crow.setData({ state: "recover", nextDiveAt: time + 800 });
@@ -168,8 +198,20 @@ const CarrionCrow = {
         return;
       }
 
+      if (state === "hurt") {
+        crow.setVelocity(crow.body.velocity.x * 0.9, crow.body.velocity.y * 0.9);
+        crow.setAngle(crow.angle * 0.88);
+        if (time >= (crow.getData("hurtUntil") || 0)) {
+          crow.setData("state", "recover");
+          crow.anims.play("crow_idle", true);
+        }
+        return;
+      }
+
       if (state === "telegraph") {
         crow.setVelocity(0, 0);
+        const facing = crow.getData("dir") || 1;
+        crow.setAngle(-12 * facing);
         return;
       }
 
@@ -182,6 +224,7 @@ const CarrionCrow = {
           crow.body.blocked.up
         ) {
           crow.setVelocity(0, 0);
+          crow.setAngle(0);
           crow.setData("state", "recover");
           crow.anims.play("crow_idle", true);
         }
@@ -189,6 +232,7 @@ const CarrionCrow = {
       }
 
       if (state === "recover") {
+        crow.setAngle(crow.angle * 0.84);
         const hx = crow.getData("homeX");
         const hy = crow.getData("homeY");
         const dx = hx - crow.x;
@@ -196,6 +240,7 @@ const CarrionCrow = {
         const dist = Math.hypot(dx, dy);
         if (dist < 10) {
           crow.setVelocity(0, 0);
+          crow.setAngle(0);
           crow.setData("state", "patrol");
         } else {
           CarrionCrow.face(crow, dx < 0 ? -1 : 1);
@@ -206,6 +251,7 @@ const CarrionCrow = {
       }
 
       // Patrol hover
+      crow.setAngle(crow.angle * 0.84);
       const hx = crow.getData("homeX");
       const hy = crow.getData("homeY");
       let dir = crow.getData("dir") || -1;

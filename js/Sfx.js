@@ -1,9 +1,9 @@
-// Sound effects (Famine Overhaul): original procedural WAVs from tools/audio/sfx.py.
+// Sound effects (Famine Overhaul): mastered 22.05 kHz mono CC0 foley WAVs from tools/audio/build_cc0_sfx.py.
 // Volume = Effects Volume setting; Master Volume is applied by the sound manager.
 const SFX_KEYS = [
   "bow_draw", "bow_release", "arrow_hit", "enemy_hit", "player_hurt",
   "starved_rasp", "lunge_whoosh", "body_thud",
-  "reaper_arrive", "reaper_telegraph", "scythe_swing", "parry_clang", "parry_fail", "revive",
+  "reaper_arrive", "reaper_telegraph", "scythe_swing", "parry_clang", "parry_death_shatter", "parry_death_stomp", "parry_fail", "revive",
   "sword_whoosh", "footstep_0", "footstep_1", "jump_whoosh", "land_stone",
   "roll_cloth", "block_thud", "crow_shriek", "crow_swoosh", "ui_move", "ui_confirm",
 ];

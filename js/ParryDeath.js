@@ -123,7 +123,9 @@ class ParryDeathEncounter {
     this.persisted = SaveManager.write();
     if (!this.persisted) console.warn("Parry Death used; could not be saved (storage unavailable).");
 
-    // Freeze the fight.
+    // Freeze the fight cleanly (clearing any transient combat hitstop first).
+    if (scene.clearHitstop) scene.clearHitstop();
+    if (typeof AudioDirector !== "undefined") AudioDirector.duck(0.25);
     scene.physics.pause();
     scene.attackHitbox.body.enable = false;
     scene.isAttacking = false;
@@ -263,7 +265,8 @@ class ParryDeathEncounter {
       // Owner 2026-11-14: the dim becomes the crack screen at once, the parry
       // plays and freezes on its last frame; the flash comes in endSuccessFreeze.
       // Death holds frame 18 (the blocked strike).
-      this.track(Sfx.play(scene, "parry_clang"));
+      this.track(Sfx.play(scene, "parry_clang", 0.95));
+      this.track(Sfx.play(scene, "parry_death_shatter", 1.0));
       const p = scene.player;
       p.clearTint();
       p.anims.play("parry");
@@ -293,6 +296,7 @@ class ParryDeathEncounter {
     const img = scene.add.image(v.x + v.w / 2, v.y + v.h / 2, key)
       .setScrollFactor(0).setDisplaySize(v.w, v.h).setDepth(DEATH_CONFIG.dimDepth + 0.5);
     this.victoryImage = img;
+    this.track(Sfx.play(scene, "parry_death_stomp", 1.0));
     const p = scene.player;
     p.setDepth(DEATH_CONFIG.dimDepth + 1); // the knight stays in front of the image
     scene.tweens.add({
@@ -348,6 +352,7 @@ class ParryDeathEncounter {
     p.setData("hitInvulnerableUntil", now + C.reviveInvulnerableMs);
     p.setData("knockbackUntil", 0);
     if (scene.arrows) scene.arrows.clear(true, true);
+    if (scene.sporeClouds) scene.sporeClouds.clear(true, true);
     if (scene.archers) scene.archers.getChildren().forEach((a) => {
       a.setData("arrow", null);
       if (a.getData("state") === "draw") {
@@ -366,6 +371,13 @@ class ParryDeathEncounter {
             e.setData("state", "ground");
             e.anims.play("starved_ground");
           }
+        } else if (e.getData("kind") === "rot_carrier") {
+          e.setData("nextRuptureAt", now + C.reviveInvulnerableMs + C.calmExtraMs);
+          e.setData("state", "patrol");
+        } else if (e.getData("kind") === "gut_crawler") {
+          e.setData("nextRushAt", now + C.reviveInvulnerableMs + C.calmExtraMs);
+          e.setData("state", "cooldown");
+          e.anims.play("crawler_idle");
         } else if (!e.getData("kind")) {
           e.setData("state", "recover");
           e.setData("recoverUntil", now + C.reviveInvulnerableMs);
@@ -384,6 +396,7 @@ class ParryDeathEncounter {
     scene.input.keyboard.resetKeys();
     scene.ignorePointerUntilUp = true;
     scene.physics.resume();
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     this.cleanupVisuals();
     this.state = "IDLE";
   }
@@ -398,6 +411,7 @@ class ParryDeathEncounter {
     }
     this.cleanupVisuals();
     this.state = "IDLE";
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     scene.player.setData("hp", 0);
     scene.die({ knightDown: true });
   }
@@ -428,6 +442,7 @@ class ParryDeathEncounter {
       }
     });
     this.sounds = [];
+    if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     if (this.reaper && this.reaper.active) this.reaper.destroy();
     this.reaper = null;
     this.state = "IDLE";

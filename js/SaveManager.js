@@ -83,6 +83,8 @@ const SaveManager = {
           seed: Math.floor(Math.random() * 0xffffffff),
           rooms: null, // filled in by GameScene on first build, then fixed
           checkpointId: "famine-start",
+          flags: {},
+          claimedRewards: {},
         },
       },
     };
@@ -134,5 +136,54 @@ const SaveManager = {
     this.persistent = false;
     console.warn(reason, error || "");
     return false;
+  },
+
+  getFlag(flagKey) {
+    if (!flagKey || !this.campaign) return false;
+    const st = this.chapterState();
+    return !!(st && st.flags && st.flags[flagKey]);
+  },
+
+  setFlag(flagKey, val = true) {
+    if (!flagKey || !this.campaign) return false;
+    const st = this.chapterState();
+    if (!st) return false;
+    if (!st.flags || typeof st.flags !== "object") st.flags = {};
+    st.flags[flagKey] = !!val;
+    return this.write();
+  },
+
+  hasClaimedReward(id) {
+    if (!id || !this.campaign) return false;
+    const st = this.chapterState();
+    return !!(st && st.claimedRewards && st.claimedRewards[id]);
+  },
+
+  claimReward(id) {
+    if (!id || !this.campaign) return false;
+    const st = this.chapterState();
+    if (!st) return false;
+    if (st.claimedRewards && st.claimedRewards[id]) return false;
+    if (!st.claimedRewards || typeof st.claimedRewards !== "object") st.claimedRewards = {};
+    st.claimedRewards[id] = true;
+    this.write();
+    return true;
+  },
+
+  completeChapter(chapterId = "famine") {
+    if (!this.campaign || !this.CHAPTERS.includes(chapterId)) return false;
+    if (!Array.isArray(this.campaign.completedChapters)) this.campaign.completedChapters = [];
+    if (!this.campaign.completedChapters.includes(chapterId)) {
+      this.campaign.completedChapters.push(chapterId);
+    }
+    return this.write();
+  },
+
+  isChapterCompleted(chapterId = "famine") {
+    return !!(
+      this.campaign &&
+      Array.isArray(this.campaign.completedChapters) &&
+      this.campaign.completedChapters.includes(chapterId)
+    );
   },
 };

@@ -7,7 +7,7 @@
 // - Parries have a cooldown; a press during the cooldown only blocks.
 // The same press parries Death's scythe (see ParryDeath.js).
 const GUARD_CONFIG = {
-  parryFrameMs: [60, 80, 160], // FACELESS_PARRY frames 1-3
+  parryFrameMs: [40, 40, 50, 35, 35, 35, 45, 80, 50, 45, 45], // FACELESS_PARRY 11 frames, 500 ms (parry V6, owner-approved 2026-12-15)
   parryWindowMs: 200,          // from the press: hits in this time are parried
   parryCooldownMs: 400,        // from one parry to the next
   blockDamageTaken: 0.2,       // 80 % less damage while blocking
@@ -115,8 +115,15 @@ const Guard = {
 
   parryFeedback(scene) {
     Sfx.play(scene, "parry_clang", 0.9);
-    scene.cameras.main.shake(90, 0.003);
     const p = scene.player;
+    const hitX = p.x + (p.flipX ? -12 : 12);
+    if (typeof BiomeAtmosphere !== "undefined") BiomeAtmosphere.spawnParryRing(scene, hitX, p.y + 4);
+    if (scene.triggerHitstop && typeof FEEL_CONFIG !== "undefined") {
+      scene.triggerHitstop(FEEL_CONFIG.hitstopParryMs);
+    }
+    const shakeInt = typeof FEEL_CONFIG !== "undefined" ? FEEL_CONFIG.shakeParryIntensity : 0.003;
+    if (scene.shakeCamera) scene.shakeCamera(90, shakeInt);
+    else scene.cameras.main.shake(90, shakeInt);
     p.setTintFill(0xffffff);
     scene.time.delayedCall(60, () => p.active && p.clearTint());
   },

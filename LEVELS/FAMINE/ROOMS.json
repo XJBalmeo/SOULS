@@ -1,0 +1,7636 @@
+{
+  "schema": "souls.famine.blueprints.v2.core",
+  "padTop": 12,
+  "padBottom": 12,
+  "ldtkDecor": {},
+  "rooms": [
+    {
+      "id": "Level_0",
+      "displayName": "The Withered Gate",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "stone",
+      "backdropStyle": "Level_0",
+      "role": "main",
+      "difficulty": 2,
+      "width": 76,
+      "height": 38,
+      "floorL": 26,
+      "floorR": 26,
+      "floorSegments": [
+        [
+          0,
+          18,
+          26
+        ],
+        [
+          18,
+          26,
+          25
+        ],
+        [
+          26,
+          48,
+          23
+        ],
+        [
+          48,
+          57,
+          25
+        ],
+        [
+          57,
+          76,
+          26
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          17,
+          25
+        ],
+        [
+          18,
+          0,
+          25,
+          24
+        ],
+        [
+          26,
+          0,
+          37,
+          22
+        ],
+        [
+          38,
+          0,
+          47,
+          22
+        ],
+        [
+          48,
+          0,
+          56,
+          24
+        ],
+        [
+          57,
+          0,
+          72,
+          25
+        ],
+        [
+          69,
+          19,
+          72,
+          25
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          16,
+          21,
+          8
+        ],
+        [
+          28,
+          18,
+          10
+        ],
+        [
+          40,
+          18,
+          8
+        ]
+      ],
+      "ropes": [
+        [
+          19,
+          22,
+          24
+        ],
+        [
+          42,
+          19,
+          22
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 31,
+          "floorRow": 24
+        },
+        {
+          "type": "Rat",
+          "col": 62,
+          "floorRow": 26
+        }
+      ],
+      "playerStart": [
+        4,
+        26
+      ],
+      "closedLeft": true,
+      "checkpoints": [
+        {
+          "col": 14,
+          "floorRow": 26,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            5,
+            26
+          ],
+          [
+            17,
+            26
+          ],
+          [
+            18,
+            25
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            26,
+            24
+          ],
+          [
+            32,
+            24
+          ],
+          [
+            33,
+            23
+          ],
+          [
+            47,
+            23
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            56,
+            24
+          ],
+          [
+            57,
+            26
+          ],
+          [
+            74,
+            26
+          ]
+        ],
+        "upper": [
+          [
+            15,
+            8
+          ],
+          [
+            15,
+            19
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            19,
+            18
+          ],
+          [
+            30,
+            18
+          ],
+          [
+            33,
+            17
+          ],
+          [
+            47,
+            17
+          ],
+          [
+            52,
+            20
+          ],
+          [
+            63,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_WitheredCourtyard",
+      "displayName": "Withered Courtyard",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_WitheredCourtyard",
+      "role": "main",
+      "difficulty": 2,
+      "width": 78,
+      "height": 34,
+      "floorL": 24,
+      "floorR": 24,
+      "floorSegments": [
+        [
+          0,
+          15,
+          24
+        ],
+        [
+          15,
+          39,
+          26
+        ],
+        [
+          39,
+          47,
+          24
+        ],
+        [
+          47,
+          62,
+          22
+        ],
+        [
+          62,
+          78,
+          24
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          23
+        ],
+        [
+          15,
+          0,
+          23,
+          25
+        ],
+        [
+          24,
+          0,
+          38,
+          25
+        ],
+        [
+          39,
+          0,
+          46,
+          23
+        ],
+        [
+          47,
+          0,
+          61,
+          21
+        ],
+        [
+          62,
+          0,
+          74,
+          23
+        ],
+        [
+          3,
+          17,
+          6,
+          23
+        ],
+        [
+          71,
+          17,
+          74,
+          23
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          20,
+          22,
+          8
+        ],
+        [
+          33,
+          21,
+          8
+        ],
+        [
+          49,
+          18,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          35,
+          22,
+          25
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 23,
+          "floorRow": 26
+        },
+        {
+          "type": "HollowArcher",
+          "col": 35,
+          "floorRow": 26
+        },
+        {
+          "type": "Starved",
+          "col": 54,
+          "floorRow": 22
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 39,
+          "row": 14
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            24
+          ],
+          [
+            12,
+            24
+          ],
+          [
+            13,
+            26
+          ],
+          [
+            38,
+            26
+          ],
+          [
+            39,
+            24
+          ],
+          [
+            46,
+            24
+          ],
+          [
+            47,
+            22
+          ],
+          [
+            61,
+            22
+          ],
+          [
+            62,
+            24
+          ],
+          [
+            76,
+            24
+          ]
+        ],
+        "upper": [
+          [
+            15,
+            20
+          ],
+          [
+            23,
+            20
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            39,
+            16
+          ],
+          [
+            43,
+            18
+          ],
+          [
+            52,
+            18
+          ],
+          [
+            55,
+            16
+          ],
+          [
+            59,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_ShatteredBridge",
+      "displayName": "Shattered Bridge",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_ShatteredBridge",
+      "role": "main",
+      "difficulty": 2,
+      "width": 88,
+      "height": 38,
+      "floorL": 24,
+      "floorR": 24,
+      "floorSegments": [
+        [
+          0,
+          15,
+          24
+        ],
+        [
+          21,
+          36,
+          25
+        ],
+        [
+          41,
+          58,
+          22
+        ],
+        [
+          64,
+          76,
+          23
+        ],
+        [
+          76,
+          88,
+          24
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          23
+        ],
+        [
+          21,
+          0,
+          35,
+          24
+        ],
+        [
+          41,
+          0,
+          57,
+          21
+        ],
+        [
+          64,
+          0,
+          75,
+          22
+        ],
+        [
+          76,
+          0,
+          84,
+          23
+        ],
+        [
+          15,
+          0,
+          20,
+          36
+        ],
+        [
+          36,
+          0,
+          40,
+          36
+        ],
+        [
+          58,
+          0,
+          63,
+          36
+        ],
+        [
+          3,
+          17,
+          6,
+          23
+        ],
+        [
+          81,
+          17,
+          84,
+          23
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          14,
+          23,
+          7
+        ],
+        [
+          34,
+          21,
+          8
+        ],
+        [
+          56,
+          21,
+          8
+        ],
+        [
+          27,
+          20,
+          9
+        ],
+        [
+          46,
+          18,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          30,
+          21,
+          24
+        ],
+        [
+          49,
+          19,
+          21
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 27,
+          "floorRow": 25
+        },
+        {
+          "type": "Starved",
+          "col": 46,
+          "floorRow": 22
+        },
+        {
+          "type": "HollowArcher",
+          "col": 66,
+          "floorRow": 36
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 44,
+          "row": 12
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            24
+          ],
+          [
+            20,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            35,
+            22
+          ],
+          [
+            65,
+            22
+          ],
+          [
+            68,
+            23
+          ],
+          [
+            86,
+            24
+          ]
+        ],
+        "upper": [
+          [
+            18,
+            36
+          ],
+          [
+            37,
+            36
+          ],
+          [
+            62,
+            36
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_GallowsOverlook",
+      "displayName": "Gallows Overlook",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_GallowsOverlook",
+      "role": "main",
+      "difficulty": 2,
+      "width": 72,
+      "height": 37,
+      "floorL": 26,
+      "floorR": 18,
+      "floorSegments": [
+        [
+          0,
+          15,
+          26
+        ],
+        [
+          15,
+          28,
+          24
+        ],
+        [
+          28,
+          58,
+          22
+        ],
+        [
+          58,
+          67,
+          24
+        ],
+        [
+          67,
+          72,
+          26
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          25
+        ],
+        [
+          15,
+          0,
+          27,
+          23
+        ],
+        [
+          28,
+          0,
+          42,
+          21
+        ],
+        [
+          43,
+          0,
+          57,
+          21
+        ],
+        [
+          58,
+          0,
+          66,
+          23
+        ],
+        [
+          67,
+          0,
+          68,
+          25
+        ],
+        [
+          3,
+          19,
+          6,
+          25
+        ],
+        [
+          65,
+          19,
+          68,
+          25
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          10,
+          22,
+          8
+        ],
+        [
+          23,
+          19,
+          10
+        ],
+        [
+          36,
+          17,
+          12
+        ]
+      ],
+      "ropes": [
+        [
+          40,
+          18,
+          21
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 23,
+          "floorRow": 24
+        },
+        {
+          "type": "Starved",
+          "col": 38,
+          "floorRow": 22
+        },
+        {
+          "type": "HollowArcher",
+          "col": 49,
+          "floorRow": 22
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 36,
+          "row": 12
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 15,
+          "floorRow": 24,
+          "iid": "shrine"
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "gallows_up",
+          "targetRoom": "Famine_WeepingRamparts",
+          "targetPortal": "ramparts_down",
+          "direction": "up",
+          "label": "Weeping Ramparts",
+          "col": 38,
+          "floorRow": 13
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            26
+          ],
+          [
+            13,
+            26
+          ],
+          [
+            14,
+            24
+          ],
+          [
+            27,
+            24
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            51,
+            22
+          ],
+          [
+            52,
+            20
+          ],
+          [
+            60,
+            20
+          ],
+          [
+            61,
+            18
+          ],
+          [
+            70,
+            18
+          ]
+        ],
+        "upper": [
+          [
+            16,
+            16
+          ],
+          [
+            26,
+            16
+          ],
+          [
+            30,
+            13
+          ],
+          [
+            46,
+            13
+          ],
+          [
+            50,
+            12
+          ],
+          [
+            57,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_BlightedOrchard",
+      "displayName": "Blighted Orchard",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_BlightedOrchard",
+      "role": "main",
+      "difficulty": 2,
+      "width": 92,
+      "height": 38,
+      "floorL": 24,
+      "floorR": 32,
+      "floorSegments": [
+        [
+          0,
+          14,
+          24
+        ],
+        [
+          14,
+          25,
+          22
+        ],
+        [
+          25,
+          36,
+          24
+        ],
+        [
+          36,
+          50,
+          27
+        ],
+        [
+          50,
+          61,
+          25
+        ],
+        [
+          61,
+          75,
+          23
+        ],
+        [
+          75,
+          92,
+          24
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          13,
+          23
+        ],
+        [
+          14,
+          0,
+          24,
+          21
+        ],
+        [
+          25,
+          0,
+          35,
+          23
+        ],
+        [
+          36,
+          0,
+          49,
+          26
+        ],
+        [
+          50,
+          0,
+          60,
+          24
+        ],
+        [
+          61,
+          0,
+          74,
+          22
+        ],
+        [
+          75,
+          0,
+          88,
+          23
+        ],
+        [
+          3,
+          17,
+          6,
+          23
+        ],
+        [
+          85,
+          17,
+          88,
+          23
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          20,
+          18,
+          8
+        ],
+        [
+          32,
+          21,
+          9
+        ],
+        [
+          47,
+          22,
+          10
+        ],
+        [
+          65,
+          19,
+          9
+        ]
+      ],
+      "ropes": [
+        [
+          39,
+          22,
+          26
+        ],
+        [
+          69,
+          20,
+          22
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 29,
+          "floorRow": 24
+        },
+        {
+          "type": "HollowArcher",
+          "col": 46,
+          "floorRow": 28
+        },
+        {
+          "type": "Starved",
+          "col": 67,
+          "floorRow": 28
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 46,
+          "row": 17
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            24
+          ],
+          [
+            13,
+            24
+          ],
+          [
+            14,
+            22
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            25,
+            24
+          ],
+          [
+            35,
+            24
+          ],
+          [
+            36,
+            28
+          ],
+          [
+            49,
+            28
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            61,
+            28
+          ],
+          [
+            74,
+            28
+          ],
+          [
+            75,
+            30
+          ],
+          [
+            80,
+            30
+          ],
+          [
+            81,
+            32
+          ],
+          [
+            90,
+            32
+          ]
+        ],
+        "upper": [
+          [
+            15,
+            17
+          ],
+          [
+            19,
+            17
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            34,
+            16
+          ],
+          [
+            38,
+            20
+          ],
+          [
+            51,
+            20
+          ],
+          [
+            54,
+            18
+          ],
+          [
+            63,
+            18
+          ],
+          [
+            67,
+            22
+          ],
+          [
+            73,
+            22
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_Millworks",
+      "displayName": "Abandoned Millworks",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_Millworks",
+      "role": "main",
+      "difficulty": 2,
+      "width": 88,
+      "height": 43,
+      "floorL": 29,
+      "floorR": 24,
+      "floorSegments": [
+        [
+          0,
+          16,
+          29
+        ],
+        [
+          16,
+          29,
+          31
+        ],
+        [
+          29,
+          31,
+          30
+        ],
+        [
+          31,
+          48,
+          28
+        ],
+        [
+          48,
+          66,
+          26
+        ],
+        [
+          66,
+          88,
+          29
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          28
+        ],
+        [
+          8,
+          4,
+          15,
+          28
+        ],
+        [
+          16,
+          4,
+          30,
+          30
+        ],
+        [
+          31,
+          4,
+          47,
+          27
+        ],
+        [
+          48,
+          4,
+          65,
+          25
+        ],
+        [
+          66,
+          4,
+          79,
+          28
+        ],
+        [
+          80,
+          8,
+          84,
+          28
+        ],
+        [
+          3,
+          22,
+          6,
+          28
+        ],
+        [
+          81,
+          22,
+          84,
+          28
+        ]
+      ],
+      "solids": [
+        [
+          29,
+          30,
+          30,
+          30
+        ]
+      ],
+      "ledges": [
+        [
+          12,
+          25,
+          12
+        ],
+        [
+          27,
+          23,
+          14
+        ],
+        [
+          44,
+          22,
+          15
+        ],
+        [
+          63,
+          22,
+          12
+        ]
+      ],
+      "ropes": [
+        [
+          19,
+          26,
+          30
+        ],
+        [
+          34,
+          24,
+          27
+        ],
+        [
+          53,
+          23,
+          25
+        ],
+        [
+          69,
+          23,
+          28
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 23,
+          "floorRow": 31
+        },
+        {
+          "type": "Starved",
+          "col": 38,
+          "floorRow": 28
+        },
+        {
+          "type": "HollowArcher",
+          "col": 53,
+          "floorRow": 20
+        },
+        {
+          "type": "RotCarrier",
+          "col": 68,
+          "floorRow": 22
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            29
+          ],
+          [
+            15,
+            29
+          ],
+          [
+            23,
+            31
+          ],
+          [
+            36,
+            28
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            43,
+            20
+          ],
+          [
+            62,
+            20
+          ],
+          [
+            70,
+            22
+          ],
+          [
+            86,
+            24
+          ]
+        ],
+        "upper": [
+          [
+            19,
+            23
+          ],
+          [
+            25,
+            23
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            39,
+            18
+          ],
+          [
+            43,
+            20
+          ],
+          [
+            57,
+            20
+          ],
+          [
+            57,
+            13
+          ],
+          [
+            60,
+            13
+          ],
+          [
+            64,
+            15
+          ],
+          [
+            74,
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_ThreshingBarn",
+      "displayName": "Threshing Barn",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_ThreshingBarn",
+      "role": "main",
+      "difficulty": 2,
+      "width": 94,
+      "height": 38,
+      "floorL": 25,
+      "floorR": 25,
+      "floorSegments": [
+        [
+          0,
+          94,
+          25
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          24
+        ],
+        [
+          15,
+          0,
+          24,
+          24
+        ],
+        [
+          25,
+          0,
+          73,
+          24
+        ],
+        [
+          74,
+          0,
+          83,
+          24
+        ],
+        [
+          84,
+          0,
+          90,
+          24
+        ],
+        [
+          3,
+          18,
+          6,
+          24
+        ],
+        [
+          87,
+          18,
+          90,
+          24
+        ]
+      ],
+      "solids": [],
+      "ledges": [],
+      "ropes": [],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "activities": [
+        {
+          "id": "Famine_ThreshingBarn:miniboss:2",
+          "kind": "miniboss",
+          "col": 49,
+          "row": 25,
+          "doneFlag": "Famine_ThreshingBarn:miniboss:2:done",
+          "title": "THE FAILED HARVEST"
+        },
+        {
+          "id": "Famine_ThreshingBarn:gate:exit",
+          "kind": "gate",
+          "name": "East Barn Gate",
+          "col": 89,
+          "row": 25,
+          "requiredFlag": "Famine_ThreshingBarn:miniboss:2:done",
+          "frame": "outdoor_gate_panel"
+        }
+      ],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 20,
+          "floorRow": 25
+        },
+        {
+          "type": "Starved",
+          "col": 77,
+          "floorRow": 25
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 10,
+          "floorRow": 25,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            25
+          ],
+          [
+            92,
+            25
+          ]
+        ],
+        "upper": []
+      }
+    },
+    {
+      "id": "Famine_StarvationMarket",
+      "displayName": "Starvation Market",
+      "district": "Main Causeway",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": false,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_StarvationMarket",
+      "role": "pressure",
+      "difficulty": 2,
+      "width": 94,
+      "height": 37,
+      "floorL": 26,
+      "floorR": 26,
+      "floorSegments": [
+        [
+          0,
+          16,
+          26
+        ],
+        [
+          16,
+          30,
+          24
+        ],
+        [
+          30,
+          47,
+          26
+        ],
+        [
+          47,
+          62,
+          25
+        ],
+        [
+          62,
+          78,
+          23
+        ],
+        [
+          78,
+          94,
+          26
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          15,
+          25
+        ],
+        [
+          16,
+          0,
+          29,
+          23
+        ],
+        [
+          30,
+          0,
+          46,
+          25
+        ],
+        [
+          47,
+          0,
+          61,
+          24
+        ],
+        [
+          62,
+          0,
+          77,
+          22
+        ],
+        [
+          78,
+          0,
+          90,
+          25
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          10,
+          22,
+          13
+        ],
+        [
+          25,
+          20,
+          13
+        ],
+        [
+          43,
+          22,
+          12
+        ],
+        [
+          58,
+          19,
+          12
+        ],
+        [
+          74,
+          20,
+          12
+        ]
+      ],
+      "ropes": [
+        [
+          17,
+          23,
+          23
+        ],
+        [
+          49,
+          23,
+          24
+        ],
+        [
+          69,
+          20,
+          22
+        ]
+      ],
+      "platformSupports": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "bgRects": [],
+      "windows": [],
+      "fullPillars": [],
+      "portals": [],
+      "moonbeams": false,
+      "useOptionATraversal": true,
+      "notes": [
+        [
+          21,
+          16,
+          "Shop roofs"
+        ],
+        [
+          36,
+          21,
+          "To Sunken Crypts"
+        ],
+        [
+          69,
+          17,
+          "Ration stalls"
+        ]
+      ],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            26
+          ],
+          [
+            15,
+            26
+          ],
+          [
+            16,
+            24
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            46,
+            26
+          ],
+          [
+            47,
+            25
+          ],
+          [
+            61,
+            25
+          ],
+          [
+            62,
+            23
+          ],
+          [
+            77,
+            23
+          ],
+          [
+            78,
+            26
+          ],
+          [
+            92,
+            26
+          ]
+        ],
+        "upper": [
+          [
+            12,
+            22
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            34,
+            16
+          ],
+          [
+            39,
+            18
+          ],
+          [
+            54,
+            18
+          ],
+          [
+            58,
+            14
+          ],
+          [
+            72,
+            14
+          ],
+          [
+            76,
+            19
+          ],
+          [
+            83,
+            19
+          ]
+        ]
+      },
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 22,
+          "floorRow": 24
+        },
+        {
+          "type": "GutCrawler",
+          "col": 42,
+          "floorRow": 26
+        },
+        {
+          "type": "HollowArcher",
+          "col": 49,
+          "floorRow": 25
+        },
+        {
+          "type": "Starved",
+          "col": 71,
+          "floorRow": 23
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 47,
+          "row": 15
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "market_down",
+          "targetRoom": "Famine_SunkenCistern",
+          "targetPortal": "cistern_up",
+          "direction": "down",
+          "label": "Sunken Cistern",
+          "col": 36,
+          "floorRow": 26
+        },
+        {
+          "portalId": "market_ration",
+          "targetRoom": "Famine_RationHall",
+          "targetPortal": "ration_entry",
+          "direction": "down",
+          "label": "Ration Hall",
+          "col": 68,
+          "floorRow": 23
+        },
+        {
+          "portalId": "market_return_dest",
+          "targetRoom": "Famine_MarketRoofwalk",
+          "targetPortal": "market_return_src",
+          "direction": "up",
+          "label": "Market Roofwalk",
+          "col": 8,
+          "floorRow": 26
+        }
+      ],
+      "v2Props": [],
+      "wallArches": []
+    },
+    {
+      "id": "Famine_RationHall",
+      "displayName": "Ration Hall",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_RationHall",
+      "role": "side",
+      "difficulty": 4,
+      "width": 86,
+      "height": 40,
+      "floorL": 27,
+      "floorR": 27,
+      "floorSegments": [
+        [
+          0,
+          86,
+          27
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          13,
+          26
+        ],
+        [
+          14,
+          0,
+          23,
+          26
+        ],
+        [
+          24,
+          0,
+          68,
+          26
+        ],
+        [
+          69,
+          0,
+          82,
+          26
+        ]
+      ],
+      "solids": [],
+      "ledges": [],
+      "ropes": [],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "activities": [
+        {
+          "id": "Famine_RationHall:miniboss:1",
+          "kind": "miniboss",
+          "col": 46,
+          "row": 27,
+          "doneFlag": "Famine_RationHall:miniboss:1:done",
+          "title": "THE LAST BUTCHER"
+        }
+      ],
+      "enemies": [],
+      "closedLeft": true,
+      "closedRight": true,
+      "branchPortals": [
+        {
+          "portalId": "ration_entry",
+          "targetRoom": "Famine_StarvationMarket",
+          "targetPortal": "market_ration",
+          "direction": "up",
+          "label": "Starvation Market",
+          "col": 10,
+          "floorRow": 27
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            4,
+            27
+          ],
+          [
+            81,
+            27
+          ]
+        ],
+        "upper": []
+      }
+    },
+    {
+      "id": "Famine_MarketRoofwalk",
+      "displayName": "Market Roofwalk",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_MarketRoofwalk",
+      "role": "main",
+      "difficulty": 2,
+      "width": 96,
+      "height": 44,
+      "floorL": 31,
+      "floorR": 17,
+      "floorSegments": [
+        [
+          0,
+          15,
+          31
+        ],
+        [
+          15,
+          30,
+          29
+        ],
+        [
+          30,
+          46,
+          31
+        ],
+        [
+          46,
+          48,
+          30
+        ],
+        [
+          48,
+          65,
+          28
+        ],
+        [
+          65,
+          81,
+          29
+        ],
+        [
+          81,
+          96,
+          31
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          30
+        ],
+        [
+          15,
+          0,
+          29,
+          28
+        ],
+        [
+          30,
+          0,
+          47,
+          30
+        ],
+        [
+          48,
+          0,
+          64,
+          27
+        ],
+        [
+          65,
+          0,
+          80,
+          28
+        ],
+        [
+          81,
+          0,
+          92,
+          30
+        ],
+        [
+          3,
+          24,
+          6,
+          30
+        ],
+        [
+          89,
+          24,
+          92,
+          30
+        ]
+      ],
+      "solids": [
+        [
+          46,
+          30,
+          47,
+          30
+        ]
+      ],
+      "ledges": [
+        [
+          8,
+          27,
+          12
+        ],
+        [
+          22,
+          24,
+          13
+        ],
+        [
+          38,
+          25,
+          11
+        ],
+        [
+          51,
+          21,
+          13
+        ],
+        [
+          65,
+          24,
+          13
+        ],
+        [
+          80,
+          26,
+          12
+        ]
+      ],
+      "ropes": [
+        [
+          14,
+          28,
+          30
+        ],
+        [
+          28,
+          25,
+          28
+        ],
+        [
+          43,
+          26,
+          30
+        ],
+        [
+          57,
+          22,
+          27
+        ],
+        [
+          71,
+          25,
+          28
+        ],
+        [
+          85,
+          27,
+          30
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 24,
+          "floorRow": 29
+        },
+        {
+          "type": "Starved",
+          "col": 40,
+          "floorRow": 21
+        },
+        {
+          "type": "HollowArcher",
+          "col": 56,
+          "floorRow": 27
+        },
+        {
+          "type": "GutCrawler",
+          "col": 72,
+          "floorRow": 19
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "market_return_src",
+          "targetRoom": "Famine_StarvationMarket",
+          "targetPortal": "market_return_dest",
+          "direction": "down",
+          "label": "Return to Market",
+          "col": 82,
+          "floorRow": 17
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            31
+          ],
+          [
+            20,
+            29
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            52,
+            21
+          ],
+          [
+            55,
+            19
+          ],
+          [
+            78,
+            19
+          ],
+          [
+            82,
+            17
+          ],
+          [
+            94,
+            17
+          ]
+        ],
+        "upper": [
+          [
+            42,
+            21
+          ],
+          [
+            42,
+            14
+          ],
+          [
+            51,
+            14
+          ],
+          [
+            61,
+            19
+          ],
+          [
+            69,
+            19
+          ],
+          [
+            69,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_CollapsedCloister",
+      "displayName": "Collapsed Cloister",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_CollapsedCloister",
+      "role": "main",
+      "difficulty": 2,
+      "width": 84,
+      "height": 43,
+      "floorL": 29,
+      "floorR": 34,
+      "floorSegments": [
+        [
+          0,
+          15,
+          29
+        ],
+        [
+          15,
+          29,
+          27
+        ],
+        [
+          29,
+          43,
+          29
+        ],
+        [
+          43,
+          45,
+          28
+        ],
+        [
+          45,
+          58,
+          26
+        ],
+        [
+          58,
+          70,
+          24
+        ],
+        [
+          70,
+          84,
+          26
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          28
+        ],
+        [
+          8,
+          4,
+          14,
+          28
+        ],
+        [
+          15,
+          4,
+          28,
+          26
+        ],
+        [
+          29,
+          4,
+          44,
+          28
+        ],
+        [
+          45,
+          4,
+          57,
+          25
+        ],
+        [
+          58,
+          4,
+          69,
+          23
+        ],
+        [
+          70,
+          4,
+          75,
+          25
+        ],
+        [
+          76,
+          8,
+          80,
+          25
+        ],
+        [
+          3,
+          22,
+          6,
+          28
+        ],
+        [
+          77,
+          19,
+          80,
+          25
+        ]
+      ],
+      "solids": [
+        [
+          43,
+          28,
+          44,
+          28
+        ]
+      ],
+      "ledges": [
+        [
+          9,
+          24,
+          10
+        ],
+        [
+          24,
+          21,
+          11
+        ],
+        [
+          39,
+          24,
+          9
+        ],
+        [
+          53,
+          20,
+          9
+        ],
+        [
+          65,
+          18,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          28,
+          22,
+          26
+        ],
+        [
+          56,
+          21,
+          25
+        ],
+        [
+          70,
+          19,
+          24
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 21,
+          "floorRow": 27
+        },
+        {
+          "type": "Starved",
+          "col": 35,
+          "floorRow": 36
+        },
+        {
+          "type": "HollowArcher",
+          "col": 48,
+          "floorRow": 36
+        },
+        {
+          "type": "RotCarrier",
+          "col": 62,
+          "floorRow": 34
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            29
+          ],
+          [
+            22,
+            27
+          ],
+          [
+            32,
+            27
+          ],
+          [
+            32,
+            36
+          ],
+          [
+            52,
+            36
+          ],
+          [
+            57,
+            34
+          ],
+          [
+            68,
+            32
+          ],
+          [
+            82,
+            34
+          ]
+        ],
+        "upper": [
+          [
+            18,
+            19
+          ],
+          [
+            23,
+            19
+          ],
+          [
+            29,
+            27
+          ],
+          [
+            36,
+            27
+          ],
+          [
+            40,
+            24
+          ],
+          [
+            52,
+            24
+          ],
+          [
+            56,
+            28
+          ],
+          [
+            68,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_SealedGranary",
+      "displayName": "Sealed Granary",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_SealedGranary",
+      "role": "main",
+      "difficulty": 2,
+      "width": 84,
+      "height": 42,
+      "floorL": 27,
+      "floorR": 26,
+      "floorSegments": [
+        [
+          0,
+          15,
+          27
+        ],
+        [
+          15,
+          29,
+          29
+        ],
+        [
+          29,
+          45,
+          27
+        ],
+        [
+          45,
+          57,
+          25
+        ],
+        [
+          57,
+          70,
+          27
+        ],
+        [
+          70,
+          84,
+          26
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          26
+        ],
+        [
+          8,
+          4,
+          14,
+          26
+        ],
+        [
+          15,
+          4,
+          28,
+          28
+        ],
+        [
+          29,
+          4,
+          44,
+          26
+        ],
+        [
+          45,
+          4,
+          56,
+          24
+        ],
+        [
+          57,
+          4,
+          69,
+          26
+        ],
+        [
+          70,
+          4,
+          75,
+          25
+        ],
+        [
+          76,
+          8,
+          80,
+          25
+        ],
+        [
+          3,
+          20,
+          6,
+          26
+        ],
+        [
+          77,
+          19,
+          80,
+          25
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          12,
+          23,
+          11
+        ],
+        [
+          26,
+          20,
+          13
+        ],
+        [
+          43,
+          21,
+          9
+        ],
+        [
+          54,
+          19,
+          14
+        ],
+        [
+          69,
+          22,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          19,
+          24,
+          28
+        ],
+        [
+          34,
+          21,
+          26
+        ],
+        [
+          61,
+          20,
+          26
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 21,
+          "floorRow": 29
+        },
+        {
+          "type": "Starved",
+          "col": 35,
+          "floorRow": 27
+        },
+        {
+          "type": "HollowArcher",
+          "col": 48,
+          "floorRow": 25
+        },
+        {
+          "type": "RotCarrier",
+          "col": 62,
+          "floorRow": 27
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 14,
+          "floorRow": 27,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            27
+          ],
+          [
+            16,
+            27
+          ],
+          [
+            17,
+            29
+          ],
+          [
+            28,
+            29
+          ],
+          [
+            29,
+            27
+          ],
+          [
+            44,
+            27
+          ],
+          [
+            45,
+            25
+          ],
+          [
+            56,
+            25
+          ],
+          [
+            57,
+            27
+          ],
+          [
+            69,
+            27
+          ],
+          [
+            70,
+            26
+          ],
+          [
+            82,
+            26
+          ]
+        ],
+        "upper": [
+          [
+            10,
+            19
+          ],
+          [
+            16,
+            19
+          ],
+          [
+            20,
+            21
+          ],
+          [
+            34,
+            21
+          ],
+          [
+            38,
+            18
+          ],
+          [
+            53,
+            18
+          ],
+          [
+            57,
+            21
+          ],
+          [
+            70,
+            21
+          ],
+          [
+            70,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_SiloStack",
+      "displayName": "Silo Stack",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_SiloStack",
+      "role": "main",
+      "difficulty": 2,
+      "width": 86,
+      "height": 52,
+      "floorL": 39,
+      "floorR": 18,
+      "floorSegments": [
+        [
+          0,
+          14,
+          39
+        ],
+        [
+          14,
+          30,
+          37
+        ],
+        [
+          30,
+          40,
+          39
+        ],
+        [
+          40,
+          42,
+          38
+        ],
+        [
+          42,
+          44,
+          37
+        ],
+        [
+          44,
+          61,
+          35
+        ],
+        [
+          61,
+          74,
+          37
+        ],
+        [
+          74,
+          86,
+          39
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          38
+        ],
+        [
+          8,
+          4,
+          13,
+          38
+        ],
+        [
+          14,
+          4,
+          29,
+          36
+        ],
+        [
+          30,
+          4,
+          43,
+          38
+        ],
+        [
+          44,
+          4,
+          60,
+          34
+        ],
+        [
+          61,
+          4,
+          73,
+          36
+        ],
+        [
+          74,
+          4,
+          77,
+          38
+        ],
+        [
+          78,
+          8,
+          82,
+          38
+        ],
+        [
+          3,
+          32,
+          6,
+          38
+        ],
+        [
+          79,
+          32,
+          82,
+          38
+        ]
+      ],
+      "solids": [
+        [
+          40,
+          38,
+          41,
+          38
+        ],
+        [
+          42,
+          37,
+          43,
+          38
+        ]
+      ],
+      "ledges": [
+        [
+          8,
+          35,
+          13
+        ],
+        [
+          23,
+          31,
+          14
+        ],
+        [
+          39,
+          27,
+          15
+        ],
+        [
+          53,
+          23,
+          15
+        ],
+        [
+          65,
+          30,
+          13
+        ],
+        [
+          70,
+          34,
+          12
+        ]
+      ],
+      "ropes": [
+        [
+          15,
+          36,
+          36
+        ],
+        [
+          30,
+          32,
+          37
+        ],
+        [
+          46,
+          28,
+          34
+        ],
+        [
+          60,
+          24,
+          34
+        ],
+        [
+          72,
+          31,
+          36
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 22,
+          "floorRow": 37
+        },
+        {
+          "type": "Starved",
+          "col": 36,
+          "floorRow": 39
+        },
+        {
+          "type": "HollowArcher",
+          "col": 50,
+          "floorRow": 30
+        },
+        {
+          "type": "RotCarrier",
+          "col": 64,
+          "floorRow": 20
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            39
+          ],
+          [
+            22,
+            37
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            30
+          ],
+          [
+            55,
+            30
+          ],
+          [
+            55,
+            20
+          ],
+          [
+            71,
+            20
+          ],
+          [
+            78,
+            18
+          ],
+          [
+            84,
+            18
+          ]
+        ],
+        "upper": [
+          [
+            17,
+            31
+          ],
+          [
+            22,
+            31
+          ],
+          [
+            22,
+            24
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            29,
+            17
+          ],
+          [
+            36,
+            17
+          ],
+          [
+            38,
+            23
+          ],
+          [
+            48,
+            23
+          ],
+          [
+            54,
+            20
+          ],
+          [
+            64,
+            20
+          ],
+          [
+            64,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_GrainVault",
+      "displayName": "Grain Vault",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_GrainVault",
+      "role": "main",
+      "difficulty": 4,
+      "width": 94,
+      "height": 40,
+      "floorL": 28,
+      "floorR": 28,
+      "floorSegments": [
+        [
+          0,
+          94,
+          28
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          27
+        ],
+        [
+          8,
+          4,
+          13,
+          27
+        ],
+        [
+          14,
+          4,
+          24,
+          27
+        ],
+        [
+          25,
+          4,
+          71,
+          27
+        ],
+        [
+          72,
+          4,
+          82,
+          27
+        ],
+        [
+          83,
+          4,
+          85,
+          27
+        ],
+        [
+          86,
+          8,
+          90,
+          27
+        ],
+        [
+          3,
+          21,
+          6,
+          27
+        ],
+        [
+          87,
+          21,
+          90,
+          27
+        ]
+      ],
+      "solids": [],
+      "ledges": [],
+      "ropes": [],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "activities": [
+        {
+          "id": "Famine_GrainVault:miniboss:1",
+          "kind": "miniboss",
+          "col": 49,
+          "row": 28,
+          "doneFlag": "Famine_GrainVault:miniboss:1:done",
+          "title": "THE GRANARY WARDEN"
+        },
+        {
+          "id": "Famine_GrainVault:gate:exit",
+          "kind": "gate",
+          "name": "Vault Exit Gate",
+          "col": 89,
+          "row": 28,
+          "requiredFlag": "Famine_GrainVault:miniboss:1:done",
+          "frame": "outdoor_iron_gate"
+        }
+      ],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 19,
+          "floorRow": 28
+        },
+        {
+          "type": "RotCarrier",
+          "col": 74,
+          "floorRow": 28
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            28
+          ],
+          [
+            92,
+            28
+          ]
+        ],
+        "upper": []
+      }
+    },
+    {
+      "id": "Famine_WeepingRamparts",
+      "displayName": "Weeping Ramparts",
+      "district": "High Watch Ramparts",
+      "wing": "ramparts",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_WeepingRamparts",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 76,
+      "height": 37,
+      "floorL": 26,
+      "floorR": 24,
+      "floorSegments": [
+        [
+          0,
+          15,
+          26
+        ],
+        [
+          15,
+          26,
+          24
+        ],
+        [
+          26,
+          40,
+          22
+        ],
+        [
+          40,
+          54,
+          20
+        ],
+        [
+          54,
+          66,
+          22
+        ],
+        [
+          66,
+          76,
+          24
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          25
+        ],
+        [
+          15,
+          0,
+          25,
+          23
+        ],
+        [
+          26,
+          0,
+          39,
+          21
+        ],
+        [
+          40,
+          0,
+          53,
+          19
+        ],
+        [
+          54,
+          0,
+          65,
+          21
+        ],
+        [
+          66,
+          0,
+          72,
+          23
+        ],
+        [
+          69,
+          17,
+          72,
+          23
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          10,
+          22,
+          9
+        ],
+        [
+          25,
+          18,
+          11
+        ],
+        [
+          42,
+          16,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          30,
+          19,
+          21
+        ],
+        [
+          46,
+          17,
+          19
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 22,
+          "floorRow": 24
+        },
+        {
+          "type": "Starved",
+          "col": 36,
+          "floorRow": 22
+        },
+        {
+          "type": "HollowArcher",
+          "col": 50,
+          "floorRow": 20
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 38,
+          "row": 12
+        }
+      ],
+      "closedLeft": true,
+      "branchPortals": [
+        {
+          "portalId": "ramparts_down",
+          "targetRoom": "Famine_GallowsOverlook",
+          "targetPortal": "gallows_up",
+          "direction": "down",
+          "label": "Gallows Overlook",
+          "col": 6,
+          "floorRow": 26
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            6,
+            26
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            44,
+            20
+          ],
+          [
+            61,
+            20
+          ],
+          [
+            67,
+            22
+          ],
+          [
+            74,
+            24
+          ]
+        ],
+        "upper": [
+          [
+            20,
+            17
+          ],
+          [
+            25,
+            17
+          ],
+          [
+            28,
+            13
+          ],
+          [
+            40,
+            13
+          ],
+          [
+            46,
+            12
+          ],
+          [
+            50,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_BellTower",
+      "displayName": "Forsaken Bell Tower",
+      "district": "High Ramparts",
+      "wing": "ramparts",
+      "outdoor": false,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_BellTower",
+      "role": "vertical",
+      "difficulty": 3,
+      "width": 62,
+      "height": 54,
+      "floorL": 43,
+      "floorR": 11,
+      "floorSegments": [
+        [
+          0,
+          62,
+          43
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          13,
+          42
+        ],
+        [
+          14,
+          0,
+          27,
+          42
+        ],
+        [
+          28,
+          0,
+          41,
+          42
+        ],
+        [
+          42,
+          0,
+          58,
+          42
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          7,
+          39,
+          13
+        ],
+        [
+          20,
+          35,
+          13
+        ],
+        [
+          34,
+          31,
+          13
+        ],
+        [
+          18,
+          27,
+          13
+        ],
+        [
+          6,
+          23,
+          14
+        ],
+        [
+          20,
+          19,
+          14
+        ],
+        [
+          36,
+          15,
+          17
+        ],
+        [
+          46,
+          11,
+          16
+        ]
+      ],
+      "ropes": [
+        [
+          12,
+          40,
+          42
+        ],
+        [
+          25,
+          36,
+          39
+        ],
+        [
+          39,
+          32,
+          35
+        ],
+        [
+          24,
+          28,
+          31
+        ],
+        [
+          13,
+          24,
+          27
+        ],
+        [
+          27,
+          20,
+          23
+        ],
+        [
+          42,
+          16,
+          19
+        ],
+        [
+          51,
+          12,
+          14
+        ]
+      ],
+      "platformSupports": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "bgRects": [],
+      "windows": [],
+      "fullPillars": [],
+      "portals": [],
+      "moonbeams": false,
+      "useOptionATraversal": true,
+      "notes": [
+        [
+          31,
+          9,
+          "Great bronze bell"
+        ],
+        [
+          23,
+          39,
+          "Counterweight machinery"
+        ],
+        [
+          51,
+          7,
+          "High exit"
+        ]
+      ],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            43
+          ],
+          [
+            12,
+            43
+          ],
+          [
+            12,
+            39
+          ],
+          [
+            26,
+            39
+          ],
+          [
+            26,
+            33
+          ],
+          [
+            40,
+            33
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            20,
+            27
+          ],
+          [
+            20,
+            21
+          ],
+          [
+            24,
+            21
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            44,
+            16
+          ],
+          [
+            44,
+            11
+          ],
+          [
+            60,
+            11
+          ]
+        ],
+        "upper": [
+          [
+            50,
+            43
+          ],
+          [
+            50,
+            26
+          ],
+          [
+            52,
+            26
+          ],
+          [
+            52,
+            17
+          ],
+          [
+            50,
+            17
+          ],
+          [
+            50,
+            11
+          ]
+        ]
+      },
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 17,
+          "floorRow": 43
+        },
+        {
+          "type": "Starved",
+          "col": 26,
+          "floorRow": 43
+        },
+        {
+          "type": "HollowArcher",
+          "col": 24,
+          "floorRow": 27
+        },
+        {
+          "type": "Rat",
+          "col": 44,
+          "floorRow": 43
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 31,
+          "row": 32
+        }
+      ],
+      "branchPortals": [],
+      "v2Props": [],
+      "wallArches": []
+    },
+    {
+      "id": "Famine_SkybridgeSpire",
+      "displayName": "Skybridge Spire",
+      "district": "High Watch Ramparts",
+      "wing": "ramparts",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_SkybridgeSpire",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 86,
+      "height": 42,
+      "floorL": 23,
+      "floorR": 23,
+      "floorSegments": [
+        [
+          0,
+          15,
+          23
+        ],
+        [
+          21,
+          35,
+          22
+        ],
+        [
+          41,
+          56,
+          24
+        ],
+        [
+          62,
+          74,
+          22
+        ],
+        [
+          74,
+          86,
+          23
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          22
+        ],
+        [
+          21,
+          0,
+          34,
+          21
+        ],
+        [
+          41,
+          0,
+          55,
+          23
+        ],
+        [
+          62,
+          0,
+          73,
+          21
+        ],
+        [
+          74,
+          0,
+          82,
+          22
+        ],
+        [
+          15,
+          0,
+          20,
+          40
+        ],
+        [
+          35,
+          0,
+          40,
+          40
+        ],
+        [
+          56,
+          0,
+          61,
+          40
+        ],
+        [
+          3,
+          16,
+          6,
+          22
+        ],
+        [
+          79,
+          16,
+          82,
+          22
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          14,
+          22,
+          7
+        ],
+        [
+          34,
+          21,
+          8
+        ],
+        [
+          55,
+          21,
+          8
+        ],
+        [
+          25,
+          18,
+          11
+        ],
+        [
+          46,
+          19,
+          10
+        ],
+        [
+          66,
+          18,
+          8
+        ]
+      ],
+      "ropes": [
+        [
+          31,
+          19,
+          21
+        ],
+        [
+          50,
+          20,
+          23
+        ],
+        [
+          69,
+          19,
+          21
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 27,
+          "floorRow": 22
+        },
+        {
+          "type": "Starved",
+          "col": 46,
+          "floorRow": 24
+        },
+        {
+          "type": "HollowArcher",
+          "col": 65,
+          "floorRow": 22
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 43,
+          "row": 14
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            23
+          ],
+          [
+            20,
+            23
+          ],
+          [
+            23,
+            22
+          ],
+          [
+            40,
+            22
+          ],
+          [
+            44,
+            24
+          ],
+          [
+            55,
+            24
+          ],
+          [
+            58,
+            22
+          ],
+          [
+            73,
+            22
+          ],
+          [
+            76,
+            23
+          ],
+          [
+            84,
+            23
+          ]
+        ],
+        "upper": [
+          [
+            17,
+            39
+          ],
+          [
+            38,
+            39
+          ],
+          [
+            59,
+            39
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_WatchersParapet",
+      "displayName": "Watcher\u2019s Parapet",
+      "district": "High Watch Ramparts",
+      "wing": "ramparts",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_WatchersParapet",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 66,
+      "height": 36,
+      "floorL": 25,
+      "floorR": 25,
+      "floorSegments": [
+        [
+          0,
+          14,
+          25
+        ],
+        [
+          14,
+          25,
+          23
+        ],
+        [
+          25,
+          42,
+          21
+        ],
+        [
+          42,
+          55,
+          23
+        ],
+        [
+          55,
+          66,
+          25
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          13,
+          24
+        ],
+        [
+          14,
+          0,
+          24,
+          22
+        ],
+        [
+          25,
+          0,
+          41,
+          20
+        ],
+        [
+          42,
+          0,
+          54,
+          22
+        ],
+        [
+          55,
+          0,
+          62,
+          24
+        ],
+        [
+          3,
+          18,
+          6,
+          24
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          17,
+          19,
+          10
+        ],
+        [
+          31,
+          17,
+          9
+        ]
+      ],
+      "ropes": [
+        [
+          36,
+          18,
+          20
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 20,
+          "floorRow": 23
+        },
+        {
+          "type": "Starved",
+          "col": 33,
+          "floorRow": 21
+        },
+        {
+          "type": "HollowArcher",
+          "col": 45,
+          "floorRow": 23
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 33,
+          "row": 11
+        }
+      ],
+      "closedRight": true,
+      "checkpoints": [
+        {
+          "col": 14,
+          "floorRow": 23,
+          "iid": "shrine"
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "parapet_down",
+          "targetRoom": "Famine_Cathedral",
+          "targetPortal": "cathedral_up",
+          "direction": "down",
+          "label": "Empty Cathedral",
+          "col": 47,
+          "floorRow": 23
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            25
+          ],
+          [
+            13,
+            25
+          ],
+          [
+            14,
+            23
+          ],
+          [
+            24,
+            23
+          ],
+          [
+            25,
+            21
+          ],
+          [
+            41,
+            21
+          ],
+          [
+            42,
+            23
+          ],
+          [
+            54,
+            23
+          ],
+          [
+            55,
+            25
+          ],
+          [
+            60,
+            25
+          ]
+        ],
+        "upper": [
+          [
+            23,
+            16
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            43,
+            13
+          ],
+          [
+            47,
+            17
+          ],
+          [
+            54,
+            17
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_Aqueduct",
+      "displayName": "Drowned Aqueduct",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_Aqueduct",
+      "role": "main",
+      "difficulty": 2,
+      "width": 92,
+      "height": 43,
+      "floorL": 24,
+      "floorR": 34,
+      "floorSegments": [
+        [
+          0,
+          14,
+          24
+        ],
+        [
+          14,
+          25,
+          26
+        ],
+        [
+          25,
+          54,
+          30
+        ],
+        [
+          54,
+          66,
+          28
+        ],
+        [
+          66,
+          78,
+          26
+        ],
+        [
+          78,
+          92,
+          24
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          13,
+          23
+        ],
+        [
+          14,
+          0,
+          24,
+          25
+        ],
+        [
+          25,
+          0,
+          39,
+          29
+        ],
+        [
+          40,
+          0,
+          53,
+          29
+        ],
+        [
+          54,
+          0,
+          65,
+          27
+        ],
+        [
+          66,
+          0,
+          77,
+          25
+        ],
+        [
+          78,
+          0,
+          88,
+          23
+        ],
+        [
+          3,
+          17,
+          6,
+          23
+        ],
+        [
+          85,
+          17,
+          88,
+          23
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          15,
+          22,
+          10
+        ],
+        [
+          27,
+          23,
+          12
+        ],
+        [
+          42,
+          23,
+          12
+        ],
+        [
+          56,
+          22,
+          11
+        ],
+        [
+          68,
+          22,
+          9
+        ]
+      ],
+      "ropes": [
+        [
+          22,
+          23,
+          25
+        ],
+        [
+          35,
+          24,
+          29
+        ],
+        [
+          58,
+          23,
+          27
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 17,
+          "floorRow": 26
+        },
+        {
+          "type": "HollowArcher",
+          "col": 68,
+          "floorRow": 32
+        },
+        {
+          "type": "Starved",
+          "col": 74,
+          "floorRow": 32
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 46,
+          "row": 20
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            24
+          ],
+          [
+            18,
+            26
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            58,
+            24
+          ],
+          [
+            61,
+            28
+          ],
+          [
+            70,
+            28
+          ],
+          [
+            74,
+            32
+          ],
+          [
+            90,
+            34
+          ]
+        ],
+        "upper": [
+          [
+            29,
+            37
+          ],
+          [
+            54,
+            37
+          ],
+          [
+            63,
+            37
+          ]
+        ]
+      },
+      "waterRects": [
+        [
+          25,
+          35,
+          41,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "Famine_PumpStation",
+      "displayName": "Pump Station",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_PumpStation",
+      "role": "main",
+      "difficulty": 2,
+      "width": 90,
+      "height": 43,
+      "floorL": 29,
+      "floorR": 29,
+      "floorSegments": [
+        [
+          0,
+          15,
+          29
+        ],
+        [
+          15,
+          30,
+          31
+        ],
+        [
+          30,
+          46,
+          30
+        ],
+        [
+          46,
+          48,
+          29
+        ],
+        [
+          48,
+          66,
+          27
+        ],
+        [
+          66,
+          90,
+          29
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          28
+        ],
+        [
+          15,
+          0,
+          29,
+          30
+        ],
+        [
+          30,
+          0,
+          47,
+          29
+        ],
+        [
+          48,
+          0,
+          65,
+          26
+        ],
+        [
+          66,
+          0,
+          77,
+          28
+        ],
+        [
+          78,
+          0,
+          86,
+          28
+        ],
+        [
+          3,
+          22,
+          6,
+          28
+        ],
+        [
+          83,
+          22,
+          86,
+          28
+        ]
+      ],
+      "solids": [
+        [
+          46,
+          29,
+          47,
+          29
+        ]
+      ],
+      "ledges": [
+        [
+          12,
+          25,
+          12
+        ],
+        [
+          28,
+          26,
+          13
+        ],
+        [
+          43,
+          24,
+          13
+        ],
+        [
+          59,
+          23,
+          13
+        ],
+        [
+          74,
+          25,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          19,
+          26,
+          30
+        ],
+        [
+          35,
+          27,
+          29
+        ],
+        [
+          50,
+          25,
+          26
+        ],
+        [
+          65,
+          24,
+          26
+        ],
+        [
+          79,
+          26,
+          28
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 38,
+          "floorRow": 30
+        },
+        {
+          "type": "HollowArcher",
+          "col": 54,
+          "floorRow": 28
+        },
+        {
+          "type": "Starved",
+          "col": 70,
+          "floorRow": 29
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 45,
+          "row": 20
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 79,
+          "floorRow": 29,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            29
+          ],
+          [
+            22,
+            29
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            38,
+            30
+          ],
+          [
+            50,
+            28
+          ],
+          [
+            63,
+            28
+          ],
+          [
+            66,
+            29
+          ],
+          [
+            88,
+            29
+          ]
+        ],
+        "upper": [
+          [
+            29,
+            26
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            39,
+            21
+          ],
+          [
+            52,
+            21
+          ],
+          [
+            57,
+            19
+          ],
+          [
+            68,
+            19
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_SunkenCistern",
+      "displayName": "Sunken Cistern",
+      "district": "Sunken Bone Crypts",
+      "wing": "crypts",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_SunkenCistern",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 84,
+      "height": 45,
+      "floorL": 25,
+      "floorR": 29,
+      "floorSegments": [
+        [
+          0,
+          14,
+          25
+        ],
+        [
+          14,
+          24,
+          27
+        ],
+        [
+          24,
+          36,
+          30
+        ],
+        [
+          36,
+          51,
+          33
+        ],
+        [
+          51,
+          64,
+          31
+        ],
+        [
+          64,
+          84,
+          29
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          24
+        ],
+        [
+          8,
+          4,
+          13,
+          24
+        ],
+        [
+          14,
+          4,
+          23,
+          26
+        ],
+        [
+          24,
+          4,
+          35,
+          29
+        ],
+        [
+          36,
+          4,
+          50,
+          32
+        ],
+        [
+          51,
+          4,
+          63,
+          30
+        ],
+        [
+          64,
+          4,
+          73,
+          28
+        ],
+        [
+          74,
+          4,
+          75,
+          28
+        ],
+        [
+          76,
+          8,
+          80,
+          28
+        ],
+        [
+          77,
+          22,
+          80,
+          28
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          15,
+          23,
+          9
+        ],
+        [
+          27,
+          25,
+          9
+        ],
+        [
+          39,
+          27,
+          10
+        ],
+        [
+          54,
+          25,
+          10
+        ],
+        [
+          66,
+          25,
+          8
+        ]
+      ],
+      "ropes": [
+        [
+          20,
+          24,
+          26
+        ],
+        [
+          32,
+          26,
+          29
+        ],
+        [
+          44,
+          28,
+          32
+        ],
+        [
+          59,
+          26,
+          30
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "GutCrawler",
+          "col": 19,
+          "floorRow": 27
+        },
+        {
+          "type": "RotCarrier",
+          "col": 30,
+          "floorRow": 30
+        },
+        {
+          "type": "Starved",
+          "col": 57,
+          "floorRow": 31
+        },
+        {
+          "type": "GutCrawler",
+          "col": 68,
+          "floorRow": 29
+        }
+      ],
+      "closedLeft": true,
+      "branchPortals": [
+        {
+          "portalId": "cistern_up",
+          "targetRoom": "Famine_StarvationMarket",
+          "targetPortal": "market_down",
+          "direction": "up",
+          "label": "Starvation Market",
+          "col": 7,
+          "floorRow": 25
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            6,
+            25
+          ],
+          [
+            18,
+            27
+          ],
+          [
+            39,
+            30
+          ],
+          [
+            39,
+            37
+          ],
+          [
+            48,
+            37
+          ],
+          [
+            48,
+            31
+          ],
+          [
+            61,
+            31
+          ],
+          [
+            66,
+            29
+          ],
+          [
+            82,
+            29
+          ]
+        ],
+        "upper": [
+          [
+            21,
+            20
+          ],
+          [
+            24,
+            20
+          ],
+          [
+            28,
+            23
+          ],
+          [
+            40,
+            23
+          ],
+          [
+            45,
+            21
+          ],
+          [
+            57,
+            21
+          ],
+          [
+            61,
+            23
+          ],
+          [
+            66,
+            23
+          ]
+        ]
+      },
+      "waterRects": [
+        [
+          36,
+          35,
+          15,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "Famine_PilgrimsRefuge",
+      "displayName": "Pilgrim\u2019s Refuge",
+      "district": "Sunken Bone Crypts",
+      "wing": "crypts",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_PilgrimsRefuge",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 60,
+      "height": 32,
+      "floorL": 23,
+      "floorR": 23,
+      "floorSegments": [
+        [
+          0,
+          15,
+          23
+        ],
+        [
+          15,
+          44,
+          22
+        ],
+        [
+          44,
+          60,
+          23
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          22
+        ],
+        [
+          8,
+          4,
+          14,
+          22
+        ],
+        [
+          15,
+          4,
+          28,
+          21
+        ],
+        [
+          29,
+          4,
+          43,
+          21
+        ],
+        [
+          44,
+          4,
+          51,
+          22
+        ],
+        [
+          52,
+          8,
+          56,
+          22
+        ],
+        [
+          3,
+          16,
+          6,
+          22
+        ],
+        [
+          53,
+          16,
+          56,
+          22
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          22,
+          18,
+          10
+        ],
+        [
+          35,
+          18,
+          8
+        ]
+      ],
+      "ropes": [
+        [
+          28,
+          19,
+          21
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [],
+      "checkpoints": [
+        {
+          "col": 22,
+          "floorRow": 22,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            23
+          ],
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            22
+          ],
+          [
+            43,
+            22
+          ],
+          [
+            44,
+            23
+          ],
+          [
+            58,
+            23
+          ]
+        ],
+        "upper": []
+      }
+    },
+    {
+      "id": "Famine_OssuaryPassage",
+      "displayName": "Ossuary Passage",
+      "district": "Sunken Bone Crypts",
+      "wing": "crypts",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_OssuaryPassage",
+      "role": "pressure",
+      "difficulty": 3,
+      "width": 88,
+      "height": 38,
+      "floorL": 25,
+      "floorR": 25,
+      "floorSegments": [
+        [
+          0,
+          15,
+          25
+        ],
+        [
+          15,
+          43,
+          27
+        ],
+        [
+          43,
+          54,
+          25
+        ],
+        [
+          54,
+          68,
+          23
+        ],
+        [
+          68,
+          88,
+          25
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          17,
+          4,
+          24
+        ],
+        [
+          5,
+          12,
+          14,
+          24
+        ],
+        [
+          15,
+          7,
+          26,
+          26
+        ],
+        [
+          27,
+          7,
+          42,
+          26
+        ],
+        [
+          43,
+          12,
+          53,
+          24
+        ],
+        [
+          54,
+          6,
+          67,
+          22
+        ],
+        [
+          68,
+          6,
+          71,
+          24
+        ],
+        [
+          72,
+          12,
+          78,
+          24
+        ],
+        [
+          79,
+          12,
+          82,
+          24
+        ],
+        [
+          83,
+          17,
+          84,
+          24
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          14,
+          23,
+          11
+        ],
+        [
+          32,
+          22,
+          10
+        ],
+        [
+          49,
+          21,
+          10
+        ],
+        [
+          62,
+          19,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          21,
+          24,
+          26
+        ],
+        [
+          38,
+          23,
+          26
+        ],
+        [
+          66,
+          20,
+          22
+        ]
+      ],
+      "platformSupports": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "bgRects": [],
+      "windows": [],
+      "fullPillars": [],
+      "portals": [],
+      "moonbeams": false,
+      "useOptionATraversal": true,
+      "notes": [
+        [
+          21,
+          18,
+          "Stacked burial niches"
+        ],
+        [
+          37,
+          18,
+          "Memorial gallery"
+        ],
+        [
+          66,
+          16,
+          "Raised burial shelf"
+        ]
+      ],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            25
+          ],
+          [
+            22,
+            27
+          ],
+          [
+            35,
+            31
+          ],
+          [
+            39,
+            31
+          ],
+          [
+            39,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            61,
+            23
+          ],
+          [
+            72,
+            25
+          ],
+          [
+            86,
+            25
+          ]
+        ],
+        "upper": [
+          [
+            18,
+            18
+          ],
+          [
+            23,
+            18
+          ],
+          [
+            26,
+            21
+          ],
+          [
+            36,
+            21
+          ],
+          [
+            39,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            52,
+            18
+          ],
+          [
+            57,
+            18
+          ],
+          [
+            62,
+            16
+          ],
+          [
+            69,
+            16
+          ]
+        ]
+      },
+      "props": [],
+      "enemies": [
+        {
+          "type": "GutCrawler",
+          "col": 26,
+          "floorRow": 27
+        },
+        {
+          "type": "RotCarrier",
+          "col": 44,
+          "floorRow": 25
+        },
+        {
+          "type": "Starved",
+          "col": 62,
+          "floorRow": 23
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 44,
+          "row": 14
+        }
+      ],
+      "branchPortals": [],
+      "v2Props": [],
+      "wallArches": []
+    },
+    {
+      "id": "Famine_CharnelVault",
+      "displayName": "Charnel Vault",
+      "district": "Sunken Bone Crypts",
+      "wing": "crypts",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_CharnelVault",
+      "role": "branch",
+      "difficulty": 2,
+      "width": 84,
+      "height": 47,
+      "floorL": 33,
+      "floorR": 25,
+      "floorSegments": [
+        [
+          0,
+          15,
+          33
+        ],
+        [
+          15,
+          26,
+          31
+        ],
+        [
+          26,
+          38,
+          33
+        ],
+        [
+          38,
+          40,
+          32
+        ],
+        [
+          40,
+          52,
+          30
+        ],
+        [
+          52,
+          54,
+          29
+        ],
+        [
+          54,
+          66,
+          27
+        ],
+        [
+          66,
+          84,
+          25
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          32
+        ],
+        [
+          8,
+          4,
+          14,
+          32
+        ],
+        [
+          15,
+          4,
+          25,
+          30
+        ],
+        [
+          26,
+          4,
+          39,
+          32
+        ],
+        [
+          40,
+          4,
+          53,
+          29
+        ],
+        [
+          54,
+          4,
+          65,
+          26
+        ],
+        [
+          66,
+          4,
+          75,
+          24
+        ],
+        [
+          76,
+          8,
+          76,
+          24
+        ],
+        [
+          77,
+          8,
+          80,
+          24
+        ],
+        [
+          3,
+          26,
+          6,
+          32
+        ]
+      ],
+      "solids": [
+        [
+          38,
+          32,
+          39,
+          32
+        ],
+        [
+          52,
+          29,
+          53,
+          29
+        ]
+      ],
+      "ledges": [
+        [
+          12,
+          28,
+          12
+        ],
+        [
+          29,
+          27,
+          10
+        ],
+        [
+          44,
+          25,
+          11
+        ],
+        [
+          58,
+          22,
+          10
+        ],
+        [
+          70,
+          20,
+          9
+        ]
+      ],
+      "ropes": [
+        [
+          19,
+          29,
+          30
+        ],
+        [
+          34,
+          28,
+          32
+        ],
+        [
+          49,
+          26,
+          29
+        ],
+        [
+          63,
+          23,
+          26
+        ],
+        [
+          74,
+          21,
+          24
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "GutCrawler",
+          "col": 21,
+          "floorRow": 31
+        },
+        {
+          "type": "RotCarrier",
+          "col": 35,
+          "floorRow": 33
+        },
+        {
+          "type": "Starved",
+          "col": 48,
+          "floorRow": 30
+        },
+        {
+          "type": "GutCrawler",
+          "col": 62,
+          "floorRow": 27
+        }
+      ],
+      "closedRight": true,
+      "branchPortals": [
+        {
+          "portalId": "charnel_up",
+          "targetRoom": "Famine_PenitentCloister",
+          "targetPortal": "cloister_down",
+          "direction": "up",
+          "label": "Penitent Cloister",
+          "col": 73,
+          "floorRow": 25
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            33
+          ],
+          [
+            14,
+            33
+          ],
+          [
+            15,
+            31
+          ],
+          [
+            25,
+            31
+          ],
+          [
+            26,
+            33
+          ],
+          [
+            37,
+            33
+          ],
+          [
+            38,
+            32
+          ],
+          [
+            39,
+            32
+          ],
+          [
+            40,
+            30
+          ],
+          [
+            51,
+            30
+          ],
+          [
+            52,
+            29
+          ],
+          [
+            53,
+            29
+          ],
+          [
+            54,
+            27
+          ],
+          [
+            65,
+            27
+          ],
+          [
+            66,
+            25
+          ],
+          [
+            78,
+            25
+          ]
+        ],
+        "upper": [
+          [
+            18,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            29,
+            23
+          ],
+          [
+            42,
+            23
+          ],
+          [
+            47,
+            20
+          ],
+          [
+            58,
+            20
+          ],
+          [
+            62,
+            17
+          ],
+          [
+            64,
+            17
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_Cathedral",
+      "displayName": "Cathedral of Empty Prayers",
+      "district": "Main Causeway",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_Cathedral",
+      "role": "showcase",
+      "difficulty": 2,
+      "width": 100,
+      "height": 47,
+      "floorL": 33,
+      "floorR": 33,
+      "floorSegments": [
+        [
+          0,
+          17,
+          33
+        ],
+        [
+          17,
+          22,
+          32
+        ],
+        [
+          22,
+          28,
+          31
+        ],
+        [
+          28,
+          35,
+          30
+        ],
+        [
+          35,
+          74,
+          29
+        ],
+        [
+          74,
+          85,
+          31
+        ],
+        [
+          85,
+          100,
+          33
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          27,
+          4,
+          32
+        ],
+        [
+          5,
+          17,
+          14,
+          32
+        ],
+        [
+          15,
+          5,
+          16,
+          32
+        ],
+        [
+          17,
+          5,
+          21,
+          31
+        ],
+        [
+          22,
+          5,
+          27,
+          30
+        ],
+        [
+          28,
+          5,
+          31,
+          29
+        ],
+        [
+          32,
+          2,
+          34,
+          29
+        ],
+        [
+          35,
+          2,
+          58,
+          28
+        ],
+        [
+          59,
+          6,
+          73,
+          28
+        ],
+        [
+          74,
+          6,
+          84,
+          30
+        ],
+        [
+          85,
+          6,
+          85,
+          32
+        ],
+        [
+          86,
+          18,
+          94,
+          32
+        ],
+        [
+          95,
+          27,
+          96,
+          32
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          63,
+          22,
+          8
+        ],
+        [
+          74,
+          23,
+          11
+        ]
+      ],
+      "ropes": [
+        [
+          80,
+          24,
+          30
+        ]
+      ],
+      "platformSupports": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "bgRects": [],
+      "windows": [],
+      "fullPillars": [],
+      "portals": [],
+      "moonbeams": false,
+      "useOptionATraversal": true,
+      "notes": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            33
+          ],
+          [
+            16,
+            33
+          ],
+          [
+            17,
+            32
+          ],
+          [
+            21,
+            32
+          ],
+          [
+            22,
+            31
+          ],
+          [
+            27,
+            31
+          ],
+          [
+            28,
+            30
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            29
+          ],
+          [
+            73,
+            29
+          ],
+          [
+            74,
+            31
+          ],
+          [
+            84,
+            31
+          ],
+          [
+            85,
+            33
+          ],
+          [
+            98,
+            33
+          ]
+        ],
+        "upper": [
+          [
+            13,
+            24
+          ],
+          [
+            20,
+            24
+          ],
+          [
+            20,
+            17
+          ],
+          [
+            32,
+            17
+          ],
+          [
+            36,
+            22
+          ],
+          [
+            36,
+            29
+          ],
+          [
+            65,
+            29
+          ],
+          [
+            65,
+            20
+          ],
+          [
+            69,
+            20
+          ],
+          [
+            73,
+            23
+          ],
+          [
+            77,
+            23
+          ],
+          [
+            77,
+            16
+          ]
+        ]
+      },
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 29,
+          "floorRow": 30
+        },
+        {
+          "type": "Starved",
+          "col": 50,
+          "floorRow": 29
+        },
+        {
+          "type": "HollowArcher",
+          "col": 90,
+          "floorRow": 33
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 59,
+          "row": 18
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "cathedral_up",
+          "targetRoom": "Famine_WatchersParapet",
+          "targetPortal": "parapet_down",
+          "direction": "up",
+          "label": "Watcher's Parapet",
+          "col": 19,
+          "floorRow": 32
+        }
+      ],
+      "v2Props": [],
+      "ceilingRects": []
+    },
+    {
+      "id": "Famine_ConfessionHall",
+      "displayName": "Confession Hall",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_ConfessionHall",
+      "role": "main",
+      "difficulty": 2,
+      "width": 82,
+      "height": 39,
+      "floorL": 29,
+      "floorR": 29,
+      "floorSegments": [
+        [
+          0,
+          14,
+          29
+        ],
+        [
+          14,
+          28,
+          27
+        ],
+        [
+          28,
+          46,
+          29
+        ],
+        [
+          46,
+          48,
+          28
+        ],
+        [
+          48,
+          65,
+          26
+        ],
+        [
+          65,
+          82,
+          29
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          9,
+          11,
+          28
+        ],
+        [
+          12,
+          4,
+          13,
+          28
+        ],
+        [
+          14,
+          4,
+          27,
+          26
+        ],
+        [
+          28,
+          4,
+          47,
+          28
+        ],
+        [
+          48,
+          4,
+          64,
+          25
+        ],
+        [
+          65,
+          4,
+          69,
+          28
+        ],
+        [
+          70,
+          9,
+          78,
+          28
+        ],
+        [
+          3,
+          22,
+          6,
+          28
+        ],
+        [
+          75,
+          22,
+          78,
+          28
+        ]
+      ],
+      "solids": [
+        [
+          46,
+          28,
+          47,
+          28
+        ]
+      ],
+      "ledges": [
+        [
+          12,
+          23,
+          10
+        ],
+        [
+          29,
+          24,
+          11
+        ],
+        [
+          49,
+          22,
+          12
+        ],
+        [
+          65,
+          24,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          17,
+          24,
+          26
+        ],
+        [
+          35,
+          25,
+          28
+        ],
+        [
+          55,
+          23,
+          25
+        ],
+        [
+          70,
+          25,
+          28
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 22,
+          "floorRow": 27
+        },
+        {
+          "type": "Starved",
+          "col": 36,
+          "floorRow": 29
+        },
+        {
+          "type": "HollowArcher",
+          "col": 50,
+          "floorRow": 26
+        },
+        {
+          "type": "GutCrawler",
+          "col": 60,
+          "floorRow": 26
+        }
+      ],
+      "ceilingRects": [
+        [
+          0,
+          0,
+          82,
+          5
+        ],
+        [
+          14,
+          5,
+          10,
+          5
+        ],
+        [
+          38,
+          5,
+          12,
+          7
+        ],
+        [
+          67,
+          5,
+          9,
+          5
+        ]
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            29
+          ],
+          [
+            13,
+            29
+          ],
+          [
+            14,
+            27
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            28,
+            29
+          ],
+          [
+            45,
+            29
+          ],
+          [
+            46,
+            28
+          ],
+          [
+            47,
+            28
+          ],
+          [
+            48,
+            26
+          ],
+          [
+            64,
+            26
+          ],
+          [
+            65,
+            29
+          ],
+          [
+            80,
+            29
+          ]
+        ],
+        "upper": []
+      }
+    },
+    {
+      "id": "Famine_PenitentCloister",
+      "displayName": "Penitent Sanctuary",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Famine_PenitentCloister",
+      "role": "main",
+      "difficulty": 2,
+      "width": 72,
+      "height": 36,
+      "floorL": 25,
+      "floorR": 25,
+      "floorSegments": [
+        [
+          0,
+          28,
+          25
+        ],
+        [
+          28,
+          57,
+          23
+        ],
+        [
+          57,
+          72,
+          25
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          8,
+          7,
+          24
+        ],
+        [
+          8,
+          4,
+          13,
+          24
+        ],
+        [
+          14,
+          4,
+          27,
+          24
+        ],
+        [
+          28,
+          4,
+          41,
+          22
+        ],
+        [
+          42,
+          4,
+          56,
+          22
+        ],
+        [
+          57,
+          4,
+          63,
+          24
+        ],
+        [
+          64,
+          8,
+          68,
+          24
+        ],
+        [
+          3,
+          18,
+          6,
+          24
+        ],
+        [
+          65,
+          18,
+          68,
+          24
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          24,
+          19,
+          10
+        ],
+        [
+          39,
+          19,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          31,
+          20,
+          22
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "Rat",
+          "col": 17,
+          "floorRow": 25
+        },
+        {
+          "type": "Starved",
+          "col": 31,
+          "floorRow": 23
+        },
+        {
+          "type": "HollowArcher",
+          "col": 40,
+          "floorRow": 23
+        },
+        {
+          "type": "GutCrawler",
+          "col": 50,
+          "floorRow": 23
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 28,
+          "floorRow": 23,
+          "iid": "shrine"
+        }
+      ],
+      "branchPortals": [
+        {
+          "portalId": "cloister_down",
+          "targetRoom": "Famine_CharnelVault",
+          "targetPortal": "charnel_up",
+          "direction": "down",
+          "label": "Charnel Vault",
+          "col": 8,
+          "floorRow": 25
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            25
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            23
+          ],
+          [
+            53,
+            23
+          ],
+          [
+            54,
+            25
+          ],
+          [
+            70,
+            25
+          ]
+        ],
+        "upper": [
+          [
+            20,
+            17
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            45,
+            15
+          ],
+          [
+            49,
+            17
+          ],
+          [
+            56,
+            17
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Famine_RoyalApproach",
+      "displayName": "Royal Approach",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": true,
+      "openSky": true,
+      "platformStyle": "timber",
+      "backdropStyle": "Famine_RoyalApproach",
+      "role": "main",
+      "difficulty": 2,
+      "width": 94,
+      "height": 42,
+      "floorL": 30,
+      "floorR": 18,
+      "floorSegments": [
+        [
+          0,
+          15,
+          30
+        ],
+        [
+          15,
+          30,
+          28
+        ],
+        [
+          30,
+          62,
+          26
+        ],
+        [
+          62,
+          78,
+          28
+        ],
+        [
+          78,
+          94,
+          30
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          0,
+          14,
+          29
+        ],
+        [
+          15,
+          0,
+          29,
+          27
+        ],
+        [
+          30,
+          0,
+          45,
+          25
+        ],
+        [
+          46,
+          0,
+          61,
+          25
+        ],
+        [
+          62,
+          0,
+          77,
+          27
+        ],
+        [
+          78,
+          0,
+          90,
+          29
+        ],
+        [
+          3,
+          23,
+          6,
+          29
+        ],
+        [
+          87,
+          23,
+          90,
+          29
+        ]
+      ],
+      "solids": [],
+      "ledges": [
+        [
+          11,
+          24,
+          11
+        ],
+        [
+          26,
+          21,
+          12
+        ],
+        [
+          43,
+          22,
+          12
+        ],
+        [
+          60,
+          21,
+          12
+        ],
+        [
+          76,
+          25,
+          10
+        ]
+      ],
+      "ropes": [
+        [
+          17,
+          25,
+          27
+        ],
+        [
+          32,
+          22,
+          25
+        ],
+        [
+          49,
+          23,
+          25
+        ],
+        [
+          66,
+          22,
+          27
+        ],
+        [
+          81,
+          26,
+          29
+        ]
+      ],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "enemies": [
+        {
+          "type": "HollowArcher",
+          "col": 27,
+          "floorRow": 26
+        },
+        {
+          "type": "Starved",
+          "col": 47,
+          "floorRow": 24
+        },
+        {
+          "type": "HollowArcher",
+          "col": 66,
+          "floorRow": 20
+        },
+        {
+          "type": "CarrionCrow",
+          "col": 47,
+          "row": 16
+        }
+      ],
+      "checkpoints": [
+        {
+          "col": 84,
+          "floorRow": 18,
+          "iid": "shrine"
+        }
+      ],
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            30
+          ],
+          [
+            14,
+            30
+          ],
+          [
+            15,
+            28
+          ],
+          [
+            25,
+            28
+          ],
+          [
+            26,
+            26
+          ],
+          [
+            36,
+            26
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            49,
+            22
+          ],
+          [
+            59,
+            22
+          ],
+          [
+            60,
+            20
+          ],
+          [
+            71,
+            20
+          ],
+          [
+            72,
+            18
+          ],
+          [
+            92,
+            18
+          ]
+        ],
+        "upper": [
+          [
+            12,
+            22
+          ],
+          [
+            19,
+            22
+          ],
+          [
+            23,
+            19
+          ],
+          [
+            35,
+            19
+          ],
+          [
+            40,
+            16
+          ],
+          [
+            53,
+            16
+          ],
+          [
+            57,
+            13
+          ],
+          [
+            65,
+            13
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Level_4",
+      "displayName": "Throne of Empty Vessels",
+      "district": "Outskirts of Famine",
+      "wing": "main",
+      "outdoor": false,
+      "openSky": false,
+      "platformStyle": "stone",
+      "backdropStyle": "Level_4",
+      "role": "boss",
+      "difficulty": 4,
+      "width": 92,
+      "height": 46,
+      "floorL": 31,
+      "floorR": 31,
+      "floorSegments": [
+        [
+          0,
+          92,
+          31
+        ]
+      ],
+      "carves": [
+        [
+          3,
+          9,
+          11,
+          30
+        ],
+        [
+          12,
+          4,
+          14,
+          30
+        ],
+        [
+          15,
+          4,
+          26,
+          30
+        ],
+        [
+          27,
+          4,
+          69,
+          30
+        ],
+        [
+          70,
+          4,
+          79,
+          30
+        ],
+        [
+          80,
+          9,
+          81,
+          30
+        ],
+        [
+          82,
+          9,
+          88,
+          30
+        ],
+        [
+          3,
+          24,
+          6,
+          30
+        ]
+      ],
+      "solids": [],
+      "ledges": [],
+      "ropes": [],
+      "platformSupports": [],
+      "moonbeams": false,
+      "bgRects": [],
+      "windows": [],
+      "wallArches": [],
+      "fullPillars": [],
+      "v2Props": [],
+      "props": [],
+      "activities": [
+        {
+          "id": "Level_4:boss:1",
+          "kind": "boss",
+          "col": 50,
+          "row": 31,
+          "doneFlag": "Level_4:boss:1:done",
+          "title": "The Hollow King \u2014 Famine"
+        }
+      ],
+      "enemies": [],
+      "closedRight": true,
+      "portals": [],
+      "archFeatures": [],
+      "ceilingCorbels": [],
+      "traversalRoutes": {
+        "ground": [
+          [
+            1,
+            31
+          ],
+          [
+            87,
+            31
+          ]
+        ],
+        "upper": []
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "Level_0",
+      "name": "The Withered Gate",
+      "title": "The Last Ration Gate",
+      "route": "A sheltered checkpoint opens onto a broad inspection lane. The entrance stair previews the gatehouse, while the upper guardwalk and its rope keep the ration cache visible from below.",
+      "cameraCol": 27,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#20282b",
+        "#8e8870",
+        "#343e37",
+        "#4b5542",
+        "#beb58c"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_WitheredCourtyard",
+      "name": "Withered Courtyard",
+      "title": "The Dry Memorial",
+      "route": "Follow the pavement down to the dry civic basin and up toward the unfinished memorial. The terrace reads as a raised civic building, and the intermediate ledges read as a covered colonnade.",
+      "cameraCol": 38,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#293332",
+        "#88958a",
+        "#3e5149",
+        "#596453",
+        "#b6c49c"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_ShatteredBridge",
+      "name": "Shattered Bridge",
+      "title": "The Severed Tollway",
+      "route": "Sheltered entry, exposed deck and a solid center pier alternate. The broken approach reads from both banks. Players can reach the tollhouse cache from the central pier by the existing ladder.",
+      "cameraCol": 49,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#242a40",
+        "#8c9aa5",
+        "#3b4a5b",
+        "#4f5c68",
+        "#b6c5bd"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_GallowsOverlook",
+      "name": "Gallows Overlook",
+      "title": "The Ration Decree",
+      "route": "The first pad is safely recessed under a ruined gate. A timber observation gallery exposes the gallows and frames the existing branch to Weeping Ramparts. The stone return leads to the decree.",
+      "cameraCol": 42,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#353040",
+        "#a08787",
+        "#4c4c49",
+        "#5e514b",
+        "#cfad8c"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_BlightedOrchard",
+      "name": "Blighted Orchard",
+      "title": "The Failed Furrows",
+      "route": "Follow the irrigation cut past the abandoned picking gantries. The floor carries the main route through the dry basin, and the higher tree walkway gives the rope a clear view of the hollow-tree cache.",
+      "cameraCol": 65,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#292e28",
+        "#a09973",
+        "#414940",
+        "#5c5b42",
+        "#c3b888"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_Millworks",
+      "name": "Abandoned Millworks",
+      "title": "The seized mill",
+      "route": "Drop to the visible counterweight control, follow the lift posts to the loading walks and reach the loft cache before the exit.",
+      "cameraCol": 24,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          29,
+          30,
+          30,
+          30
+        ]
+      ],
+      "palette": [
+        "#141d20",
+        "#283934",
+        "#354539",
+        "#3f3b32",
+        "#a49d70"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_ThreshingBarn",
+      "name": "Threshing Barn",
+      "title": "The Empty Threshing Floor",
+      "route": "Enter under a low loading porch, fight across the open threshing floor and leave through the eastern loading arch. The two galleries frame the arena edges and stay clear of the fight floor.",
+      "cameraCol": 49,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#332d28",
+        "#8d6b51",
+        "#493f35",
+        "#605044",
+        "#d5b794"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_StarvationMarket",
+      "name": "Starvation Market",
+      "title": "Street of empty counters",
+      "route": "Start beneath the Cartographer\u2019s awning, pass the two crypt descents in the open square, and use the east-alley lever to reach the secured upper pantry.",
+      "cameraCol": 32,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#223136",
+        "#6c6a56",
+        "#454744",
+        "#514637",
+        "#b5ad7f"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_RationHall",
+      "name": "Ration Hall",
+      "title": "The butcher\u2019s empty distribution floor",
+      "route": "Enter by the receiving counter, see the butcher against the back wall across the empty hall, and use the edge balconies for air above the fight.",
+      "cameraCol": 47,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#242724",
+        "#65533e",
+        "#403e34",
+        "#463b34",
+        "#a79772"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_MarketRoofwalk",
+      "name": "Market Roofwalk",
+      "title": "Roofline over the ration quarter",
+      "route": "Follow the low eaves and raised dormers, use the service ladder at the tall middle roof, then descend to the return lever and stair portal.",
+      "cameraCol": 57,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          46,
+          30,
+          47,
+          30
+        ]
+      ],
+      "palette": [
+        "#243041",
+        "#786559",
+        "#414754",
+        "#504745",
+        "#c0ae91"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_CollapsedCloister",
+      "name": "Collapsed Cloister",
+      "title": "The cloister roof fell into its own aisle",
+      "route": "Pass the buried west bays, cross the open memorial court, then take the two surviving galleries to the relic. Rubble follows the fallen east springer.",
+      "cameraCol": 37,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          43,
+          28,
+          44,
+          28
+        ]
+      ],
+      "palette": [
+        "#152326",
+        "#5b6d60",
+        "#394746",
+        "#35443d",
+        "#bac39b"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_SealedGranary",
+      "name": "Sealed Granary",
+      "title": "The locked store",
+      "route": "Rest in the sheltered intake, read the spoiled stock beside the closed bay, then ascend beside the rope to the release winch in the loading loft.",
+      "cameraCol": 60,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#1b211c",
+        "#403c2d",
+        "#414334",
+        "#4a4638",
+        "#b5a17b"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_SiloStack",
+      "name": "Silo Stack",
+      "title": "Silo stack and its overhead cap",
+      "route": "Climb the alternating loading decks around the tall bin faces, cross at the high cap and use the stacked east landings to descend.",
+      "cameraCol": 49,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          40,
+          38,
+          41,
+          38
+        ],
+        [
+          42,
+          37,
+          43,
+          38
+        ]
+      ],
+      "palette": [
+        "#17242a",
+        "#454134",
+        "#41453e",
+        "#4d4036",
+        "#baa47c"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_GrainVault",
+      "name": "Grain Vault",
+      "title": "The warden\u2019s reserve",
+      "route": "Pass between the outer inspection galleries, fight the warden on the broad center floor, then use the newly opened exit hatch.",
+      "cameraCol": 50,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#19241e",
+        "#3d3c2d",
+        "#3f4535",
+        "#414234",
+        "#ae9d74"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_WeepingRamparts",
+      "name": "Weeping Ramparts",
+      "title": "The leaking parapet",
+      "route": "Climb from the Gallows landing past three courses of the outer defense. The ground rises under the guardwalk. Follow the rope inside the tower stair for the upper view, then descend behind the surviving screen.",
+      "cameraCol": 39,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#263039",
+        "#708383",
+        "#354947",
+        "#2f3936",
+        "#a39d77"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_BellTower",
+      "name": "Forsaken Bell Tower",
+      "title": "Bronze in the open belfry",
+      "route": "Find the lift release beside the counterweight at ground level. Alternate sides along the bolted repair landings. The broken west louvers brighten as the player nears the bell, followed by the east service door at the crown.",
+      "cameraCol": 35,
+      "cameraRow": 19,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#171d30",
+        "#3f5665",
+        "#303a46",
+        "#392e30",
+        "#ba9775"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_SkybridgeSpire",
+      "name": "Skybridge Spire",
+      "title": "Storm over the signal spans",
+      "route": "Pass three missing spans using the repair decks and their inner climb lines. Face the next landing before leaving each parapet. The raised watchtower cache sits beyond the final break.",
+      "cameraCol": 49,
+      "cameraRow": 22,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#1b3140",
+        "#7797a1",
+        "#314956",
+        "#293840",
+        "#c0a582"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_WatchersParapet",
+      "name": "Watcher\u2019s Parapet",
+      "title": "The last watchfire",
+      "route": "Reach the sheltered shrine before taking the signal balcony. Keep the balcony open toward the far city. From its east end, descend to the marked Cathedral passage on the base route.",
+      "cameraCol": 32,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#28303d",
+        "#a58d79",
+        "#4a4d4c",
+        "#3a3734",
+        "#bfac84"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_Aqueduct",
+      "name": "Drowned Aqueduct",
+      "title": "Conduit of the dry city",
+      "route": "Stay on the inspection galleries to cross the channel above the water. The lowering line at the large culvert reaches the valve. Read the exposed outlet as the route rises east.",
+      "cameraCol": 36,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#263b3d",
+        "#7c9b91",
+        "#394f4a",
+        "#293d37",
+        "#adc59f"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_PumpStation",
+      "name": "Pump Station",
+      "title": "The lower pump chamber",
+      "route": "The wheel and chute mark the bottom of the west basin. Drop to the operating valve, verify the channel drains, then use the dry service walk to reach the shrine and the east conduit gate.",
+      "cameraCol": 24,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          46,
+          29,
+          47,
+          29
+        ]
+      ],
+      "palette": [
+        "#282929",
+        "#72776a",
+        "#39443b",
+        "#393c32",
+        "#b7b28b"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_SunkenCistern",
+      "name": "Sunken Cistern",
+      "title": "The drowned reservoir",
+      "route": "The market access stays on the upper west landing. Descend from the dry pipes into the central sump, with a catwalk through the chamber and a rope back above the waterline.",
+      "cameraCol": 45,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#141e22",
+        "#395759",
+        "#2b4040",
+        "#27332e",
+        "#8fa194"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_PilgrimsRefuge",
+      "name": "Pilgrim\u2019s Refuge",
+      "title": "An amber chapel below the road",
+      "route": "Leave the entrance low and dark. Put the shrine and its reflection at the first rise, the pilgrim in the next bay, and keep the space between them clear.",
+      "cameraCol": 24,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#201d1b",
+        "#5d4a38",
+        "#3b3430",
+        "#524738",
+        "#d9bd7f"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_OssuaryPassage",
+      "name": "Ossuary Passage",
+      "title": "The register of the unburied",
+      "route": "Descend into the tall numbered burial bays. Pause at the inscription, then rise between narrow shelves and reach the sealed niche by the east lift rope.",
+      "cameraCol": 24,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#142328",
+        "#435156",
+        "#303e3e",
+        "#404943",
+        "#b9beab"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_CharnelVault",
+      "name": "Charnel Vault",
+      "title": "A reliquary above the lifting floor",
+      "route": "Let the deep middle pit reveal hoist ropes one at a time. Light the upper cache against the near wall, then silhouette the exit stair and the living return portal.",
+      "cameraCol": 48,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          38,
+          32,
+          39,
+          32
+        ],
+        [
+          52,
+          29,
+          53,
+          29
+        ]
+      ],
+      "palette": [
+        "#1f2522",
+        "#526042",
+        "#333e30",
+        "#485045",
+        "#c7c998"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_Cathedral",
+      "name": "Cathedral of Empty Prayers",
+      "title": "The Choir Seal",
+      "cameraCol": 49,
+      "route": "Pass the nave, follow the ladder and jump across the broken choir. The west gallery holds the seal.",
+      "redesigned": true,
+      "collisionChanges": "Accepted playable Cathedral redesign",
+      "palette": [
+        "#15131c",
+        "#463441",
+        "#312a35",
+        "#4d3c47",
+        "#d5ad87"
+      ],
+      "openSky": false,
+      "dressingMargin": 0
+    },
+    {
+      "id": "Famine_ConfessionHall",
+      "name": "Confession Hall",
+      "title": "Confess beneath the king\u2019s screen",
+      "route": "Keep the screens close to the edges of the descending aisle. Let a gap in the timber reveal the proclamation, then cue the gallery cache from the rip in its curtain.",
+      "cameraCol": 37,
+      "redesigned": true,
+      "collisionChanges": [
+        [
+          46,
+          28,
+          47,
+          28
+        ]
+      ],
+      "palette": [
+        "#241f25",
+        "#60414a",
+        "#3b3039",
+        "#4d3c3f",
+        "#c7a192"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_PenitentCloister",
+      "name": "Penitent Sanctuary",
+      "title": "One vigil left before the royal road",
+      "route": "Hold a quiet window of empty ground around the shrine. Put the final prayer in the next vault so its small flames appear after the shrine falls behind. Keep the crypt portal clear near the west threshold.",
+      "cameraCol": 32,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#232b32",
+        "#514f51",
+        "#3c3e47",
+        "#494548",
+        "#bfc5b5"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Famine_RoyalApproach",
+      "name": "Royal Approach",
+      "title": "The last processional bridge",
+      "route": "Read the crown relief along the central walk, use the terrace lifts around the sentries, then rest under shelter at the threshold of the throne room.",
+      "cameraCol": 44,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#202b34",
+        "#695b55",
+        "#45464e",
+        "#4c4442",
+        "#b7ac91"
+      ],
+      "openSky": true,
+      "dressingMargin": 48
+    },
+    {
+      "id": "Level_4",
+      "name": "Throne of Empty Vessels",
+      "title": "A royal audience with no witnesses",
+      "route": "Frame the two upper stands with the entrance and exit gates. Leave a broad, continuous duel floor between them. Put the empty throne behind the far end of the combat lane under a single quiet window.",
+      "cameraCol": 51,
+      "redesigned": true,
+      "collisionChanges": [],
+      "palette": [
+        "#202733",
+        "#51424d",
+        "#38343e",
+        "#423d46",
+        "#cfc0a9"
+      ],
+      "openSky": false,
+      "dressingMargin": 48
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+// Reusable Miniboss Arena Controller for Famine Stage 02/03 elite encounters:
+// handles arena lock/unlock via ActivitySystem, telegraphed + parryable boss attacks,
+// bottom-center HP bar HUD, persistent doneFlag + rewardId unlocking, and death retry resets.
+const MINIBOSS_PRESETS = {
+  Famine_ThreshingBarn: {
+    arenaId: "threshing_barn",
+    title: "THE FAILED HARVEST",
+    rig: "starved",
+    maxHp: 10,
+    scale: 1.38,
+    tint: 0x9eb878,
+    haloTint: 0x94cf76,
+    walkSpeed: 76,
+    rushSpeed: 210,
+    damage: 28,
+    engageRange: 300,
+    rewardId: "threshing_seal_relic",
+    rewardLabel: "Threshing Seal acquired — East barn gate unlocked",
+  },
+  Famine_GrainVault: {
+    arenaId: "grain_vault",
+    title: "THE GRANARY WARDEN",
+    rig: "rot",
+    maxHp: 12,
+    scale: 1.42,
+    tint: 0xd0a862,
+    haloTint: 0xe3b868,
+    walkSpeed: 64,
+    rushSpeed: 185,
+    damage: 32,
+    engageRange: 310,
+    rewardId: "grain_vault_crest",
+    rewardLabel: "Granary Crest claimed — Vault gates unsealed",
+  },
+  Famine_RationHall: {
+    arenaId: "ration_hall",
+    title: "THE LAST BUTCHER",
+    rig: "starved",
+    maxHp: 14,
+    scale: 1.46,
+    tint: 0xd47d72,
+    haloTint: 0xe26a5a,
+    walkSpeed: 84,
+    rushSpeed: 235,
+    damage: 34,
+    engageRange: 300,
+    rewardId: "butcher_sigil_charm",
+    rewardLabel: "Butcher's Sigil claimed (+20 Max HP & +15 Stamina)",
+    maxHpBonus: 20,
+    maxStamBonus: 15,
+  },
+};
+
+const MinibossSystem = {
+  setup(scene) {
+    scene.minibosses = [];
+    scene.minibossGroup = scene.add.group();
+    scene._minibossHud = null;
+
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isCombatDisabled()) return;
+    if (!scene.minibossSpawns || !scene.minibossSpawns.length) return;
+    for (const sp of scene.minibossSpawns) {
+      const preset = MINIBOSS_PRESETS[sp.template] || {};
+      const doneFlag = sp.doneFlag || sp.flag || `${sp.template}:miniboss:1:done`;
+      if (typeof SaveManager !== "undefined" && SaveManager.getFlag(doneFlag)) continue;
+
+      const rig = sp.rig || preset.rig || "starved";
+      const idleKey = rig === "rot" ? "rot_idle" : "starved_idle";
+      const deathAnim = rig === "rot" ? "rot_death" : "starved_death";
+      const scale = sp.scale || preset.scale || 1.38;
+      const tint = sp.tint || preset.tint || 0xb4c48a;
+      const maxHp = sp.maxHp || preset.maxHp || 10;
+
+      const spr = scene.physics.add.sprite(sp.x, sp.floorY, idleKey);
+      spr.setOrigin(0.5, 1).setScale(scale).setDepth(10).setTint(tint);
+      spr.body.setSize(28, 54);
+      spr.body.setOffset(36, 46);
+      spr.setCollideWorldBounds(true);
+      scene.physics.add.collider(spr, scene.ground);
+
+      const halo = scene.textures.exists("famine_props")
+        ? scene.add.image(sp.x, sp.floorY - 34, "famine_props", "glow_warm")
+            .setDepth(9)
+            .setScale(1.25)
+            .setTint(preset.haloTint || 0xc8a468)
+            .setAlpha(0.28)
+            .setBlendMode(Phaser.BlendModes.ADD)
+        : null;
+
+      const arenaId = sp.arenaId || preset.arenaId || sp.template.toLowerCase();
+      const lockBounds = [];
+      if (!sp.closedLeft && sp.offsetX !== undefined) {
+        lockBounds.push({ x: sp.offsetX + 42, y: sp.floorY - 56, w: 16, h: 120 });
+      }
+      if (!sp.closedRight && sp.offsetX !== undefined && sp.roomW) {
+        lockBounds.push({ x: sp.offsetX + sp.roomW - 42, y: sp.floorY - 56, w: 16, h: 120 });
+      }
+
+      const mb = {
+        id: sp.id || arenaId,
+        arenaId,
+        template: sp.template,
+        roomId: sp.roomId,
+        title: sp.title || preset.title || "FAMINE WARDEN",
+        rig,
+        sprite: spr,
+        halo,
+        homeX: sp.x,
+        floorY: sp.floorY,
+        doneFlag,
+        rewardId: sp.rewardId || preset.rewardId || null,
+        rewardLabel: sp.rewardLabel || preset.rewardLabel || "Passage unlocked",
+        maxHpBonus: preset.maxHpBonus || 0,
+        maxStamBonus: preset.maxStamBonus || 0,
+        maxHp,
+        baseScale: scale,
+        baseTint: tint,
+        walkSpeed: preset.walkSpeed || 72,
+        rushSpeed: preset.rushSpeed || 205,
+        damage: preset.damage || 28,
+        engageRange: sp.engageRange || preset.engageRange || 300,
+        lockBounds,
+        minX: sp.offsetX !== undefined ? sp.offsetX + 56 : sp.x - 360,
+        maxX: sp.offsetX !== undefined && sp.roomW ? sp.offsetX + sp.roomW - 56 : sp.x + 360,
+        engaged: false,
+        defeated: false,
+        state: "idle",
+        stateUntil: 0,
+        nextAttackAt: 0,
+        strike: 0,
+        hitStrike: -1,
+        dir: -1,
+      };
+
+      spr.setData({
+        kind: "miniboss",
+        hp: maxHp,
+        maxHp,
+        state: "idle",
+        dir: -1,
+        baseScale: scale,
+        baseTint: tint,
+        deathAnim,
+        strike: 0,
+        hitStrike: -1,
+        stunnedUntil: 0,
+        mbRef: mb,
+      });
+      MinibossSystem.face(mb, -1);
+      spr.anims.play(idleKey);
+
+      scene.physics.add.overlap(scene.attackHitbox, spr, () => {
+        if (!spr.active || spr.getData("hp") <= 0 || !scene.player?.body) return;
+        const p = scene.player.body.center;
+        if (!scene.hasWallBetween(p.x, p.y, spr.body.center.x, spr.body.center.y)) {
+          scene.damageEnemy(spr, scene.SWORD_DAMAGE);
+        }
+      });
+
+      scene.physics.add.overlap(scene.player, spr, () => {
+        MinibossSystem.checkAttackHit(scene, mb);
+      });
+
+      spr.on("animationcomplete", (anim) => {
+        if (!spr.active || spr.getData("hp") <= 0 || mb.defeated) return;
+        if (anim.key === "starved_windup" || anim.key === "rot_telegraph") {
+          MinibossSystem.startAttack(scene, mb);
+        } else if (
+          anim.key === "starved_ground" ||
+          anim.key === "starved_hurt" ||
+          anim.key === "rot_hurt"
+        ) {
+          mb.state = "stalk";
+          spr.setData("state", "stalk");
+          spr.setVelocityX(0);
+          spr.anims.play(mb.rig === "rot" ? "rot_idle" : "starved_idle", true);
+        }
+      });
+
+      scene.minibossGroup.add(spr);
+      scene.minibosses.push(mb);
+    }
+  },
+
+  face(mb, dir) {
+    const spr = mb.sprite;
+    if (!spr || !spr.body) return;
+    const d = dir < 0 ? -1 : 1;
+    mb.dir = d;
+    spr.setFlipX(d < 0);
+    spr.setData("dir", d);
+    spr.body.setOffset(d < 0 ? 100 - 36 - 28 : 36, 46);
+  },
+
+  ensureHud(scene) {
+    if (scene._minibossHud && scene._minibossHud.container && scene._minibossHud.container.scene) {
+      return scene._minibossHud;
+    }
+    const vp = scene.viewport || { x: 0, y: 0, w: 512, h: 288 };
+    const cx = vp.x + vp.w / 2;
+    const cy = vp.y + vp.h - 24;
+    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(58);
+    const barW = 240;
+    const barH = 7;
+
+    const bg = scene.add.rectangle(0, 0, barW + 6, barH + 6, 0x090f0b, 0.92);
+    bg.setStrokeStyle(1, 0x89a67a, 0.95);
+    const track = scene.add.rectangle(0, 0, barW, barH, 0x1e1312, 1);
+    const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xc9423a, 1).setOrigin(0, 0.5);
+    const label = scene.add.image(0, -14, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
+
+    container.add([bg, track, fill, label]);
+    container.setVisible(false);
+    scene._minibossHud = { container, fill, barW, label, titleKey: null };
+    return scene._minibossHud;
+  },
+
+  updateHud(scene, activeMb) {
+    if (!activeMb || activeMb.defeated || !activeMb.engaged) {
+      if (scene._minibossHud && scene._minibossHud.container) {
+        scene._minibossHud.container.setVisible(false);
+      }
+      return;
+    }
+    const hud = MinibossSystem.ensureHud(scene);
+    const texKey = "mb_title_" + activeMb.title;
+    if (!scene.textures.exists(texKey)) {
+      const w = 260;
+      const h = 18;
+      const tex = scene.textures.createCanvas(texKey, w, h);
+      const ctx = tex.getContext();
+      ctx.font = "bold 10px monospace";
+      ctx.fillStyle = "#e8eedc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(activeMb.title, w / 2, h / 2);
+      tex.refresh();
+    }
+    if (hud.titleKey !== texKey) {
+      hud.label.setTexture(texKey).setVisible(true);
+      hud.titleKey = texKey;
+    }
+    const hp = Math.max(0, activeMb.sprite.getData("hp") || 0);
+    const ratio = Math.max(0, Math.min(1, hp / Math.max(1, activeMb.maxHp)));
+    hud.fill.displayWidth = Math.max(0, hud.barW * ratio);
+    hud.container.setVisible(true);
+  },
+
+  startWindup(scene, mb, now) {
+    const spr = mb.sprite;
+    const toPlayer = scene.player.x < spr.x ? -1 : 1;
+    MinibossSystem.face(mb, toPlayer);
+    mb.state = "windup";
+    spr.setData("state", "windup");
+    spr.setVelocityX(0);
+    spr.anims.play(mb.rig === "rot" ? "rot_telegraph" : "starved_windup");
+    mb.stateUntil = now + 520;
+    if (typeof BiomeAtmosphere !== "undefined") {
+      BiomeAtmosphere.burstSparks(scene, spr.x, spr.body.center.y - 6, 0xffe48a, 6);
+    }
+  },
+
+  startAttack(scene, mb) {
+    const spr = mb.sprite;
+    const now = scene.time.now;
+    mb.state = "attack";
+    mb.strike += 1;
+    mb.hitStrike = -1;
+    spr.setData({ state: "attack", strike: mb.strike, hitStrike: -1 });
+    spr.setDragX(0);
+    spr.setVelocityX(mb.dir * mb.rushSpeed);
+    spr.anims.play(mb.rig === "rot" ? "rot_rupture" : "starved_lunge");
+    mb.stateUntil = now + 380;
+    mb.nextAttackAt = now + 1350;
+    Sfx.play(scene, "lunge_whoosh", 0.85);
+    if (typeof BiomeAtmosphere !== "undefined") {
+      BiomeAtmosphere.burstSparks(scene, spr.x, mb.floorY - 6, 0xd8a868, 7);
+    }
+  },
+
+  checkAttackHit(scene, mb) {
+    const spr = mb.sprite;
+    if (!spr.active || spr.getData("hp") <= 0 || mb.defeated) return;
+    if (mb.state !== "attack" || spr.getData("state") !== "attack") return;
+    if (mb.hitStrike === mb.strike || scene.isPlayerInvulnerable()) return;
+    mb.hitStrike = mb.strike;
+    spr.setData("hitStrike", mb.strike);
+    const pushDir = scene.player.x < spr.x ? -1 : 1;
+    scene.hurtPlayer(mb.damage, pushDir, spr);
+  },
+
+  onDamaged(scene, spr, hp, hitDir) {
+    const mb = spr.getData("mbRef");
+    if (!mb || mb.defeated) return;
+    if (hp <= 0) {
+      MinibossSystem.onDefeated(scene, mb);
+      return;
+    }
+    // Preserve windup/attack hyper-armor unless stunned; brief light stagger during idle/stalk
+    if (mb.state === "idle" || mb.state === "stalk") {
+      mb.state = "hurt";
+      spr.setData("state", "hurt");
+      spr.setDragX(620);
+      spr.setVelocityX(hitDir * 52);
+      spr.anims.play(mb.rig === "rot" ? "rot_hurt" : "starved_hurt");
+      mb.stateUntil = scene.time.now + 200;
+    }
+  },
+
+  onDefeated(scene, mb) {
+    if (mb.defeated) return;
+    mb.defeated = true;
+    mb.engaged = false;
+    mb.state = "dead";
+    const spr = mb.sprite;
+    spr.setData("state", "dead");
+    spr.setVelocityX(0);
+    if (mb.halo && mb.halo.scene) {
+      scene.tweens.add({ targets: mb.halo, alpha: 0, duration: 300, onComplete: () => mb.halo.destroy() });
+    }
+    if (typeof BiomeAtmosphere !== "undefined") {
+      BiomeAtmosphere.burstDirectionalSparks(scene, spr.x, mb.floorY - 24, 1, 0xffd27a, 14);
+      BiomeAtmosphere.burstDirectionalSparks(scene, spr.x, mb.floorY - 24, -1, 0xffd27a, 14);
+    }
+    const canPersist = typeof EnvReviewMode === "undefined" || EnvReviewMode.canPersistProgress();
+    if (canPersist && typeof SaveManager !== "undefined") {
+      SaveManager.setFlag(mb.doneFlag, true);
+      if (mb.rewardId && !SaveManager.hasClaimedReward(mb.rewardId)) {
+        SaveManager.claimReward(mb.rewardId);
+        if (mb.maxHpBonus && scene.player) {
+          const curMax = scene.player.getData("maxHp") || 100;
+          scene.player.setData("maxHp", curMax + mb.maxHpBonus);
+          scene.player.setData("hp", curMax + mb.maxHpBonus);
+        }
+        if (mb.maxStamBonus && scene.player) {
+          const curStam = scene.player.getData("maxStamina") || 100;
+          scene.player.setData("maxStamina", curStam + mb.maxStamBonus);
+          scene.player.setData("stamina", curStam + mb.maxStamBonus);
+        }
+      }
+    }
+    if (typeof ActivitySystem !== "undefined") {
+      ActivitySystem.unlockArena(scene, mb.arenaId);
+      if (canPersist) {
+        ActivitySystem.syncGates(scene, true);
+      } else {
+        for (const item of scene.activities || []) {
+          if ((item.kind === "gate" || item.kind === "shortcut") && item.requiredFlag === mb.doneFlag) {
+            ActivitySystem.applyGateVisual(item, true, true, scene);
+          }
+        }
+      }
+      ActivitySystem.showToast(scene, mb.title + " SLAIN", canPersist ? mb.rewardLabel : "Review session — progress not saved", 3200);
+    }
+    MinibossSystem.updateHud(scene, null);
+  },
+
+  update(scene, time) {
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isCombatDisabled()) return;
+    if (!scene.minibosses || !scene.minibosses.length || !scene.player) return;
+    let activeHudMb = null;
+
+    for (const mb of scene.minibosses) {
+      const spr = mb.sprite;
+      if (!spr || !spr.active || mb.defeated || spr.getData("hp") <= 0) continue;
+
+      if (mb.halo && mb.halo.scene) {
+        mb.halo.setPosition(spr.x, spr.y - 34 * mb.baseScale * 0.72);
+      }
+
+      // Trigger encounter once hero steps cleanly inside arena
+      const dx = Math.abs(scene.player.x - mb.homeX);
+      const dy = Math.abs(scene.player.y - mb.floorY);
+      if (!mb.engaged) {
+        if (dx <= mb.engageRange && dy <= 115) {
+          mb.engaged = true;
+          mb.state = "stalk";
+          spr.setData("state", "stalk");
+          mb.nextAttackAt = time + 650;
+          if (typeof ActivitySystem !== "undefined") {
+            ActivitySystem.lockArena(scene, mb.arenaId, mb.lockBounds);
+          }
+        } else {
+          continue;
+        }
+      }
+
+      // Keep active HUD focused when inside or adjacent to this arena
+      if (dx <= mb.engageRange + 220 && dy <= 160) activeHudMb = mb;
+
+      // Keep miniboss inside its arena corridor
+      if (spr.x < mb.minX) {
+        spr.x = mb.minX;
+        if (spr.body.velocity.x < 0) spr.setVelocityX(0);
+      } else if (spr.x > mb.maxX) {
+        spr.x = mb.maxX;
+        if (spr.body.velocity.x > 0) spr.setVelocityX(0);
+      }
+
+      // Handle Guard parry stun
+      if (Guard.isStunned(spr, time)) continue;
+      if (spr.getData("state") === "stunned") {
+        Guard.endStun(spr);
+        spr.setTint(mb.baseTint);
+        mb.state = "stalk";
+        spr.setData("state", "stalk");
+      }
+
+      if (mb.state === "hurt") {
+        if (time >= mb.stateUntil) {
+          mb.state = "stalk";
+          spr.setData("state", "stalk");
+        }
+        continue;
+      }
+
+      if (mb.state === "windup") {
+        if (time >= mb.stateUntil && (!spr.anims.isPlaying || spr.anims.currentAnim?.key === (mb.rig === "rot" ? "rot_idle" : "starved_idle"))) {
+          MinibossSystem.startAttack(scene, mb);
+        }
+        continue;
+      }
+
+      if (mb.state === "attack") {
+        // Check overlap manually during active attack for crisp hitbox reliability
+        if (Phaser.Geom.Intersects.RectangleToRectangle(scene.player.body, spr.body)) {
+          MinibossSystem.checkAttackHit(scene, mb);
+        }
+        if (time >= mb.stateUntil) {
+          mb.state = "recover";
+          spr.setData("state", "recover");
+          spr.setDragX(680);
+          spr.setVelocityX(0);
+          if (mb.rig === "starved") spr.anims.play("starved_ground");
+          else spr.anims.play("rot_idle", true);
+          mb.stateUntil = time + 420;
+        }
+        continue;
+      }
+
+      if (mb.state === "recover") {
+        if (time >= mb.stateUntil) {
+          mb.state = "stalk";
+          spr.setData("state", "stalk");
+        }
+        continue;
+      }
+
+      // Stalk toward player & telegraph attack
+      const deltaX = scene.player.x - spr.x;
+      const dir = deltaX < 0 ? -1 : 1;
+      MinibossSystem.face(mb, dir);
+      const dist = Math.abs(deltaX);
+
+      if (dist <= 132 && time >= mb.nextAttackAt) {
+        MinibossSystem.startWindup(scene, mb, time);
+      } else if (dist > 44) {
+        spr.setDragX(0);
+        spr.setVelocityX(dir * mb.walkSpeed);
+        spr.anims.play(mb.rig === "rot" ? "rot_walk" : "starved_walk", true);
+      } else {
+        spr.setVelocityX(0);
+        spr.anims.play(mb.rig === "rot" ? "rot_idle" : "starved_idle", true);
+      }
+    }
+
+    MinibossSystem.updateHud(scene, activeHudMb);
+  },
+
+  cleanup(scene) {
+    if (scene._minibossHud && scene._minibossHud.container && scene._minibossHud.container.scene) {
+      scene._minibossHud.container.destroy();
+    }
+    scene._minibossHud = null;
+    scene.minibosses = [];
+    if (scene.minibossGroup) scene.minibossGroup = null;
+  },
+};

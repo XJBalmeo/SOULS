@@ -23,7 +23,7 @@ const HURT_CONFIG = {
   downFrameRate: 5, // FACELESS_DOWN: 2 frames (0.2 s each), ends holding the ground frame
 };
 
-// YOU DIED screen (SPRITES/HERO/YOU_DIED.png: 15 frames of 512x288, scaled to fill the screen).
+// YOU DIED screen (SPRITES/HERO/YOU DIED.png: 15 frames of 512x288, scaled to fill the screen).
 const DEATH_CONFIG = {
   // Dim layer while the knight collapses: everything except the knight and
   // Death goes dark; the HUD bars darken by tint (owner 2026-11-14).
@@ -119,8 +119,9 @@ const UI = {
   },
 
   overlayVisible() {
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) return false;
     const overlay = document.getElementById("fullscreen-overlay");
-    return !!overlay && overlay.style.display === "flex";
+    return !document.fullscreenElement || (!!overlay && overlay.style.display === "flex");
   },
 
   // Resolves true once fullscreen, false if the browser refused (for example
@@ -151,10 +152,20 @@ const UI = {
   // item: { label: string|fn, onSelect, onLeft, onRight, disabled, hint }
   menu(scene, x, y, items, { spacing = 52, size = 32, onBack = null } = {}) {
     let index = Math.max(0, items.findIndex((item) => !item.disabled));
+    let pointerMoved = true;
+    const onMove = () => { pointerMoved = true; };
+    const onWake = () => { pointerMoved = false; };
+    scene.input.on("pointermove", onMove);
+    scene.events.on("wake", onWake);
+    scene.events.once("shutdown", () => {
+      scene.input.off("pointermove", onMove);
+      scene.events.off("wake", onWake);
+    });
     const labelOf = (item) => (typeof item.label === "function" ? item.label() : item.label);
     const texts = items.map((item, i) => {
       const t = UI.text(scene, x, y + i * spacing, "", size).setInteractive({ useHandCursor: true });
       t.on("pointerover", () => {
+        if (!pointerMoved) return;
         index = i;
         render();
       });
@@ -177,17 +188,20 @@ const UI = {
       index = i;
       const item = items[i];
       if (item.disabled) {
+        Sfx.play(scene, "parry_fail", 0.35, { cooldownMs: 120 });
         const t = texts[i];
         scene.tweens.killTweensOf(t);
         t.x = x;
         scene.tweens.add({ targets: t, x: x + 6, duration: 40, yoyo: true, repeat: 2 });
       } else if (item.onSelect) {
+        Sfx.play(scene, "ui_confirm", 0.55, { cooldownMs: 80 });
         item.onSelect();
       }
       if (scene.sys.isActive()) render();
     }
     function adjust(fn) {
       if (fn && !items[index].disabled) {
+        Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
         fn();
         render();
       }
@@ -199,11 +213,13 @@ const UI = {
         case "ArrowUp":
         case "KeyW":
           index = (index - 1 + items.length) % items.length;
+          Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
           render();
           break;
         case "ArrowDown":
         case "KeyS":
           index = (index + 1) % items.length;
+          Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
           render();
           break;
         case "ArrowLeft":
@@ -245,8 +261,14 @@ class BootScene extends Phaser.Scene {
   preload() {
     const v = "?v=" + Date.now();
     this.load.atlas("ui_text", "SPRITES/UI_TEXT/UI_TEXT.png" + v, "SPRITES/UI_TEXT/UI_TEXT.json" + v);
+    if (typeof Sfx !== "undefined") Sfx.preload(this);
   }
   create() {
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
+      EnvReviewMode.bootReviewSession();
+      this.scene.start("GameScene");
+      return;
+    }
     this.scene.start("MenuScene");
   }
 }
@@ -310,6 +332,18 @@ class MenuScene extends Phaser.Scene {
       { label: "Credits", onSelect: () => this.scene.start("CreditsScene") },
     ]);
 
+    // Developer shortcut sits outside the campaign's baked text atlas.
+    const explore = () => {
+      if (!UI.overlayVisible()) location.assign("?review=1");
+    };
+    const tool = this.add.text(24, height - 24, "F2   EXPLORE", {
+      fontFamily: "monospace", fontSize: "16px", fontStyle: "bold",
+      color: "#dfc385", backgroundColor: "#192822", padding: { x: 16, y: 10 },
+    }).setOrigin(0, 1).setInteractive({ useHandCursor: true });
+    tool.on("pointerover", () => tool.setBackgroundColor("#344736"));
+    tool.on("pointerout", () => tool.setBackgroundColor("#192822"));
+    tool.on("pointerdown", explore);
+    this.input.keyboard.on("keydown-F2", explore);
     UI.text(this, width - 90, height - 18, "build v0.3", 14, UI.COLORS.disabled);
     this.cameras.main.fadeIn(250, 0, 0, 0);
   }
@@ -457,6 +491,7 @@ class PauseScene extends Phaser.Scene {
     });
   }
   quitToMenu() {
+    if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
     this.scene.stop("GameScene");
     this.scene.start("MenuScene");
   }
@@ -510,6 +545,9 @@ class SettingsScene extends Phaser.Scene {
     this.settings[key] = typeof value === "number" ? Math.round(value * 10) / 10 : value;
     SoulsSettings.save(this.settings);
     if (key === "masterVolume") this.sound.volume = this.settings.masterVolume;
+    if ((key === "masterVolume" || key === "musicVolume") && typeof AudioDirector !== "undefined") {
+      AudioDirector.syncVolume(this);
+    }
     if (key === "showHitboxes" && (this.scene.isActive("GameScene") || this.scene.isPaused("GameScene"))) {
       this.scene.get("GameScene").setHitboxDebug(value);
     }
@@ -545,5 +583,85 @@ class CreditsScene extends Phaser.Scene {
   }
   back() {
     this.scene.start("MenuScene");
+  }
+}
+
+class VictoryScene extends Phaser.Scene {
+  constructor() {
+    super("VictoryScene");
+  }
+  create() {
+    const { width, height } = this.scale;
+    if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
+    this.add.rectangle(0, 0, width, height, 0x070b08, 1).setOrigin(0);
+
+    const key = "victory_conclusion_card";
+    if (this.textures.exists(key)) this.textures.remove(key);
+    const w = 780;
+    const h = 440;
+    const tex = this.textures.createCanvas(key, w, h);
+    const ctx = tex.getContext();
+
+    ctx.fillStyle = "rgba(10, 16, 12, 0.96)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#8ac4b2";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.strokeStyle = "#d8c37a";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+
+    ctx.textAlign = "center";
+    ctx.font = "bold 16px monospace";
+    ctx.fillStyle = "#8ac4b2";
+    ctx.fillText("CHAPTER I  -  FAMINE", w / 2, 54);
+
+    ctx.font = "bold 36px monospace";
+    ctx.fillStyle = "#e8eedc";
+    ctx.fillText("THE HOLLOW KING FALLS", w / 2, 108);
+
+    ctx.font = "16px monospace";
+    ctx.fillStyle = "#c4d1bd";
+    const lines = [
+      "The starved sovereign crumbles to ash upon the empty dais.",
+      "Though the granaries stand bare, the first Seal of the Blight is broken.",
+      "War stirs beyond the eastern gate, awaiting a future journey.",
+    ];
+    lines.forEach((ln, idx) => ctx.fillText(ln, w / 2, 174 + idx * 30));
+
+    const st = typeof SaveManager !== "undefined" && SaveManager.campaign ? SaveManager.chapterState() : null;
+    const secrets = st && st.claimedRewards ? Object.keys(st.claimedRewards).length : 0;
+    const parryUsed = typeof SaveManager !== "undefined" && SaveManager.campaign ? SaveManager.campaign.parryDeathUsed : false;
+    ctx.font = "bold 15px monospace";
+    ctx.fillStyle = "#d8c37a";
+    ctx.fillText(
+      `PROGRESS SAVED   |   RELICS & LOCKS: ${secrets}   |   PARRY DEATH: ${parryUsed ? "TRIGGERED" : "UNBROKEN"}`,
+      w / 2,
+      300,
+    );
+
+    ctx.fillStyle = "rgba(26, 44, 34, 0.95)";
+    ctx.fillRect(w / 2 - 170, 344, 340, 48);
+    ctx.strokeStyle = "#a8d672";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w / 2 - 170, 344, 340, 48);
+
+    ctx.font = "bold 18px monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(">  RETURN TO MAIN MENU  <", w / 2, 374);
+    tex.refresh();
+
+    const card = this.add.image(width / 2, height / 2, key).setOrigin(0.5);
+    card.setInteractive({ useHandCursor: true });
+    const leave = () => {
+      if (this._leaving) return;
+      this._leaving = true;
+      Sfx.play(this, "ui_confirm", 0.55);
+      this.scene.start("MenuScene");
+    };
+    card.on("pointerdown", leave);
+    this.input.keyboard.once("keydown-ENTER", leave);
+    this.input.keyboard.once("keydown-SPACE", leave);
+    this.input.keyboard.once("keydown-ESC", leave);
   }
 }

@@ -1,0 +1,771 @@
+{
+  "frames": {
+    "cathedral_chancel_arch": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 224,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 240
+      }
+    },
+    "cathedral_moonbeam_wide": {
+      "frame": {
+        "x": 228,
+        "y": 2,
+        "w": 160,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 240
+      }
+    },
+    "cathedral_lancet_tall": {
+      "frame": {
+        "x": 390,
+        "y": 2,
+        "w": 88,
+        "h": 208
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 208
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 208
+      }
+    },
+    "market_house_c": {
+      "frame": {
+        "x": 480,
+        "y": 2,
+        "w": 128,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 172
+      }
+    },
+    "cathedral_lancet_side": {
+      "frame": {
+        "x": 610,
+        "y": 2,
+        "w": 60,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 156
+      }
+    },
+    "market_house_a": {
+      "frame": {
+        "x": 672,
+        "y": 2,
+        "w": 112,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 156
+      }
+    },
+    "cathedral_rose_window": {
+      "frame": {
+        "x": 786,
+        "y": 2,
+        "w": 152,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      }
+    },
+    "ossuary_niche_bay": {
+      "frame": {
+        "x": 940,
+        "y": 2,
+        "w": 80,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 148
+      }
+    },
+    "market_house_b": {
+      "frame": {
+        "x": 2,
+        "y": 244,
+        "w": 96,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 136
+      }
+    },
+    "great_bronze_bell": {
+      "frame": {
+        "x": 100,
+        "y": 244,
+        "w": 124,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 124,
+        "h": 120
+      }
+    },
+    "belfry_pier_window": {
+      "frame": {
+        "x": 226,
+        "y": 244,
+        "w": 64,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 112
+      }
+    },
+    "ossuary_niche_short": {
+      "frame": {
+        "x": 292,
+        "y": 244,
+        "w": 80,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 104
+      }
+    },
+    "cathedral_banner_long": {
+      "frame": {
+        "x": 374,
+        "y": 244,
+        "w": 34,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 96
+      }
+    },
+    "crypt_drain_arch": {
+      "frame": {
+        "x": 410,
+        "y": 244,
+        "w": 56,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 82
+      }
+    },
+    "counterweight_wheel": {
+      "frame": {
+        "x": 468,
+        "y": 244,
+        "w": 76,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 76,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 76
+      }
+    },
+    "market_stall_wide": {
+      "frame": {
+        "x": 546,
+        "y": 244,
+        "w": 80,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 68
+      }
+    },
+    "counterweight_stone": {
+      "frame": {
+        "x": 628,
+        "y": 244,
+        "w": 36,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 64
+      }
+    },
+    "catacomb_lantern_post": {
+      "frame": {
+        "x": 666,
+        "y": 244,
+        "w": 22,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 58
+      }
+    },
+    "reliquary_trio": {
+      "frame": {
+        "x": 690,
+        "y": 244,
+        "w": 64,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 58
+      }
+    },
+    "altar_empty_offerings": {
+      "frame": {
+        "x": 756,
+        "y": 244,
+        "w": 84,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 84,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 54
+      }
+    },
+    "ration_notice_board": {
+      "frame": {
+        "x": 842,
+        "y": 244,
+        "w": 34,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 44
+      }
+    },
+    "ossuary_vault_rib": {
+      "frame": {
+        "x": 878,
+        "y": 244,
+        "w": 64,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      }
+    },
+    "harvest_cart": {
+      "frame": {
+        "x": 944,
+        "y": 244,
+        "w": 68,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 34
+      }
+    },
+    "bell_chain_heavy": {
+      "frame": {
+        "x": 2,
+        "y": 382,
+        "w": 10,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 10,
+        "h": 32
+      }
+    },
+    "counterweight_cable_seg": {
+      "frame": {
+        "x": 14,
+        "y": 382,
+        "w": 6,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 6,
+        "h": 32
+      }
+    },
+    "ossuary_sarcophagus": {
+      "frame": {
+        "x": 22,
+        "y": 382,
+        "w": 68,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 32
+      }
+    },
+    "stone_gallery_col": {
+      "frame": {
+        "x": 92,
+        "y": 382,
+        "w": 14,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 32
+      }
+    },
+    "timber_post_seg": {
+      "frame": {
+        "x": 108,
+        "y": 382,
+        "w": 10,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 10,
+        "h": 32
+      }
+    },
+    "grain_sacks_pile": {
+      "frame": {
+        "x": 120,
+        "y": 382,
+        "w": 44,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 28
+      }
+    },
+    "burial_urns": {
+      "frame": {
+        "x": 166,
+        "y": 382,
+        "w": 38,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 24
+      }
+    },
+    "stone_corbel_l": {
+      "frame": {
+        "x": 206,
+        "y": 382,
+        "w": 16,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 18
+      }
+    },
+    "stone_corbel_r": {
+      "frame": {
+        "x": 224,
+        "y": 382,
+        "w": 16,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 18
+      }
+    },
+    "timber_brace_l": {
+      "frame": {
+        "x": 242,
+        "y": 382,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      }
+    },
+    "timber_brace_r": {
+      "frame": {
+        "x": 262,
+        "y": 382,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      }
+    },
+    "stone_ledge_left": {
+      "frame": {
+        "x": 282,
+        "y": 382,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "stone_ledge_mid_0": {
+      "frame": {
+        "x": 300,
+        "y": 382,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "stone_ledge_mid_1": {
+      "frame": {
+        "x": 318,
+        "y": 382,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    },
+    "stone_ledge_right": {
+      "frame": {
+        "x": 336,
+        "y": 382,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      }
+    }
+  },
+  "meta": {
+    "image": "FAMINE_ARCH.png",
+    "size": {
+      "w": 1024,
+      "h": 416
+    }
+  }
+}

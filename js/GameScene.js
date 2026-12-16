@@ -2,16 +2,31 @@
 // the knight at once so the Death parry can be practised. Each press gives the
 // Parry Death opportunity back. Set to false (or delete) before release.
 const DEBUG_CONFIG = {
-  instantDeathKey: true,
+  instantDeathKey: false,
 };
 
-// TEMPORARY for the showcase (owner 2026-11-18): the Hollow Archer, the
-// Starved and all sound are switched off until the owner brings them back.
-// Set a value to true to return it. The test suites switch the enemies on.
+// TEMPORARY for the showcase (owner 2026-11-18): Starved off; Hollow Archer,
+// Carrion Crow and Phase 1 audio active. Set any value to toggle.
 const SHOWCASE_CONFIG = {
-  hollowArcher: false,
-  starved: false,
-  audio: false,
+  hollowArcher: true,
+  starved: true,
+  carrionCrow: true,
+  rotCarrier: true,
+  gutCrawler: true,
+  audio: true,
+};
+
+// Phase 1 combat feel tuning (buffers & hitstop are strictly bypassed by ParryDeath).
+const FEEL_CONFIG = {
+  jumpBufferMs: 90,
+  actionBufferMs: 120,
+  coyoteMs: 80,
+  hitstopLightMs: 45,
+  hitstopHeavyMs: 70,
+  hitstopParryMs: 70,
+  shakeLightIntensity: 0.0022,
+  shakeHeavyIntensity: 0.0036,
+  shakeParryIntensity: 0.004,
 };
 
 class GameScene extends Phaser.Scene {
@@ -83,14 +98,31 @@ class GameScene extends Phaser.Scene {
       "SPRITES/ENEMIES/FAMINE/RAT_ATTACK.png",
       { frameWidth: 100, frameHeight: 100 },
     );
+    this.load.spritesheet("rat_death", "SPRITES/ENEMIES/FAMINE/RAT_DEATH.png?v=" + Date.now(), {
+      frameWidth: 100,
+      frameHeight: 100,
+    });
     HollowArcher.preload(this);
     Starved.preload(this);
+    CarrionCrow.preload(this);
+    RotCarrier.preload(this);
+    GutCrawler.preload(this);
+    if (typeof HollowKingBoss !== "undefined") HollowKingBoss.preload(this);
     ParryDeath.preload(this);
     Sfx.preload(this);
+    if (typeof AudioDirector !== "undefined") AudioDirector.preload(this);
+    RoomBlueprints.preload(this);
+    BiomeAtmosphere.preload(this);
+    if (typeof FamineRedesign !== "undefined") FamineRedesign.preload(this);
     this.load.json("famine_ldtk", "LEVELS/FAMINE/FAMINE.ldtk?v=" + Date.now());
     this.load.spritesheet(
       "famine_tiles",
       "LEVELS/FAMINE/TILES_LEVEL1.png?v=" + Date.now(),
+      { frameWidth: 16, frameHeight: 16, spacing: 1 },
+    );
+    this.load.spritesheet(
+      "famine_terrain",
+      "LEVELS/FAMINE/TILES_FAMINE_TERRAIN.png?v=" + Date.now(),
       { frameWidth: 16, frameHeight: 16, spacing: 1 },
     );
     this.load.spritesheet(
@@ -125,9 +157,26 @@ class GameScene extends Phaser.Scene {
     this.archers = null;
     this.arrows = null;
     this.starved = null;
+    this.crows = null;
+    this.rotCarriers = null;
+    this.sporeClouds = null;
+    this.gutCrawlers = null;
+    this.roomEntries = [];
+    this.portalSpawns = [];
+    this.branchPortals = [];
+    this.activePortal = null;
+    this.portalPrompt = null;
+    this.isPortalTransitioning = false;
+    this.wingBounds = {};
+    this.waterBasins = [];
+    this.minibosses = [];
+    this.currentWing = "main";
+    this.currentRoomEntry = null;
     this.parryDeath = null;
     this.vaultTween = null;
     this.isDead = false;
+    this.devGodMode = false;
+    this.devInfiniteStamina = false;
     this.deathDim = null;
     this.deathCrack = null;
     this.isSpawning = false;
@@ -147,7 +196,7 @@ class GameScene extends Phaser.Scene {
       // Note: y + h = 100 ensures the hero's feet stay flush with the floor.
       hitboxes: {
         idle:   { w: 10, h: 50, x: 50, y: 50 },
-        run:    { w: 30, h: 40, x: 30, y: 60 },
+        run:    { w: 10, h: 50, x: 50, y: 50 }, // same body as idle/jump/climb: no resize glitches (owner)
         jump:   { w: 10, h: 50, x: 50, y: 50 },
         roll:   { w: 30, h: 40, x: 30, y: 60 },
         attack: { w: 30, h: 40, x: 35, y: 60 },
@@ -278,7 +327,17 @@ class GameScene extends Phaser.Scene {
       })),
       repeat: 0,
     }));
-    const ldtkData = this.cache.json.get("famine_ldtk");
+    const authoredLdtk = this.cache.json.get("famine_ldtk_authored");
+    this.usingLdtkAuthoring = !!(
+      authoredLdtk &&
+      Array.isArray(authoredLdtk.levels) &&
+      authoredLdtk.levels.length >= 29
+    );
+    const ldtkData = RoomBlueprints.mergeIntoLdtk(
+      this.cache.json.get("famine_ldtk"),
+      this.cache.json.get("famine_blueprints"),
+      authoredLdtk,
+    );
     const zoom = 2.5;
     const screenW = this.sys.game.config.width;
     const screenH = this.sys.game.config.height;
@@ -287,11 +346,13 @@ class GameScene extends Phaser.Scene {
     this.viewport = { x: viewportX, y: viewportY, w: screenW / zoom, h: screenH / zoom };
     const viewW = screenW / zoom;
     const viewH = screenH / zoom;
-    this.cameras.main.setBackgroundColor("#324031");
+    this.cameras.main.setBackgroundColor(
+      this.usingLdtkAuthoring ? "#15131c" : "#324031",
+    );
     const bgImageHeight = 720 * 0.4;
     const verticalShift = 30;
     const imageBottomY = viewportY + verticalShift + bgImageHeight;
-    this.add
+    this.bgBottomFill = this.add
       .rectangle(viewportX, imageBottomY, viewW, viewH, 0x0a100c)
       .setOrigin(0, 0)
       .setScrollFactor(0)
@@ -309,11 +370,30 @@ class GameScene extends Phaser.Scene {
     this.farBg.tileScaleX = 0.4;
     this.farBg.tileScaleY = 0.4;
     this.farBg.y = viewportY + verticalShift;
+    BiomeAtmosphere.setup(this);
+    if (this.usingLdtkAuthoring && typeof FamineRedesign !== "undefined") {
+      [this.bgBottomFill, this.farBg, this.skyBg, this.cloudLayer, this.spireBg, this.midBg].forEach(
+        (layerObj) => {
+          if (layerObj && layerObj.setVisible) layerObj.setVisible(false);
+        },
+      );
+    }
     this.ground = this.physics.add.staticGroup();
     this.ratSpawns = [];
     this.archerSpawns = [];
     this.starvedSpawns = [];
+    this.crowSpawns = [];
+    this.rotSpawns = [];
+    this.crawlerSpawns = [];
+    this.checkpointSpawns = [];
+    this.checkpoints = [];
+    this.activitySpawns = [];
+    this.activities = [];
+    this.minibossSpawns = [];
+    this.bossSpawns = [];
     const playerSpawn = this.generateWorld(ldtkData);
+    this.setupBranchPortals();
+    if (typeof ActivitySystem !== "undefined") ActivitySystem.setup(this);
     this.player = this.physics.add.sprite(
       playerSpawn.x,
       playerSpawn.y,
@@ -346,6 +426,7 @@ class GameScene extends Phaser.Scene {
       },
       this,
     );
+    this.setupCheckpoints();
     this.attackHitbox = this.add.rectangle(
       0,
       0,
@@ -375,23 +456,42 @@ class GameScene extends Phaser.Scene {
       frameRate: 12,
       repeat: 0,
     });
-    if (this.ratSpawns.length > 0) {
-      this.ratSpawns.forEach((spawn) => {
-        this.spawnRat(spawn.x, spawn.y, true);
-      });
-    } else {
-      this.spawnRat(600, 300, true);
+    this.createAnimOnce({
+      key: "rat_death",
+      frames: this.anims.generateFrameNumbers("rat_death"),
+      frameRate: 10,
+      repeat: 0,
+    });
+    if (!this.rats) this.rats = this.add.group();
+    const allowCombat = typeof EnvReviewMode === "undefined" || EnvReviewMode.isCombatEnabled();
+    if (allowCombat) {
+      if (this.ratSpawns.length > 0) {
+        this.ratSpawns.forEach((spawn) => {
+          this.spawnRat(spawn.x, spawn.y, true);
+        });
+      } else {
+        this.spawnRat(600, 300, true);
+      }
     }
     HollowArcher.setup(this);
-    if (SHOWCASE_CONFIG.hollowArcher) this.archerSpawns.forEach((spawn) => HollowArcher.spawn(this, spawn.x, spawn.y));
+    if (allowCombat && SHOWCASE_CONFIG.hollowArcher) this.archerSpawns.forEach((spawn) => HollowArcher.spawn(this, spawn.x, spawn.y));
     Starved.setup(this);
-    if (SHOWCASE_CONFIG.starved) this.starvedSpawns.forEach((spawn) => Starved.spawn(this, spawn.x, spawn.y));
+    if (allowCombat && SHOWCASE_CONFIG.starved) this.starvedSpawns.forEach((spawn) => Starved.spawn(this, spawn.x, spawn.y));
+    CarrionCrow.setup(this);
+    if (allowCombat && SHOWCASE_CONFIG.carrionCrow) this.crowSpawns.forEach((spawn) => CarrionCrow.spawn(this, spawn.x, spawn.y));
+    RotCarrier.setup(this);
+    if (allowCombat && SHOWCASE_CONFIG.rotCarrier) this.rotSpawns.forEach((spawn) => RotCarrier.spawn(this, spawn.x, spawn.y));
+    GutCrawler.setup(this);
+    if (allowCombat && SHOWCASE_CONFIG.gutCrawler) this.crawlerSpawns.forEach((spawn) => GutCrawler.spawn(this, spawn.x, spawn.y));
+    if (typeof MinibossSystem !== "undefined") MinibossSystem.setup(this);
+    if (typeof HollowKingBoss !== "undefined") HollowKingBoss.setup(this);
     this.parryDeath = new ParryDeathEncounter(this);
     Guard.setup(this);
     this.setHitboxDebug(SoulsSettings.load().showHitboxes);
     this.input.keyboard.on("keydown-TAB", (event) => {
       event.preventDefault();
       this.setHitboxDebug(!this.physics.world.drawDebug);
+      if (EnvReviewMode.isEnabled()) EnvReviewMode.syncCollisions(this, this.physics.world.drawDebug);
     });
     const openPause = (event) => {
       if (!event.repeat) this.requestPause();
@@ -417,17 +517,50 @@ class GameScene extends Phaser.Scene {
       showCursor();
       this.events.off("pause", showCursor);
       this.events.off("resume", hideCursor);
+      this.clearHitstop();
+      this.clearInputBuffers();
+      if (typeof ActivitySystem !== "undefined") ActivitySystem.cleanup(this);
+      if (typeof MinibossSystem !== "undefined") MinibossSystem.cleanup(this);
+      if (typeof HollowKingBoss !== "undefined") HollowKingBoss.cleanup(this);
+      if (typeof FamineRedesign !== "undefined") FamineRedesign.cleanup(this);
     });
     // A mouse button held while clicking a menu must not swing the sword.
     this.ignorePointerUntilUp = true;
     this.pauseRequested = false;
+    this.hitstopRemaining = 0;
+    this.isInHitstop = false;
+    this.lastOnGroundAt = -Infinity;
+    this.wasOnGround = false;
+    this.jumpBufferedUntil = -Infinity;
+    this.attackBufferedUntil = -Infinity;
+    this.rollBufferedUntil = -Infinity;
+    this.slashArcStrikeId = 0;
+    this.interactQueued = false;
+    this.lastFootstepAt = 0;
+    this.footstepToggle = 0;
+    if (typeof AudioDirector !== "undefined") {
+      AudioDirector.unduck();
+      AudioDirector.playMusic(this, "music_famine_explore");
+    }
+    const onPause = () => {
+      this.clearHitstop();
+      this.clearInputBuffers();
+      if (typeof AudioDirector !== "undefined") AudioDirector.pauseMusic();
+    };
     const onResume = () => {
       this.pauseRequested = false;
+      this.interactQueued = false;
       this.input.keyboard.resetKeys();
       this.ignorePointerUntilUp = true;
+      this.clearInputBuffers();
+      if (typeof AudioDirector !== "undefined") AudioDirector.resumeMusic();
     };
+    this.events.on("pause", onPause);
     this.events.on("resume", onResume);
-    this.events.once("shutdown", () => this.events.off("resume", onResume));
+    this.events.once("shutdown", () => {
+      this.events.off("pause", onPause);
+      this.events.off("resume", onResume);
+    });
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys({
       w: Phaser.Input.Keyboard.KeyCodes.W,
@@ -438,7 +571,15 @@ class GameScene extends Phaser.Scene {
       attack: Phaser.Input.Keyboard.KeyCodes.Z,
       roll: Phaser.Input.Keyboard.KeyCodes.X,
       shift: Phaser.Input.Keyboard.KeyCodes.SHIFT,
+      interact: Phaser.Input.Keyboard.KeyCodes.E,
+      mapToggle: Phaser.Input.Keyboard.KeyCodes.M,
+      tab: Phaser.Input.Keyboard.KeyCodes.TAB,
     });
+    const onInteractKey = (ev) => {
+      if (!ev.repeat) this.interactQueued = true;
+    };
+    this.input.keyboard.on("keydown-E", onInteractKey);
+    this.events.once("shutdown", () => this.input.keyboard.off("keydown-E", onInteractKey));
     this.isAttacking = false;
     this.isRolling = false;
     this.player.on("animationcomplete", (anim) => {
@@ -497,97 +638,258 @@ class GameScene extends Phaser.Scene {
     this.player.setData("canDoubleJump", false);
     this.hudDelay.displayWidth = this.HUD_MAX_WIDTH;
     this.hudStamDelay.displayWidth = this.HUD_MAX_WIDTH;
+    if (typeof WorldMapHUD !== "undefined") WorldMapHUD.setup(this);
     this.cameras.main.setZoom(2.5);
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.player.setCollideWorldBounds(true);
-    Spawn.start(this); // beam -> FACELESS_SPAWN -> idle, then control and the camera centres
-    if (UI.overlayVisible()) this.scene.pause();
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
+      this.isSpawning = false;
+      this.player.anims.play("idle", true);
+      EnvReviewMode.setupScene(this);
+    } else {
+      Spawn.start(this); // beam -> FACELESS_SPAWN -> idle, then control and the camera centres
+      if (UI.overlayVisible()) this.scene.pause();
+    }
   }
   generateWorld(ldtkData) {
     let playerSpawn = { x: 400, y: 300 };
     this.lastPlayerSpawn = null;
-    let bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-    const level0 = ldtkData.levels.find((l) => l.identifier === "Level_0");
-    if (!level0) {
-      console.error("Could not find Level_0");
-      return playerSpawn;
-    }
-    const room0Doors = this.buildRoom(level0, 0, 0);
-    if (this.lastPlayerSpawn) playerSpawn = this.lastPlayerSpawn;
-    bounds.maxX = level0.pxWid;
-    bounds.maxY = level0.pxHei;
-    let currentRightDoor = room0Doors.find(
-      (d) => d.dir.toLowerCase() === "right",
-    );
-    if (!currentRightDoor) {
-      console.warn("No 'right' door found in Level_0!");
-    } else {
-      this.roomPlan = this.planRooms(ldtkData, SaveManager.chapterState());
-      for (let i = 1; i < this.roomPlan.length; i++) {
-        if (!currentRightDoor) break;
-        const selectedLevel = ldtkData.levels.find((l) => l.identifier === this.roomPlan[i]);
-        if (!selectedLevel) {
-          console.warn("Could not find a valid level to attach");
-          break;
-        }
-        const spawns = selectedLevel.layerInstances.find(
-          (ly) => ly.__identifier === "Spawns",
-        );
-        const leftDoorEntity = spawns.entityInstances.find((e) => {
-          if (e.__identifier === "Door") {
-            const dirField = e.fieldInstances.find(
-              (f) => f.__identifier === "direction",
-            );
-            return (
-              dirField &&
-              dirField.__value &&
-              dirField.__value.toLowerCase() === "left"
-            );
+    this.roomEntries = [];
+    this.portalSpawns = [];
+    this.wingBounds = {};
+    this.famineRedesignRooms = new Map();
+    this.famineRedesignByRoomId = new Map();
+    this.famineRedesignSeams = [];
+    this.famineRedesignSeamKeys = [];
+
+    const state = SaveManager.chapterState();
+    this.roomPlan = this.planRooms(ldtkData, state);
+    const roomEntriesCfg =
+      state && state.rooms && state.rooms.length
+        ? state.rooms
+        : this.roomPlan.map((template, i) => ({ id: "famine-room-" + i, template, wing: "main" }));
+    this.isMap7 = WorldGraph.isMap7(roomEntriesCfg);
+    if (this.isMap7) ldtkData = { ...ldtkData, levels: ldtkData.levels.map(WorldGraph.map7Level) };
+
+    const layout = WorldGraph.layoutWorld(ldtkData, roomEntriesCfg);
+    this.wingBounds = layout.wingBounds;
+    if (this.usingLdtkAuthoring) this.extendMasonry(layout);
+
+    for (const pl of layout.placements) {
+      const prevSpawn = this.lastPlayerSpawn;
+      this.buildRoom(pl.level, pl.offsetX, pl.offsetY, pl.id);
+      if (pl.roomIndex === 0 && this.lastPlayerSpawn && this.lastPlayerSpawn !== prevSpawn) {
+        playerSpawn = { ...this.lastPlayerSpawn };
+      }
+
+      if (pl.roomIndex >= 0) {
+        const meta = pl.level.roomMeta || {};
+        const leftDoor = pl.leftDoor;
+        let entryX = pl.offsetX + pl.width * 0.2;
+        let entryFloorY = pl.offsetY + pl.height * 0.6;
+        if (leftDoor) {
+          entryX = pl.offsetX + leftDoor.px[0] + (leftDoor.width || 32) + 28;
+          entryFloorY = pl.offsetY + leftDoor.px[1] + (leftDoor.height || 32);
+        } else {
+          const roomPortal = this.portalSpawns.find((p) => p.roomId === pl.id);
+          if (roomPortal) {
+            entryX = roomPortal.x;
+            entryFloorY = roomPortal.floorY;
           }
-          return false;
-        });
-        if (!leftDoorEntity) {
-          console.warn(
-            `Selected level ${selectedLevel.identifier} missing left door!`,
-          );
-          break;
         }
-        const leftDoorLocalX = leftDoorEntity.px[0];
-        const leftDoorLocalY = leftDoorEntity.px[1];
-        const offsetX =
-          currentRightDoor.absoluteX + currentRightDoor.width - leftDoorLocalX;
-        const offsetY = currentRightDoor.absoluteY - leftDoorLocalY;
-        const newRoomDoors = this.buildRoom(selectedLevel, offsetX, offsetY);
-        bounds.minX = Math.min(bounds.minX, offsetX);
-        bounds.minY = Math.min(bounds.minY, offsetY);
-        bounds.maxX = Math.max(bounds.maxX, offsetX + selectedLevel.pxWid);
-        bounds.maxY = Math.max(bounds.maxY, offsetY + selectedLevel.pxHei);
-        currentRightDoor = newRoomDoors.find(
-          (d) => d.dir.toLowerCase() === "right",
-        );
+        this.roomEntries.push({
+          id: pl.roomIndex === 0 ? "famine-start" : pl.id + ":entry",
+          roomId: pl.id,
+          template: pl.template,
+          wing: pl.wing,
+          roomIndex: pl.roomIndex,
+          displayName: meta.displayName || pl.template,
+          district: meta.district || "Outskirts of Famine",
+          outdoor: !!meta.outdoor,
+          isBoss: pl.template === "Level_4",
+          hasShrine: !!meta.hasCheckpoint,
+          minX: pl.offsetX,
+          maxX: pl.offsetX + pl.width,
+          minY: pl.offsetY,
+          maxY: pl.offsetY + pl.height,
+          x: entryX,
+          floorY: entryFloorY,
+          padRows:
+            pl.level.blueprintDecor && pl.level.blueprintDecor.padRows !== undefined
+              ? pl.level.blueprintDecor.padRows
+              : 12,
+          roomHeight: (pl.level.blueprintDecor && pl.level.blueprintDecor.roomHeight) || 24,
+          traversalRoutes: (pl.level.blueprintDecor && pl.level.blueprintDecor.traversalRoutes) || null,
+          collisionLayer: (pl.level.layerInstances && pl.level.layerInstances.find((l) => l.__identifier === "Collision")) || null,
+        });
       }
     }
-    // Wider than the map on the left and right so the camera can centre the
-    // knight next to a room edge (owner 2026-11-15).
-    const camMargin = SPAWN_CONFIG.cameraEdgeMarginPx;
-    this.cameras.main.setBounds(
-      bounds.minX - camMargin,
-      bounds.minY,
-      bounds.maxX - bounds.minX + camMargin * 2,
-      bounds.maxY - bounds.minY,
-    );
+
+    if (typeof FamineRedesign !== "undefined") {
+      FamineRedesign.applySeams(this);
+    }
+
+    if (this.isMap7) {
+      // The roofwalk is reached only by its stair: wall off both open ends.
+      const roof = layout.placements.find((pl) => pl.template === "Famine_MarketRoofwalk");
+      for (const x of [roof.offsetX - 8, roof.offsetX + roof.width + 8]) {
+        const wall = this.add.rectangle(x, roof.offsetY + roof.height / 2, 16, roof.height, 0x000000, 0);
+        this.physics.add.existing(wall, true);
+        wall.isPlatform = false;
+        this.ground.add(wall);
+      }
+      // A portal belongs to the wing its room is placed in here (it sets the camera bounds).
+      for (const p of this.portalSpawns) {
+        p.wing = (this.roomEntries.find((re) => re.roomId === p.roomId) || p).wing;
+      }
+    }
+
+    let spawnWing = "main";
+    const activeCpId = state && state.checkpointId;
+    let spawnRoom = this.roomEntries[0] || null;
+    if (activeCpId && activeCpId !== "famine-start") {
+      const matchedCp =
+        this.checkpointSpawns.find((cp) => cp.id === activeCpId) ||
+        this.roomEntries.find((re) => re.roomIndex > 0 && re.id === activeCpId);
+      if (matchedCp) {
+        playerSpawn = { x: matchedCp.x, y: matchedCp.floorY - 50 };
+        const matchedRoom = this.roomEntries.find(
+          (re) => matchedCp.x >= re.minX && matchedCp.x <= re.maxX && matchedCp.floorY >= re.minY && matchedCp.floorY <= re.maxY,
+        );
+        if (matchedRoom) {
+          spawnWing = matchedRoom.wing || "main";
+          spawnRoom = matchedRoom;
+        }
+      }
+    }
+    this.currentWing = spawnWing;
+    this.currentRoomEntry = spawnRoom;
+    this.applyWingCameraBounds(spawnWing);
+    const gb = layout.globalBounds;
     this.physics.world.setBounds(
-      bounds.minX,
-      bounds.minY,
-      bounds.maxX - bounds.minX,
-      bounds.maxY - bounds.minY,
+      gb.minX,
+      gb.minY,
+      gb.maxX - gb.minX,
+      gb.maxY - gb.minY,
     );
     return playerSpawn;
   }
+  // The camera follows the knight past the last wall and can see beyond
+  // shorter rooms in a wing. Continue only the solid perimeter, behind the
+  // opaque room backdrops. No padding enters the LDtk grid or physics world.
+  extendMasonry(layout) {
+    const key = "famine_masonry_fill";
+    const tile = 16;
+    const size = 512;
+    if (!this.textures.exists(key)) {
+      // Share a single patch of the atlas's four interior brick variants.
+      const patch = this.textures.createCanvas(key, size, size);
+      const ctx = patch.getContext();
+      const sheet = this.textures.get("famine_shared_masonry");
+      for (let y = 0; y < size / tile; y++) {
+        for (let x = 0; x < size / tile; x++) {
+          const v = (x * 13 + y * 19 + Math.floor(x / 5) * 7) % 12;
+          const f = sheet.get(v < 8 ? v % 4 : 0);
+          ctx.drawImage(f.source.image, f.cutX, f.cutY, tile, tile, x * tile, y * tile, tile, tile);
+        }
+      }
+      patch.refresh();
+    }
+    const texture = this.textures.get(key);
+    // Area-art rooms only: EDGE_FILL.png frames (wall = x 0..255, deep = x 256..511; 256 x 512 each), else the old patch.
+    const edgeArt = typeof AreaArt !== "undefined" ? AreaArt.edgeFillTexture(this) : null;
+    let edge = null; // set per room below
+    const fill = (left, top, right, bottom, kind = "deep") => {
+      if (edge) {
+        const cutX = kind === "wall" ? 0 : 256;
+        for (let y = top; y < bottom; y += 512) {
+          for (let x = left; x < right; x += 256) {
+            const w = Math.min(256, right - x);
+            const h = Math.min(512, bottom - y);
+            const frame = kind + "_" + w + "x" + h;
+            if (!edge.has(frame)) edge.add(frame, 0, cutX, 0, w, h);
+            this.add.image(x, y, edge.key, frame).setOrigin(0).setDepth(5);
+          }
+        }
+        return;
+      }
+      for (let y = top; y < bottom; y += size) {
+        for (let x = left; x < right; x += size) {
+          const w = Math.min(size, right - x);
+          const h = Math.min(size, bottom - y);
+          const frame = w + "x" + h;
+          if (!texture.has(frame)) texture.add(frame, 0, 0, 0, w, h);
+          this.add.image(x, y, key, frame).setOrigin(0).setDepth(5);
+        }
+      }
+    };
+    const runs = (count, isSolid, draw) => {
+      for (let i = 0; i < count;) {
+        if (!isSolid(i)) { i++; continue; }
+        const start = i++;
+        while (i < count && isSolid(i)) i++;
+        draw(start * tile, i * tile);
+      }
+    };
+
+    const cam = this.cameras.main;
+    const minZoom = typeof EnvReviewMode === "undefined" ? cam.zoom : EnvReviewMode.MIN_ZOOM;
+    // A zoomed-out view can exceed a small wing's bounds. Allow extra
+    // room for camera shake and snap all joins to whole brick courses.
+    const overscan = (view, span) => tile * (2 + Math.ceil(Math.max(0, view / minZoom - span) / tile));
+    for (const { level, wing, offsetX: x, offsetY: y, width, height } of layout.placements) {
+      if (!level.isLdtkAuthored) continue;
+      const layer = level.layerInstances.find(l => l.__identifier === "Collision");
+      if (!layer) continue;
+      edge = edgeArt && AreaArt.areaOfTemplate(level.identifier) ? edgeArt : null;
+      const { __cWid: cols, __cHei: rows, intGridCsv: cells } = layer;
+      const bounds = layout.wingBounds[wing];
+      const dx = SPAWN_CONFIG.cameraEdgeMarginPx + overscan(cam.width, bounds.maxX - bounds.minX);
+      const dy = overscan(cam.height, bounds.maxY - bounds.minY);
+      const west = x === bounds.minX ? dx : 0;
+      const east = x + width === bounds.maxX ? dx : 0;
+      const right = x + width;
+      const bottom = y + height;
+      const westArt = west && typeof AreaArt !== "undefined" ? AreaArt.edgeWestKey(this, level.identifier) : null;
+      if (westArt) this.add.image(x + 48, bottom + 32, westArt).setOrigin(1, 1).setDepth(5);
+      if (west && !westArt) runs(rows, i => cells[i * cols] === 1, (a, b) => fill(x - west, y + a, x, y + b, "wall"));
+      if (east) runs(rows, i => cells[(i + 1) * cols - 1] === 1, (a, b) => fill(right, y + a, right + east, y + b, "wall"));
+      // Carry solid corners through both margins, leaving outdoor sky open.
+      const cap = (row, top, base) => runs(cols, i => cells[row * cols + i] === 1, (a, b) => {
+        if (westArt && a === 0 && row === 0) return; // the painted wall has its own broken crest
+        fill(x + a - (a === 0 ? west : 0), top, x + b + (b === width ? east : 0), base);
+      });
+      cap(0, bounds.minY - dy, y);
+      cap(rows - 1, bottom, bounds.maxY + dy);
+    }
+  }
+  applyWingCameraBounds(wing) {
+    const camMargin = SPAWN_CONFIG.cameraEdgeMarginPx;
+    const wb = (this.wingBounds && (this.wingBounds[wing] || this.wingBounds.main)) || {
+      minX: 0,
+      minY: 0,
+      maxX: 800,
+      maxY: 800,
+    };
+    this.cameras.main.setBounds(
+      wb.minX - camMargin,
+      wb.minY,
+      wb.maxX - wb.minX + camMargin * 2,
+      wb.maxY - wb.minY,
+    );
+  }
   // Room templates for this chapter, in order. Uses the saved list so death,
-  // retry and Continue rebuild the same map; on first build picks from the
-  // campaign seed and saves the result (docs/SAVE_CONTRACT.md).
+  // retry and Continue rebuild the same map; on first build builds the non-linear
+  // 20-room multi-wing world from the campaign seed and saves it (docs/SAVE_CONTRACT.md).
   planRooms(ldtkData, state) {
+    // A save from the 29-room world (it always has the Shattered Bridge) starts the 7-room map afresh.
+    if (state.rooms && state.rooms.some((room) => room.template === "Famine_ShatteredBridge")) {
+      state.rooms = null;
+      state.checkpointId = "famine-start";
+      state.flags = {};
+      state.claimedRewards = {};
+      state.visitedRooms = [];
+    }
     const exists = (template) => ldtkData.levels.some((l) => l.identifier === template);
     if (state.rooms && state.rooms.every((room) => exists(room.template))) {
       return state.rooms.map((room) => room.template);
@@ -596,15 +898,12 @@ class GameScene extends Phaser.Scene {
       console.warn("Saved rooms are missing from FAMINE.ldtk; regenerating the layout from the seed.");
       state.checkpointId = "famine-start"; // the old checkpoint may name a room that no longer exists
     }
-    const rng = new Phaser.Math.RandomDataGenerator([String(state.seed)]);
-    const templates = ["Level_0"];
-    for (let i = 0; i < 3; i++) templates.push(rng.pick(["Level_1", "Level_2", "Level_3"]));
-    templates.push("Level_4");
-    state.rooms = templates.map((template, i) => ({ id: "famine-room-" + i, template }));
+    const built = WorldGraph.buildCoreWorldPlan(ldtkData, state.seed);
+    state.rooms = built.entries;
     SaveManager.write();
-    return templates;
+    return built.templates;
   }
-  buildRoom(level, offsetX, offsetY) {
+  buildRoom(level, offsetX, offsetY, roomId = "") {
     const collisionLayer = level.layerInstances.find(
       (l) => l.__identifier === "Collision",
     );
@@ -615,67 +914,248 @@ class GameScene extends Phaser.Scene {
     const doors = [];
     if (collisionLayer) {
       const cWidth = collisionLayer.__cWid;
+      const cHeight = Math.floor(collisionLayer.intGridCsv.length / cWidth);
       const gridData = collisionLayer.intGridCsv;
-      for (let i = 0; i < gridData.length; i++) {
-        const val = gridData[i];
-        if (val === 1 || val === 2 || val === 3) {
-          const isPlatform = val === 2;
-          const isRope = val === 3;
-          let w = gridSize;
-          let h = gridSize;
-          let bx = (i % cWidth) * gridSize;
-          let by = Math.floor(i / cWidth) * gridSize;
-          const cx = offsetX + bx + w / 2;
-          const cy = offsetY + by + h / 2;
+
+      // 2D greedy rectangle merge for Solid (1) blocks so adjacent vertical wall
+      // and terrain masonry bricks share one singular continuous static collider
+      const visitedSolids = new Uint8Array(cWidth * cHeight);
+      for (let row = 0; row < cHeight; row++) {
+        for (let col = 0; col < cWidth; col++) {
+          const idx = row * cWidth + col;
+          if (gridData[idx] !== 1 || visitedSolids[idx]) continue;
+          let colEnd = col + 1;
+          while (
+            colEnd < cWidth &&
+            gridData[row * cWidth + colEnd] === 1 &&
+            !visitedSolids[row * cWidth + colEnd]
+          ) {
+            colEnd++;
+          }
+          let rowEnd = row + 1;
+          while (rowEnd < cHeight) {
+            let fullRow = true;
+            for (let cc = col; cc < colEnd; cc++) {
+              const rIdx = rowEnd * cWidth + cc;
+              if (gridData[rIdx] !== 1 || visitedSolids[rIdx]) {
+                fullRow = false;
+                break;
+              }
+            }
+            if (!fullRow) break;
+            rowEnd++;
+          }
+          for (let rr = row; rr < rowEnd; rr++) {
+            for (let cc = col; cc < colEnd; cc++) {
+              visitedSolids[rr * cWidth + cc] = 1;
+            }
+          }
+          const w = gridSize * (colEnd - col);
+          const h = gridSize * (rowEnd - row);
+          const cx = offsetX + col * gridSize + w / 2;
+          const cy = offsetY + row * gridSize + h / 2;
           const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
           this.physics.add.existing(block, true);
-          if (isRope) {
-            block.body.checkCollision.none = true;
-            block.isRope = true;
-          } else if (isPlatform) {
+          block.isPlatform = false;
+          this.ground.add(block);
+        }
+      }
+
+      const visitedRopes = new Set();
+      for (let row = 0; row < cHeight; row++) {
+        let col = 0;
+        while (col < cWidth) {
+          const i = row * cWidth + col;
+          const val = gridData[i];
+
+          if (val === 2) {
+            let runEnd = col + 1;
+            while (runEnd < cWidth && gridData[row * cWidth + runEnd] === 2) {
+              runEnd++;
+            }
+            const runLen = runEnd - col;
+            const w = gridSize * runLen;
+            const h = gridSize;
+            const cx = offsetX + col * gridSize + w / 2;
+            const cy = offsetY + row * gridSize + h / 2;
+            const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
+            this.physics.add.existing(block, true);
             block.body.checkCollision.up = true;
             block.body.checkCollision.down = false;
             block.body.checkCollision.left = false;
             block.body.checkCollision.right = false;
             block.isPlatform = true;
+            this.ground.add(block);
+            col = runEnd;
+          } else if (val === 3 && !visitedRopes.has(i)) {
+            let rowEnd = row + 1;
+            while (rowEnd < cHeight && gridData[rowEnd * cWidth + col] === 3) {
+              visitedRopes.add(rowEnd * cWidth + col);
+              rowEnd++;
+            }
+            const runLen = rowEnd - row;
+            const w = gridSize;
+            const h = gridSize * runLen;
+            const cx = offsetX + col * gridSize + w / 2;
+            const cy = offsetY + row * gridSize + h / 2;
+            const block = this.add.rectangle(cx, cy, w, h, 0x000000, 0);
+            this.physics.add.existing(block, true);
+            block.body.checkCollision.none = true;
+            block.isRope = true;
+            this.ground.add(block);
+            col++;
           } else {
-            const hasTop = i - cWidth >= 0 && gridData[i - cWidth] === 1;
-            const hasBottom =
-              i + cWidth < gridData.length && gridData[i + cWidth] === 1;
-            const hasLeft = i % cWidth > 0 && gridData[i - 1] === 1;
-            const hasRight = i % cWidth < cWidth - 1 && gridData[i + 1] === 1;
-            block.body.checkCollision.up = !hasTop;
-            block.body.checkCollision.down = !hasBottom;
-            block.body.checkCollision.left = !hasLeft;
-            block.body.checkCollision.right = !hasRight;
-            block.isPlatform = false;
+            col++;
           }
-          this.ground.add(block);
         }
       }
     }
-    level.layerInstances.forEach((layer) => {
-      if (layer.gridTiles && layer.gridTiles.length > 0) {
-        let textureKey = "famine_tiles";
-        if (layer.__identifier === "Ledges") textureKey = "famine_ledges";
-        if (layer.__identifier === "Ropes") textureKey = "famine_ropes";
-        layer.gridTiles.forEach((tile) => {
-          const img = this.add.image(
-            offsetX + tile.px[0] + 8,
-            offsetY + tile.px[1] + 8,
-            textureKey,
-            tile.t,
-          );
-          if (layer.__identifier === "Tiles") {
-              img.setDepth(20);
-          } else {
-              img.setDepth(5);
-          }
-          if (tile.f === 1 || tile.f === 3) img.setFlipX(true);
-          if (tile.f === 2 || tile.f === 3) img.setFlipY(true);
-        });
+    const roomW = level.pxWid || (collisionLayer ? collisionLayer.__cWid * 16 : 800);
+    const roomH = level.pxHei || (collisionLayer ? collisionLayer.__cHei * 16 : 800);
+    const useRedesignArt =
+      typeof FamineRedesign !== "undefined" &&
+      FamineRedesign.hasRoomArt(this, level.identifier);
+
+    if (useRedesignArt) {
+      FamineRedesign.attachRoomArt(this, level, offsetX, offsetY, roomId);
+      if (level.blueprintDecor) {
+        BiomeAtmosphere.renderWaterBasins(this, level.blueprintDecor, offsetX, offsetY);
       }
-    });
+    } else if (level.isLdtkAuthored) {
+      const layerTexMap = {
+        Terrain: "famine_shared_masonry",
+        Platforms: "famine_shared_platforms",
+        Climbables: "famine_shared_climbables",
+      };
+      const layerMap = new Map((level.layerInstances || []).map((l) => [l.__identifier, l]));
+      const blockoutRt = this.add.renderTexture(offsetX, offsetY, roomW, roomH).setOrigin(0, 0).setDepth(5);
+      const stamp = this.make.image({ key: "famine_shared_masonry", frame: 0, add: false }).setOrigin(0.5, 0.5);
+
+      blockoutRt.beginDraw();
+      for (const layerName of ["Terrain", "Platforms", "Climbables"]) {
+        const layer = layerMap.get(layerName);
+        const texKey = layerTexMap[layerName];
+        if (!layer || !texKey || !layer.gridTiles || !layer.gridTiles.length) continue;
+        for (const tile of layer.gridTiles) {
+          stamp.setTexture(texKey, tile.t);
+          stamp.setFlip(tile.f === 1 || tile.f === 3, tile.f === 2 || tile.f === 3);
+          stamp.setAlpha(tile.a !== undefined ? tile.a : 1);
+          blockoutRt.batchDraw(stamp, tile.px[0] + 8, tile.px[1] + 8);
+        }
+      }
+      blockoutRt.endDraw();
+      stamp.destroy();
+    } else {
+      const useOptionATraversal = !!(level.blueprintDecor && level.blueprintDecor.useOptionATraversal);
+      const propsTex = this.textures.exists("famine_props") ? this.textures.get("famine_props") : null;
+      const archTex = this.textures.exists("famine_arch") ? this.textures.get("famine_arch") : null;
+      const isStonePlatform = !!(level.blueprintDecor && level.blueprintDecor.platformStyle === "stone" && archTex && archTex.has("stone_ledge_left"));
+      const colWid = collisionLayer ? collisionLayer.__cWid : 0;
+      const colGrid = collisionLayer ? collisionLayer.intGridCsv : null;
+
+      const tileRt = this.add.renderTexture(offsetX, offsetY, roomW, roomH).setOrigin(0, 0).setDepth(20);
+      const travRt = this.add.renderTexture(offsetX, offsetY, roomW, roomH).setOrigin(0, 0).setDepth(5);
+      const tileStamp = this.make.image({ key: "famine_tiles", frame: 0, add: false });
+      const propStamp = propsTex ? this.make.image({ key: "famine_props", frame: "particle_dot", add: false }) : null;
+      const stoneLedgeStamp = isStonePlatform ? this.make.image({ key: "famine_arch", frame: "stone_ledge_left", add: false }) : null;
+
+      level.layerInstances.forEach((layer) => {
+        if (layer.gridTiles && layer.gridTiles.length > 0) {
+          let textureKey = level.tilesetKey || "famine_tiles";
+          if (layer.__identifier === "Ledges") textureKey = "famine_ledges";
+          if (layer.__identifier === "Ropes") textureKey = "famine_ropes";
+          const isSolidLayer = layer.__identifier === "Tiles";
+          const isModularTerrain = textureKey === "famine_terrain";
+          const targetRt = isSolidLayer ? tileRt : travRt;
+          targetRt.beginDraw();
+
+          layer.gridTiles.forEach((tile) => {
+            const lx = tile.px[0] + 8;
+            const ly = tile.px[1] + 8;
+            let drewOptionA = false;
+            if (useOptionATraversal && propStamp && propsTex.has("ledge_left")) {
+              if (isSolidLayer && !isModularTerrain && colGrid && colWid) {
+                const tc = Math.floor(tile.px[0] / 16);
+                const tr = Math.floor(tile.px[1] / 16);
+                const isSolidHere = colGrid[tr * colWid + tc] === 1;
+                const isAirAbove = tr > 0 && colGrid[(tr - 1) * colWid + tc] !== 1;
+                const isAirBelow = tr + 1 < Math.floor(colGrid.length / colWid) && colGrid[(tr + 1) * colWid + tc] === 1;
+                if (isSolidHere && isAirAbove && isAirBelow && (tile.t === 6 || tile.t === 7 || tile.t === 8)) {
+                  propStamp.setFrame("floor_rim_" + (tc % 5));
+                  propStamp.setFlip(false, false);
+                  targetRt.batchDraw(propStamp, lx, ly);
+                  drewOptionA = true;
+                }
+              } else if (layer.__identifier === "Ledges") {
+                if (stoneLedgeStamp) {
+                  if (tile.t <= 4) {
+                    // Top surface grass/moss rim row: omit bulky duplicate slab on carved stone galleries
+                    drewOptionA = true;
+                  } else {
+                    const smap = { 5: "stone_ledge_left", 9: "stone_ledge_right", 6: "stone_ledge_mid_0", 7: "stone_ledge_mid_1", 8: "stone_ledge_mid_0" };
+                    const sfName = smap[tile.t] || "stone_ledge_mid_0";
+                    stoneLedgeStamp.setFrame(sfName);
+                    stoneLedgeStamp.setFlip(false, false);
+                    targetRt.batchDraw(stoneLedgeStamp, lx, ly);
+                    drewOptionA = true;
+                  }
+                } else {
+                  const map = { 5: "ledge_left", 9: "ledge_right", 6: "ledge_mid_0", 7: "ledge_mid_1", 8: "ledge_mid_2", 0: "ledge_moss_0", 1: "ledge_moss_0", 2: "ledge_moss_1", 3: "ledge_moss_2", 4: "ledge_moss_1" };
+                  const fName = map[tile.t];
+                  if (fName) {
+                    propStamp.setFrame(fName);
+                    propStamp.setFlip(false, false);
+                    targetRt.batchDraw(propStamp, lx, ly);
+                    drewOptionA = true;
+                  }
+                }
+              } else if (layer.__identifier === "Ropes") {
+                propStamp.setFrame(tile.t === 0 ? "rope_0" : "rope_1");
+                propStamp.setFlip(false, false);
+                targetRt.batchDraw(propStamp, lx, ly);
+                drewOptionA = true;
+              }
+            }
+            if (!drewOptionA) {
+              tileStamp.setTexture(textureKey, tile.t);
+              tileStamp.setFlip(tile.f === 1 || tile.f === 3, tile.f === 2 || tile.f === 3);
+              targetRt.batchDraw(tileStamp, lx, ly);
+            }
+          });
+          targetRt.endDraw();
+        }
+      });
+      tileStamp.destroy();
+      if (propStamp) propStamp.destroy();
+      if (stoneLedgeStamp) stoneLedgeStamp.destroy();
+      if (level.blueprintDecor) {
+        BiomeAtmosphere.renderRoomDecor(this, level.blueprintDecor, offsetX, offsetY, roomW, roomH);
+      }
+    }
+    if (level.blueprintDecor) {
+      const padRows = level.blueprintDecor.padRows || 0;
+      for (const act of level.blueprintDecor.activities || []) {
+        const enriched = {
+          ...act,
+          roomId: roomId || level.identifier,
+          template: level.identifier,
+          x: offsetX + act.col * 16 + 8,
+          floorY: offsetY + (padRows + act.row) * 16,
+          offsetX,
+          offsetY,
+          padRows,
+          roomW,
+          roomH,
+        };
+        if (act.kind === "miniboss") {
+          this.minibossSpawns.push(enriched);
+        } else if (act.kind === "boss") {
+          this.bossSpawns.push(enriched);
+        } else {
+          this.activitySpawns.push(enriched);
+        }
+      }
+    }
     if (spawnsLayer) {
       spawnsLayer.entityInstances.forEach((ent) => {
         const spawnX = offsetX + ent.px[0] + ent.width / 2;
@@ -688,6 +1168,37 @@ class GameScene extends Phaser.Scene {
           this.archerSpawns.push({ x: spawnX, y: spawnY });
         } else if (ent.__identifier === "Starved") {
           this.starvedSpawns.push({ x: spawnX, y: spawnY });
+        } else if (ent.__identifier === "CarrionCrow") {
+          this.crowSpawns.push({ x: spawnX, y: offsetY + ent.px[1] + ent.height / 2 });
+        } else if (ent.__identifier === "RotCarrier") {
+          this.rotSpawns.push({ x: spawnX, y: spawnY });
+        } else if (ent.__identifier === "GutCrawler") {
+          this.crawlerSpawns.push({ x: spawnX, y: spawnY });
+        } else if (ent.__identifier === "Checkpoint") {
+          const cpId = (roomId || level.identifier) + ":" + (ent.iid || "cp");
+          this.checkpointSpawns.push({
+            id: cpId,
+            x: offsetX + ent.px[0] + ent.width / 2,
+            floorY: offsetY + ent.px[1] + ent.height,
+          });
+        } else if (ent.__identifier === "BranchPortal") {
+          const gf = (n, d) => {
+            const f = ent.fieldInstances.find((fi) => fi.__identifier === n);
+            return f && f.__value !== undefined ? f.__value : d;
+          };
+          this.portalSpawns.push({
+            portalId: gf("portalId", ""),
+            targetRoom: gf("targetRoom", ""),
+            targetPortal: gf("targetPortal", ""),
+            direction: gf("direction", "up"),
+            label: gf("label", "Passage"),
+            requiredFlag: gf("requiredFlag", "") || null,
+            roomId: roomId || level.identifier,
+            template: level.identifier,
+            wing: (level.roomMeta && level.roomMeta.wing) || "main",
+            x: offsetX + ent.px[0] + ent.width / 2,
+            floorY: offsetY + ent.px[1] + ent.height,
+          });
         } else if (ent.__identifier === "Door") {
           const dirField = ent.fieldInstances.find(
             (f) => f.__identifier === "direction",
@@ -707,6 +1218,244 @@ class GameScene extends Phaser.Scene {
       });
     }
     return doors;
+  }
+  setupCheckpoints() {
+    if (!this.checkpointSpawns || !this.checkpointSpawns.length || !this.textures.exists("famine_props")) return;
+    const activeCpId = SaveManager.chapterState() ? SaveManager.chapterState().checkpointId : "famine-start";
+    this.checkpoints = this.checkpointSpawns.map((cpData) => {
+      const lit = activeCpId === cpData.id;
+      const sprite = this.add
+        .image(cpData.x, cpData.floorY, "famine_props", lit ? "checkpoint_lit" : "checkpoint_unlit")
+        .setOrigin(0.5, 1)
+        .setDepth(9.7); // above room LIGHT (9.5), whose painted glow would wash the stone; below the actors (10)
+      const halo = this.add
+        .image(cpData.x, cpData.floorY - 36, "famine_props", "glow_teal")
+        .setDepth(9.6) // behind the shrine: glows around it instead of over it
+
+        .setScale(1.1)
+        .setAlpha(lit ? 0.34 : 0)
+        .setVisible(lit)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      if (lit && this.lightHalos) {
+        this.lightHalos.push({ sprite: halo, baseAlpha: 0.34, amp: 0.06, baseScale: 1.1, phase: cpData.x * 0.02 });
+      }
+      // On the 7-room map the shrine is the only checkpoint, so jumping past it must still light it.
+      const zoneH = this.isMap7 ? 160 : 48;
+      const zone = this.add.rectangle(cpData.x, cpData.floorY - zoneH / 2, 38, zoneH, 0x000000, 0);
+      this.physics.add.existing(zone, true);
+      const entry = {
+        id: cpData.id,
+        x: cpData.x,
+        floorY: cpData.floorY,
+        sprite,
+        halo,
+        lit,
+        lastTriggerAt: -Infinity,
+      };
+      this.physics.add.overlap(this.player, zone, () => this.activateCheckpoint(entry));
+      return entry;
+    });
+  }
+  activateCheckpoint(cp) {
+    if (!cp || this.isDead || this.isSpawning) return;
+    if (this.parryDeath && this.parryDeath.isActive()) return;
+    const now = this.time.now;
+    if (now - cp.lastTriggerAt < 1200) return;
+    const st = SaveManager.chapterState();
+    const isNew = !st || st.checkpointId !== cp.id || !cp.lit;
+    const needsHeal =
+      this.player.getData("hp") < this.player.getData("maxHp") ||
+      this.player.getData("stamina") < this.player.getData("maxStamina");
+    if (!isNew && !needsHeal) return;
+    cp.lastTriggerAt = now;
+
+    // Restoring at shrine refills health & stamina cleanly.
+    this.player.setData("hp", this.player.getData("maxHp"));
+    this.player.setData("stamina", this.player.getData("maxStamina"));
+    this.player.setData("staminaRegenDelayUntil", 0);
+    if (this.hpDelayTween) this.hpDelayTween.stop();
+    if (this.stamDelayTween) this.stamDelayTween.stop();
+    if (this.hudDelay) this.hudDelay.displayWidth = this.HUD_MAX_WIDTH;
+    if (this.hudStamDelay) this.hudStamDelay.displayWidth = this.HUD_MAX_WIDTH;
+
+    if (isNew) {
+      cp.lit = true;
+      if (cp.sprite) cp.sprite.setFrame("checkpoint_lit");
+      if (cp.halo) {
+        cp.halo.setVisible(true).setAlpha(0.34);
+        if (this.lightHalos) {
+          this.lightHalos.push({ sprite: cp.halo, baseAlpha: 0.34, amp: 0.06, baseScale: 1.1, phase: cp.x * 0.02 });
+        }
+      }
+      if (st) {
+        st.checkpointId = cp.id;
+        SaveManager.write();
+      }
+      BiomeAtmosphere.burstSparks(this, cp.x, cp.floorY - 34, 0x98f2d8, 12);
+      Sfx.play(this, "shrine_activate", 0.72);
+    } else {
+      BiomeAtmosphere.burstSparks(this, cp.x, cp.floorY - 34, 0x98f2d8, 6);
+    }
+  }
+  // Links bidirectional wing portals (e.g., Gallows <-> Weeping Ramparts, Starvation Market <-> Sunken Cistern).
+  // Unlinked portals whose target wing is omitted (5-room test runs) are left unbuilt cleanly.
+  setupBranchPortals() {
+    this.branchPortals = [];
+    if (!this.portalSpawns || !this.portalSpawns.length || !this.textures.exists("famine_props")) return;
+    const byPortalId = {};
+    for (const p of this.portalSpawns) {
+      if (p.portalId) byPortalId[p.portalId] = p;
+    }
+    const hasArchTex = this.textures.exists("famine_arch");
+    for (const p of this.portalSpawns) {
+      const target = byPortalId[p.targetPortal];
+      if (!target) continue;
+      let sprite;
+      if (p.portalId === "market_down" && hasArchTex && this.textures.get("famine_arch").has("crypt_drain_arch")) {
+        sprite = this.add.image(p.x, p.floorY, "famine_arch", "crypt_drain_arch").setOrigin(0.5, 1).setDepth(3);
+      } else {
+        const frameName = p.direction === "down" ? "branch_archway_down" : "branch_archway_up";
+        sprite = this.add.image(p.x, p.floorY, "famine_props", frameName).setOrigin(0.5, 1).setDepth(3);
+      }
+      const halo = this.add
+        .image(p.x, p.floorY - 36, "famine_props", "glow_teal")
+        .setDepth(4)
+        .setScale(0.75)
+        .setAlpha(0.28)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      // On the 7-room map the way up to the key must be visible from a distance.
+      const hideStamp = !this.isMap7 && typeof FamineRedesign !== "undefined" && FamineRedesign.shouldHidePortalStamp(this, p.portalId);
+      if (hideStamp) {
+        sprite.setVisible(false);
+        halo.setVisible(false);
+      } else if (this.lightHalos) {
+        this.lightHalos.push({ sprite: halo, baseAlpha: 0.28, amp: 0.08, baseScale: 0.75, phase: p.x * 0.02 });
+      }
+      this.branchPortals.push({
+        ...p,
+        target,
+        sprite,
+        halo,
+        rect: new Phaser.Geom.Rectangle(p.x - 22, p.floorY - 58, 44, 58),
+      });
+    }
+  }
+  getPortalPromptTexture(text) {
+    const key = "portal_prompt_" + text;
+    if (this.textures.exists(key)) return key;
+    const tex = this.textures.createCanvas(key, 240, 24);
+    const ctx = tex.getContext();
+    ctx.fillStyle = "rgba(10, 16, 12, 0.88)";
+    ctx.fillRect(0, 0, 240, 24);
+    ctx.strokeStyle = "#8ac4b2";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, 239, 23);
+    ctx.font = "bold 10px monospace";
+    ctx.fillStyle = "#e6f2de";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 120, 12);
+    tex.refresh();
+    return key;
+  }
+  updateBranchPortals(wantsActivate) {
+    this.activePortal = null;
+    if (!this.branchPortals || !this.branchPortals.length || !this.player || !this.player.body) return;
+    if (this.isPortalTransitioning) return;
+    for (const bp of this.branchPortals) {
+      if (Phaser.Geom.Intersects.RectangleToRectangle(this.player.body, bp.rect)) {
+        this.activePortal = bp;
+        break;
+      }
+    }
+    if (this.activePortal) {
+      const locked = !!(this.activePortal.requiredFlag && !SaveManager.getFlag(this.activePortal.requiredFlag));
+      const label = locked ? "Locked Passage" : `[E / W] ${this.activePortal.label}`;
+      const texKey = this.getPortalPromptTexture(label);
+      if (!this.portalPrompt || !this.portalPrompt.scene) {
+        this.portalPrompt = this.add.image(0, 0, texKey).setDepth(35).setScale(0.55);
+      } else if (this.portalPrompt.texture.key !== texKey) {
+        this.portalPrompt.setTexture(texKey);
+      }
+      this.portalPrompt.setPosition(this.activePortal.x, this.activePortal.floorY - 72).setVisible(true);
+      if (wantsActivate) {
+        if (locked) {
+          Sfx.play(this, "gate_locked", 0.72);
+        } else {
+          this.useBranchPortal(this.activePortal);
+        }
+      }
+    } else if (this.portalPrompt && this.portalPrompt.scene) {
+      this.portalPrompt.setVisible(false);
+    }
+  }
+  useBranchPortal(portal) {
+    if (!portal || !portal.target || this.isPortalTransitioning || this.isDead || this.isSpawning) return;
+    this.interactQueued = false;
+    const dst = portal.target;
+    Sfx.play(this, "roll_cloth", 0.72);
+    // Move the gameplay layer immediately. The same backdrop controller
+    // handles portal arrivals and doorways without a full-camera blackout.
+    this.player.body.reset(dst.x, dst.floorY - 50);
+    this.player.setVelocity(0, 0);
+    this.currentWing = dst.wing || "main";
+    this.applyWingCameraBounds(this.currentWing);
+    this.cameras.main.centerOn(dst.x, dst.floorY - 40);
+    this.updateRoomEntryCheckpoint();
+    this.isPortalTransitioning = true;
+    this.time.delayedCall(180, () => { this.isPortalTransitioning = false; });
+  }
+  getCheckpointRoomIndex(cpId) {
+    if (!cpId || cpId === "famine-start") return 0;
+    if (this.roomEntries) {
+      const matched = this.roomEntries.find((re) => cpId === re.id || (re.roomId && cpId.startsWith(re.roomId + ":")));
+      if (matched) return matched.roomIndex;
+    }
+    const m = /room-(\d+)/.exec(cpId);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  // Tracks which room the knight occupies in the non-linear world, advancing the
+  // respawn checkpoint automatically so dying in any wing respawns at that room's
+  // entrance (or its lit Wayshrine if activated).
+  updateRoomEntryCheckpoint() {
+    if (!this.roomEntries || !this.roomEntries.length || !this.player || !this.player.body) return;
+    if (this.isDead || this.isSpawning || this.isPortalTransitioning) return;
+    if (this.parryDeath && this.parryDeath.isActive()) return;
+    const st = SaveManager.chapterState();
+    if (!st) return;
+    const px = this.player.body.center.x;
+    const py = this.player.body.bottom;
+    let activeEntry = null;
+    for (let i = 0; i < this.roomEntries.length; i++) {
+      const entry = this.roomEntries[i];
+      if (px >= entry.minX + 8 && px <= entry.maxX - 8 && py >= entry.minY && py <= entry.maxY + 16) {
+        activeEntry = entry;
+        break;
+      }
+    }
+    if (!activeEntry) return;
+    if (activeEntry.wing && activeEntry.wing !== this.currentWing) {
+      this.currentWing = activeEntry.wing;
+      this.applyWingCameraBounds(this.currentWing);
+    }
+    const prevRoomId = this.currentRoomEntry ? this.currentRoomEntry.roomId : null;
+    this.currentRoomEntry = activeEntry;
+    if (typeof WorldMapHUD !== "undefined" && prevRoomId !== activeEntry.roomId) {
+      WorldMapHUD.onRoomChanged(this, activeEntry);
+    }
+    // On the 7-room map only the shrines (rooms 0 and 5) are respawn points.
+    if (activeEntry.roomIndex === 0 || this.isMap7) return;
+    // Keep any activated physical Wayshrine inside the current room
+    const shrineInSameRoom =
+      st.checkpointId &&
+      activeEntry.roomId &&
+      st.checkpointId.startsWith(activeEntry.roomId + ":") &&
+      st.checkpointId !== activeEntry.id;
+    if (shrineInSameRoom) return;
+    if (st.checkpointId !== activeEntry.id) {
+      st.checkpointId = activeEntry.id;
+      SaveManager.write();
+    }
   }
   spawnRat(x, y, faceRight) {
     if (!this.rats) this.rats = this.add.group();
@@ -728,6 +1477,7 @@ class GameScene extends Phaser.Scene {
       rat.setFlipX(true);
     }
     rat.setData("hp", 1);
+    rat.setData("deathAnim", "rat_death");
     rat.setData("state", "patrol");
     rat.setData("visionRange", 300);
     rat.setData("attackRange", 50);
@@ -774,6 +1524,7 @@ class GameScene extends Phaser.Scene {
   }
   isPlayerInvulnerable() {
     return (
+      this.devGodMode ||
       this.isDead ||
       this.isSpawning || // no control yet, so nothing can hurt him
       (this.parryDeath && this.parryDeath.isActive()) ||
@@ -785,6 +1536,7 @@ class GameScene extends Phaser.Scene {
   // knockback in knockbackDirection (-1 left, 1 right). Returns false if the
   // hit was lethal (die() takes over from there).
   hurtPlayer(amount, knockbackDirection, source = null) {
+    if (this.devGodMode) return true;
     const player = this.player;
     const guard = Guard.intercept(this, knockbackDirection, source);
     if (guard === "parry") return true; // no damage; the attacker is stunned
@@ -793,7 +1545,8 @@ class GameScene extends Phaser.Scene {
     if (this.isDead || (this.parryDeath && this.parryDeath.isActive())) return false;
     if (guard === "block") {
       // The knight holds his ground: no hurt animation, no knockback.
-      Sfx.play(this, "enemy_hit", 0.7);
+      Sfx.playVaried(this, "block_thud", 0.78, 90, 60);
+      BiomeAtmosphere.burstSparks(this, player.x + (player.flipX ? -10 : 10), player.y + 4, 0xd9e8b8, 5);
       player.setData("hitInvulnerableUntil", this.time.now + GUARD_CONFIG.blockInvulnerableMs);
       return true;
     }
@@ -822,6 +1575,36 @@ class GameScene extends Phaser.Scene {
     if (!on) this.physics.world.debugGraphic.clear();
     if (this.attackHitbox) this.attackHitbox.setVisible(on);
   }
+  clearInputBuffers() {
+    this.jumpBufferedUntil = -Infinity;
+    this.attackBufferedUntil = -Infinity;
+    this.rollBufferedUntil = -Infinity;
+  }
+  clearHitstop() {
+    this.hitstopRemaining = 0;
+    if (this.isInHitstop) {
+      this.isInHitstop = false;
+      if (this.physics && this.physics.world && !this.isDead && !(this.parryDeath && this.parryDeath.isActive())) {
+        this.physics.world.resume();
+      }
+    }
+  }
+  triggerHitstop(ms) {
+    if (this.isDead || this.isSpawning || (this.parryDeath && this.parryDeath.isActive())) return;
+    this.hitstopRemaining = Math.max(this.hitstopRemaining || 0, ms);
+    if (!this.isInHitstop && this.physics && this.physics.world && !this.physics.world.isPaused) {
+      this.isInHitstop = true;
+      this.physics.world.pause();
+    }
+  }
+  shakeCamera(duration, intensity) {
+    try {
+      if (typeof SoulsSettings !== "undefined" && SoulsSettings.load().reducedMotion) return;
+    } catch {}
+    if (this.cameras && this.cameras.main) {
+      this.cameras.main.shake(duration, intensity);
+    }
+  }
   // Every sword hit on an enemy goes through here: one hit per enemy per swing.
   // hitKey: one hit per key (default: the current sword swing).
   damageEnemy(enemy, amount, hitKey = this.strikeId) {
@@ -829,13 +1612,59 @@ class GameScene extends Phaser.Scene {
     enemy.setData("lastHitStrike", hitKey);
     const hp = Math.max(0, enemy.getData("hp") - amount);
     enemy.setData("hp", hp);
-    Sfx.play(this, "enemy_hit", 0.8);
+    const hitDir = enemy.x < this.player.x ? -1 : 1;
+    Sfx.playVaried(this, "enemy_hit", hp === 0 ? 0.96 : 0.85, 110, 40);
+    BiomeAtmosphere.burstDirectionalSparks(this, enemy.x, enemy.y - 6, hitDir, 0xffe4a0, hp === 0 ? 10 : 6);
+    BiomeAtmosphere.burstSparks(this, enemy.x + hitDir * 4, enemy.y - 4, 0x7c8f79, hp === 0 ? 6 : 4);
+    this.triggerHitstop(hp === 0 ? (FEEL_CONFIG.hitstopHeavyMs || 65) : FEEL_CONFIG.hitstopLightMs);
+    this.shakeCamera(hp === 0 ? 90 : 65, hp === 0 ? (FEEL_CONFIG.shakeHeavyIntensity || 0.004) : FEEL_CONFIG.shakeLightIntensity);
+    const baseScale = enemy.getData("baseScale") || 1;
+    const baseTint = enemy.getData("baseTint") || null;
+    if (enemy.__hitTween) {
+      enemy.__hitTween.stop();
+      enemy.setScale(baseScale, baseScale);
+    }
+    enemy.__hitTween = this.tweens.add({
+      targets: enemy,
+      scaleX: baseScale * (hp === 0 ? 1.12 : 0.88),
+      scaleY: baseScale * (hp === 0 ? 0.9 : 1.0),
+      duration: 55,
+      yoyo: true,
+      ease: "Back.easeOut",
+      onComplete: () => {
+        if (enemy.active) enemy.setScale(baseScale, baseScale);
+      },
+    });
+    const kind = enemy.getData("kind");
+    if (kind === "archer") {
+      HollowArcher.onDamaged(this, enemy, hp);
+    } else if (kind === "rot_carrier") {
+      RotCarrier.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "starved") {
+      Starved.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "gut_crawler") {
+      GutCrawler.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "crow") {
+      CarrionCrow.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "miniboss" && typeof MinibossSystem !== "undefined") {
+      MinibossSystem.onDamaged(this, enemy, hp, hitDir);
+    } else if (kind === "boss" && typeof HollowKingBoss !== "undefined") {
+      HollowKingBoss.onDamaged(this, enemy, hp, hitDir);
+    } else if (hp > 0 && enemy.body && enemy.getData("state") !== "stunned") {
+      enemy.setDragX(650);
+      enemy.setVelocityX(hitDir * 68);
+    }
     if (hp > 0) {
       enemy.setTintFill(0xffffff);
-      this.time.delayedCall(80, () => enemy.active && enemy.clearTint());
+      this.time.delayedCall(80, () => {
+        if (!enemy.active) return;
+        if (baseTint) enemy.setTint(baseTint);
+        else enemy.clearTint();
+      });
       return;
     }
     enemy.setVelocityX(0);
+    if (enemy.setAngle) enemy.setAngle(0);
     const deathAnim = enemy.getData("deathAnim");
     if (deathAnim) {
       // Real death animation, then a short fade. The body stops colliding at once.
@@ -856,6 +1685,9 @@ class GameScene extends Phaser.Scene {
   // knightDown: a failed parry; the knight already lies on the ground under the dim.
   die({ knightDown = false } = {}) {
     if (this.isDead) return;
+    this.clearHitstop();
+    this.clearInputBuffers();
+    if (typeof AudioDirector !== "undefined") AudioDirector.duck(0.2);
     this.isDead = true;
     this.isAttacking = false;
     this.isRolling = false;
@@ -871,7 +1703,7 @@ class GameScene extends Phaser.Scene {
       toYouDied();
       return;
     }
-    this.cameras.main.shake(200, 0.004);
+    this.shakeCamera(200, 0.004);
     this.playCollapse(toYouDied);
   }
   // Dim layer between the world and the knight (and Death, see ParryDeath).
@@ -975,7 +1807,7 @@ class GameScene extends Phaser.Scene {
     this.scene.restart({ respawn: afterDeath });
   }
   takeDamage(amount, source = null) {
-    if (this.player.getData("hp") <= 0) return;
+    if (this.devGodMode || this.player.getData("hp") <= 0) return;
     const currentHp = this.player.getData("hp");
     const newHp = Math.max(0, currentHp - amount);
     this.player.setData("hp", newHp);
@@ -1005,12 +1837,13 @@ class GameScene extends Phaser.Scene {
   // Every enemy sprite that has AI or animations to freeze.
   getEnemySprites() {
     const all = [];
-    [this.rats, this.archers, this.starved].forEach((group) => {
+    [this.rats, this.archers, this.starved, this.crows, this.rotCarriers, this.gutCrawlers, this.minibossGroup, this.bossGroup].forEach((group) => {
       if (group) group.getChildren().forEach((e) => e.active && all.push(e));
     });
     return all;
   }
   consumeStamina(amount) {
+    if (this.devInfiniteStamina) return;
     const currentStam = this.player.getData("stamina");
     const newStam = Math.max(0, currentStam - amount);
     this.player.setData("stamina", newStam);
@@ -1116,40 +1949,69 @@ class GameScene extends Phaser.Scene {
     if (this.isDead) return;
     if (this.isSpawning) {
       Spawn.update(this); // no control until the spawn animation reaches idle
+      BiomeAtmosphere.update(this, time, delta); // the sky is there during the spawn too
       return;
+    }
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
+      EnvReviewMode.update(this, delta);
+      if (EnvReviewMode._state.freeCam) {
+        BiomeAtmosphere.update(this, time, delta);
+        return;
+      }
+    }
+    if (this.isInHitstop) {
+      this.hitstopRemaining -= delta;
+      if (this.hitstopRemaining <= 0) this.clearHitstop();
+      else return;
     }
     const mouseAttack = this.input.activePointer.leftButtonDown();
     if (!mouseAttack) this.ignorePointerUntilUp = false;
+    if (Phaser.Input.Keyboard.JustDown(this.keys.space)) {
+      this.jumpBufferedUntil = time + FEEL_CONFIG.jumpBufferMs;
+    }
+    if (Phaser.Input.Keyboard.JustDown(this.keys.attack) || (mouseAttack && !this.ignorePointerUntilUp)) {
+      this.attackBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
+    }
     if (
-      (this.keys.attack.isDown || (mouseAttack && !this.ignorePointerUntilUp)) &&
+      Phaser.Input.Keyboard.JustDown(this.keys.roll) ||
+      Phaser.Input.Keyboard.JustDown(this.keys.shift)
+    ) {
+      this.rollBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
+    }
+    if (
+      (this.keys.attack.isDown ||
+        (mouseAttack && !this.ignorePointerUntilUp) ||
+        time <= this.attackBufferedUntil) &&
       !Guard.isGuarding(this) &&
       !this.isAttacking &&
       !this.isRolling
     ) {
       if (this.player.getData("stamina") >= this.STAMINA_COST_ATTACK) {
+        this.attackBufferedUntil = -Infinity;
         this.isAttacking = true;
         this.strikeId++;
         this.consumeStamina(this.STAMINA_COST_ATTACK);
         this.player.anims.play("attack", true);
+        Sfx.playVaried(this, "sword_whoosh", 0.72, 120, 90);
       }
     }
-    const isRollJustDown =
-      Phaser.Input.Keyboard.JustDown(this.keys.roll) ||
-      Phaser.Input.Keyboard.JustDown(this.keys.shift);
     const isClimbingNow = this.player.getData("isClimbing") || false;
     if (
-      isRollJustDown &&
+      time <= this.rollBufferedUntil &&
       !this.isRolling &&
       !this.isAttacking &&
       (this.player.body.touching.down || isClimbingNow)
     ) {
       if (this.player.getData("stamina") >= this.STAMINA_COST_ROLL) {
+        this.rollBufferedUntil = -Infinity;
         this.isRolling = true;
         this.consumeStamina(this.STAMINA_COST_ROLL);
         this.player.setData("isRollInvulnerable", true);
         this.player.setData("isClimbing", false);
         this.player.body.allowGravity = true;
         this.player.anims.play("roll", true);
+        Sfx.playVaried(this, "roll_cloth", 0.72, 90, 100);
+        BiomeAtmosphere.spawnDustPuff(this, this.player.x, this.player.body.bottom, 5);
         const rollDirection = this.player.flipX ? -1 : 1;
         this.player.setVelocityX(rollDirection * 300);
       }
@@ -1213,10 +2075,18 @@ class GameScene extends Phaser.Scene {
     let isMoving = false;
     const inKnockback = time < (this.player.getData("knockbackUntil") || 0);
     const onGround = this.player.body.touching.down || this.player.body.blocked.down;
+    if (onGround) {
+      if (!this.wasOnGround && this.player.body.velocity.y >= 0) {
+        Sfx.playVaried(this, "land_stone", 0.55, 80, 120);
+        BiomeAtmosphere.spawnDustPuff(this, this.player.x, this.player.body.bottom, 4);
+      }
+      this.lastOnGroundAt = time;
+    }
+    this.wasOnGround = onGround;
     const isDown = this.cursors.down.isDown || this.keys.s.isDown;
     const isUp = this.cursors.up.isDown || this.keys.w.isDown;
-    // UNBOUND W and UP from jump
-    const jumpPressed = Phaser.Input.Keyboard.JustDown(this.keys.space);
+    // UNBOUND W and UP from jump; supports 90 ms buffer & 80 ms coyote grace window
+    const jumpPressed = time <= this.jumpBufferedUntil;
 
     let touchingRope = false;
     let ropeX = null;
@@ -1247,7 +2117,6 @@ class GameScene extends Phaser.Scene {
         const bBody = block.body;
         const inX = pBody.right > bBody.center.x - ROPE_ATTACH_RANGE_X && pBody.left < bBody.center.x + ROPE_ATTACH_RANGE_X;
         const inY = pBody.bottom > bBody.top - ROPE_ATTACH_RANGE_Y && pBody.top < bBody.bottom;
-        
         if (inX) {
           columnRopes.push(block);
           if (inY) {
@@ -1514,7 +2383,10 @@ class GameScene extends Phaser.Scene {
     }
 
     if (!this.isAttacking && !this.isRolling && !isVaulting && guardState === "none") {
+      const canCoyoteJump = !onGround && !isClimbing && time <= this.lastOnGroundAt + FEEL_CONFIG.coyoteMs && this.player.getData("canDoubleJump");
       if (isClimbing && jumpPressed) {
+        this.jumpBufferedUntil = -Infinity;
+        this.lastOnGroundAt = -Infinity;
         this.player.setData(
           "ropeRegrabBlockX",
           ropeX !== null ? ropeX : this.player.x,
@@ -1523,22 +2395,30 @@ class GameScene extends Phaser.Scene {
         this.player.body.allowGravity = true;
         this.player.setVelocityY(this.JUMP_VELOCITY_SINGLE);
         this.player.setData("canDoubleJump", true);
-      } else if (onGround) {
+        Sfx.playVaried(this, "jump_whoosh", 0.55, 100, 90);
+      } else if (onGround || canCoyoteJump) {
         this.player.setData("canDoubleJump", true);
         if (jumpPressed) {
-          if (isDown) {
+          this.jumpBufferedUntil = -Infinity;
+          this.lastOnGroundAt = -Infinity;
+          if (isDown && onGround) {
             this.player.setData("isDroppingDown", true);
             this.time.delayedCall(250, () => {
               if (this.player) this.player.setData("isDroppingDown", false);
             });
           } else {
             this.player.setVelocityY(this.JUMP_VELOCITY_SINGLE);
+            Sfx.playVaried(this, "jump_whoosh", 0.55, 100, 90);
+            BiomeAtmosphere.spawnDustPuff(this, this.player.x, this.player.body.bottom, 4);
           }
         }
       } else if (!isClimbing) {
         if (jumpPressed && this.player.getData("canDoubleJump")) {
+          this.jumpBufferedUntil = -Infinity;
           this.player.setVelocityY(this.JUMP_VELOCITY_DOUBLE);
           this.player.setData("canDoubleJump", false);
+          Sfx.playVaried(this, "jump_whoosh", 0.65, 120, 90);
+          BiomeAtmosphere.spawnDustPuff(this, this.player.x, this.player.body.bottom, 5);
         }
       }
     } else if (this.isAttacking && !inKnockback) {
@@ -1559,6 +2439,10 @@ class GameScene extends Phaser.Scene {
     }
     if (this.isAttacking) {
       this.attackHitbox.body.enable = attackActive;
+      if (attackActive && this.slashArcStrikeId !== this.strikeId) {
+        this.slashArcStrikeId = this.strikeId;
+        BiomeAtmosphere.spawnSlashArc(this, this.player);
+      }
       const atkCfg = this.heroConfig.attackHitbox;
       if (this.player.flipX) {
         this.attackHitbox.x = this.player.x - atkCfg.offsetX;
@@ -1610,19 +2494,50 @@ class GameScene extends Phaser.Scene {
         } else {
           if (isMoving) {
             this.player.anims.play("run", true);
+            if (time - this.lastFootstepAt >= 260) {
+              this.lastFootstepAt = time;
+              this.footstepToggle = 1 - this.footstepToggle;
+              Sfx.playVaried(this, "footstep_" + this.footstepToggle, 0.34, 90, 120);
+            }
           } else {
             this.player.anims.play("idle", true);
           }
         }
       }
     }
+    BiomeAtmosphere.update(this, time, delta);
+    const wantsInteract = !!this.interactQueued;
+    this.interactQueued = false;
+    const activityConsumedInteract =
+      typeof ActivitySystem !== "undefined" ? ActivitySystem.update(this, time, wantsInteract) : false;
+    const wantsPortal =
+      !isClimbing &&
+      ((wantsInteract && !activityConsumedInteract) ||
+        (!touchingRope &&
+          (Phaser.Input.Keyboard.JustDown(this.keys.w) ||
+            Phaser.Input.Keyboard.JustDown(this.cursors.up))));
+    this.updateBranchPortals(wantsPortal);
+    this.updateRoomEntryCheckpoint();
+    if (typeof WorldMapHUD !== "undefined") WorldMapHUD.update(this);
+    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isCombatDisabled()) {
+      return;
+    }
     HollowArcher.update(this, time);
     Guard.updateDeflected(this);
-    if (this.starved) Starved.update(this, time);
+    if (this.starved) Starved.update(this, time, delta);
+    if (this.crows) CarrionCrow.update(this, time);
+    if (this.rotCarriers || this.sporeClouds) RotCarrier.update(this, time);
+    if (this.gutCrawlers) GutCrawler.update(this, time);
+    if (typeof MinibossSystem !== "undefined") MinibossSystem.update(this, time);
+    if (typeof HollowKingBoss !== "undefined") HollowKingBoss.update(this, time);
     if (this.rats) {
       this.rats.getChildren().forEach((rat) => {
         if (!rat.active || rat.getData("hp") <= 0) return;
         const state = rat.getData("state");
+        if (state === "patrol" && (Math.abs(rat.y - this.player.y) > 960 || Math.abs(rat.x - this.player.x) > 1100)) {
+          if (rat.body && rat.body.velocity.x !== 0) rat.setVelocityX(0);
+          return;
+        }
         if (state === "stunned") {
           if (rat.body.blocked.down) rat.setVelocityX(0);
           if (!Guard.isStunned(rat, this.time.now)) {

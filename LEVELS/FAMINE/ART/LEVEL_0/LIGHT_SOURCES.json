@@ -1,0 +1,30 @@
+{
+ "room": "LEVEL_0",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "note": "LIGHT.png holds light and shade; NORMAL blend (never ADD over the pale sky).",
+ "lights": [
+  {
+   "x": 520,
+   "y": 300,
+   "kind": "shaft",
+   "radius": 46,
+   "hue": "pale"
+  },
+  {
+   "x": 243,
+   "y": 384,
+   "kind": "shrine",
+   "radius": 30,
+   "hue": "pale"
+  },
+  {
+   "x": 1120,
+   "y": 340,
+   "kind": "shaft",
+   "radius": 46,
+   "hue": "pale"
+  }
+ ]
+}

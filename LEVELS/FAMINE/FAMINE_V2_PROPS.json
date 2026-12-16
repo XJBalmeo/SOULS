@@ -1,0 +1,7239 @@
+{
+  "frames": {
+    "interior_window_tracery": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 65,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 65,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_tree_crooked": {
+      "frame": {
+        "x": 71,
+        "y": 2,
+        "w": 93,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_tree_dead": {
+      "frame": {
+        "x": 168,
+        "y": 2,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_broken": {
+      "frame": {
+        "x": 268,
+        "y": 2,
+        "w": 49,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_saint": {
+      "frame": {
+        "x": 321,
+        "y": 2,
+        "w": 49,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_shattered": {
+      "frame": {
+        "x": 374,
+        "y": 2,
+        "w": 49,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_sun": {
+      "frame": {
+        "x": 427,
+        "y": 2,
+        "w": 54,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_triplet": {
+      "frame": {
+        "x": 485,
+        "y": 2,
+        "w": 48,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_tree_thin": {
+      "frame": {
+        "x": 537,
+        "y": 2,
+        "w": 65,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 65,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 87
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_bell_frame": {
+      "frame": {
+        "x": 606,
+        "y": 2,
+        "w": 74,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_door_double": {
+      "frame": {
+        "x": 684,
+        "y": 2,
+        "w": 67,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 67,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 67,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_door_gothic": {
+      "frame": {
+        "x": 755,
+        "y": 2,
+        "w": 71,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 71,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 71,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_window_lancet": {
+      "frame": {
+        "x": 830,
+        "y": 2,
+        "w": 42,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arch_heavy": {
+      "frame": {
+        "x": 876,
+        "y": 2,
+        "w": 92,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 92,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 92,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arch_moss": {
+      "frame": {
+        "x": 2,
+        "y": 102,
+        "w": 78,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 78,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 78,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arch_round": {
+      "frame": {
+        "x": 84,
+        "y": 102,
+        "w": 75,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 75,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 75,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterwheel": {
+      "frame": {
+        "x": 163,
+        "y": 102,
+        "w": 80,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_door_barred": {
+      "frame": {
+        "x": 247,
+        "y": 102,
+        "w": 48,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_door_wood": {
+      "frame": {
+        "x": 299,
+        "y": 102,
+        "w": 49,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_shrine_cross": {
+      "frame": {
+        "x": 352,
+        "y": 102,
+        "w": 53,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 53,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_statue_mother": {
+      "frame": {
+        "x": 409,
+        "y": 102,
+        "w": 62,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_statue_prayer": {
+      "frame": {
+        "x": 475,
+        "y": 102,
+        "w": 28,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_throne_royal": {
+      "frame": {
+        "x": 507,
+        "y": 102,
+        "w": 48,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_tree_broken": {
+      "frame": {
+        "x": 559,
+        "y": 102,
+        "w": 57,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 57,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 57,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arcade": {
+      "frame": {
+        "x": 620,
+        "y": 102,
+        "w": 98,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 98,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arcade_flooded": {
+      "frame": {
+        "x": 722,
+        "y": 102,
+        "w": 73,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arcade_ruined": {
+      "frame": {
+        "x": 799,
+        "y": 102,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_arch_ruined": {
+      "frame": {
+        "x": 867,
+        "y": 102,
+        "w": 68,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_chain_ring": {
+      "frame": {
+        "x": 939,
+        "y": 102,
+        "w": 12,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_hoist": {
+      "frame": {
+        "x": 2,
+        "y": 178,
+        "w": 68,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_ladder": {
+      "frame": {
+        "x": 74,
+        "y": 178,
+        "w": 25,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 25,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 25,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_ladder_narrow": {
+      "frame": {
+        "x": 103,
+        "y": 178,
+        "w": 20,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_ossuary_wall": {
+      "frame": {
+        "x": 127,
+        "y": 178,
+        "w": 74,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_rope_ladder": {
+      "frame": {
+        "x": 205,
+        "y": 178,
+        "w": 20,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_rope_plain": {
+      "frame": {
+        "x": 229,
+        "y": 178,
+        "w": 8,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 8,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_rope_thick": {
+      "frame": {
+        "x": 241,
+        "y": 178,
+        "w": 8,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 8,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sluice_closed": {
+      "frame": {
+        "x": 253,
+        "y": 178,
+        "w": 63,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 63,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 63,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sluice_flowing": {
+      "frame": {
+        "x": 320,
+        "y": 178,
+        "w": 62,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_bell_small": {
+      "frame": {
+        "x": 386,
+        "y": 178,
+        "w": 33,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_column_cracked": {
+      "frame": {
+        "x": 423,
+        "y": 178,
+        "w": 25,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 25,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 25,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_column_fluted": {
+      "frame": {
+        "x": 452,
+        "y": 178,
+        "w": 28,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_column_square": {
+      "frame": {
+        "x": 484,
+        "y": 178,
+        "w": 27,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_niche_bowl": {
+      "frame": {
+        "x": 515,
+        "y": 178,
+        "w": 34,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_niche_empty": {
+      "frame": {
+        "x": 553,
+        "y": 178,
+        "w": 34,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_niche_relic": {
+      "frame": {
+        "x": 591,
+        "y": 178,
+        "w": 34,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_niche_skulls": {
+      "frame": {
+        "x": 629,
+        "y": 178,
+        "w": 35,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_pilaster": {
+      "frame": {
+        "x": 668,
+        "y": 178,
+        "w": 22,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_statue_beggar": {
+      "frame": {
+        "x": 694,
+        "y": 178,
+        "w": 37,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_throne": {
+      "frame": {
+        "x": 735,
+        "y": 178,
+        "w": 41,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 41,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_throne_broken": {
+      "frame": {
+        "x": 780,
+        "y": 178,
+        "w": 42,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_iron_gate": {
+      "frame": {
+        "x": 826,
+        "y": 178,
+        "w": 73,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_altar_candles": {
+      "frame": {
+        "x": 903,
+        "y": 178,
+        "w": 83,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 83,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 63
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_altar_steps": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 82,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 82,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 82,
+        "h": 63
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_coffin_cross": {
+      "frame": {
+        "x": 88,
+        "y": 246,
+        "w": 30,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_coffin_open": {
+      "frame": {
+        "x": 122,
+        "y": 246,
+        "w": 29,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 29,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_coffin_plain": {
+      "frame": {
+        "x": 155,
+        "y": 246,
+        "w": 30,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterfall_arch": {
+      "frame": {
+        "x": 189,
+        "y": 246,
+        "w": 43,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 43,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterfall_face": {
+      "frame": {
+        "x": 236,
+        "y": 246,
+        "w": 34,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterfall_pipe": {
+      "frame": {
+        "x": 274,
+        "y": 246,
+        "w": 34,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_banner_cross": {
+      "frame": {
+        "x": 312,
+        "y": 246,
+        "w": 34,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_banner_fork": {
+      "frame": {
+        "x": 350,
+        "y": 246,
+        "w": 37,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_banner_ripped": {
+      "frame": {
+        "x": 391,
+        "y": 246,
+        "w": 39,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 39,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 39,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_banner_tattered": {
+      "frame": {
+        "x": 434,
+        "y": 246,
+        "w": 36,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_statue_starved": {
+      "frame": {
+        "x": 474,
+        "y": 246,
+        "w": 62,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_banner_olive": {
+      "frame": {
+        "x": 540,
+        "y": 246,
+        "w": 28,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_banner_plain": {
+      "frame": {
+        "x": 572,
+        "y": 246,
+        "w": 33,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_banner_red": {
+      "frame": {
+        "x": 609,
+        "y": 246,
+        "w": 27,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_fountain_large": {
+      "frame": {
+        "x": 640,
+        "y": 246,
+        "w": 73,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_iron_gate_low": {
+      "frame": {
+        "x": 717,
+        "y": 246,
+        "w": 66,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_lamp_double": {
+      "frame": {
+        "x": 787,
+        "y": 246,
+        "w": 38,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_lamp_single": {
+      "frame": {
+        "x": 829,
+        "y": 246,
+        "w": 24,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_lamp_wood": {
+      "frame": {
+        "x": 857,
+        "y": 246,
+        "w": 35,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_monument": {
+      "frame": {
+        "x": 896,
+        "y": 246,
+        "w": 30,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_monument_banner": {
+      "frame": {
+        "x": 930,
+        "y": 246,
+        "w": 32,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stall_canvas": {
+      "frame": {
+        "x": 2,
+        "y": 313,
+        "w": 82,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 82,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 82,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stall_dry_goods": {
+      "frame": {
+        "x": 88,
+        "y": 313,
+        "w": 76,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 76,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stall_red": {
+      "frame": {
+        "x": 168,
+        "y": 313,
+        "w": 71,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 71,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 71,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stall_torn": {
+      "frame": {
+        "x": 243,
+        "y": 313,
+        "w": 89,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 89,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 89,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_statue_robed": {
+      "frame": {
+        "x": 336,
+        "y": 313,
+        "w": 38,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_well": {
+      "frame": {
+        "x": 378,
+        "y": 313,
+        "w": 59,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 59,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 59,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_arcade_three": {
+      "frame": {
+        "x": 441,
+        "y": 313,
+        "w": 150,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 150,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 150,
+        "h": 56
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_chain": {
+      "frame": {
+        "x": 595,
+        "y": 313,
+        "w": 8,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 8,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_drain_round": {
+      "frame": {
+        "x": 607,
+        "y": 313,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_gear": {
+      "frame": {
+        "x": 659,
+        "y": 313,
+        "w": 50,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grave_monolith": {
+      "frame": {
+        "x": 713,
+        "y": 313,
+        "w": 33,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grave_ring": {
+      "frame": {
+        "x": 750,
+        "y": 313,
+        "w": 22,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_root_thin": {
+      "frame": {
+        "x": 776,
+        "y": 313,
+        "w": 13,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_roots_wide": {
+      "frame": {
+        "x": 793,
+        "y": 313,
+        "w": 67,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 67,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 67,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sarcophagus": {
+      "frame": {
+        "x": 864,
+        "y": 313,
+        "w": 66,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sarcophagus_knight": {
+      "frame": {
+        "x": 934,
+        "y": 313,
+        "w": 74,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_valve_stand": {
+      "frame": {
+        "x": 2,
+        "y": 373,
+        "w": 41,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 41,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_vine_curtain": {
+      "frame": {
+        "x": 47,
+        "y": 373,
+        "w": 46,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 46,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 46,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterfall_side": {
+      "frame": {
+        "x": 97,
+        "y": 373,
+        "w": 44,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_waterwheel_segment": {
+      "frame": {
+        "x": 145,
+        "y": 373,
+        "w": 45,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_brazier_hanging": {
+      "frame": {
+        "x": 194,
+        "y": 373,
+        "w": 24,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_cage_round": {
+      "frame": {
+        "x": 222,
+        "y": 373,
+        "w": 28,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_cage_square": {
+      "frame": {
+        "x": 254,
+        "y": 373,
+        "w": 34,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_column_broken": {
+      "frame": {
+        "x": 292,
+        "y": 373,
+        "w": 27,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_lantern_big": {
+      "frame": {
+        "x": 323,
+        "y": 373,
+        "w": 19,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_pilaster_inset": {
+      "frame": {
+        "x": 346,
+        "y": 373,
+        "w": 13,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_shrine_stone": {
+      "frame": {
+        "x": 363,
+        "y": 373,
+        "w": 28,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_arch_broken": {
+      "frame": {
+        "x": 395,
+        "y": 373,
+        "w": 47,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 47,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 47,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_arch_gate": {
+      "frame": {
+        "x": 446,
+        "y": 373,
+        "w": 43,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 43,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_awning_empty": {
+      "frame": {
+        "x": 493,
+        "y": 373,
+        "w": 44,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_fountain_small": {
+      "frame": {
+        "x": 541,
+        "y": 373,
+        "w": 46,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 46,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 46,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_gate_pillar_tall": {
+      "frame": {
+        "x": 591,
+        "y": 373,
+        "w": 16,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stall_sacks": {
+      "frame": {
+        "x": 611,
+        "y": 373,
+        "w": 64,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_statue_angel": {
+      "frame": {
+        "x": 679,
+        "y": 373,
+        "w": 35,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_viaduct": {
+      "frame": {
+        "x": 718,
+        "y": 373,
+        "w": 165,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 165,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 165,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_viaduct_broken": {
+      "frame": {
+        "x": 887,
+        "y": 373,
+        "w": 91,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 91,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 91,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wagon_covered": {
+      "frame": {
+        "x": 2,
+        "y": 425,
+        "w": 65,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 65,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_post": {
+      "frame": {
+        "x": 71,
+        "y": 425,
+        "w": 17,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_arcade_two": {
+      "frame": {
+        "x": 92,
+        "y": 425,
+        "w": 79,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 79,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 79,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_bridge_double": {
+      "frame": {
+        "x": 175,
+        "y": 425,
+        "w": 114,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 114,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 114,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_bridge_single": {
+      "frame": {
+        "x": 293,
+        "y": 425,
+        "w": 106,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 106,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_pillar_cracked": {
+      "frame": {
+        "x": 403,
+        "y": 425,
+        "w": 22,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_pillar_fluted": {
+      "frame": {
+        "x": 429,
+        "y": 425,
+        "w": 17,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_pillar_moss": {
+      "frame": {
+        "x": 450,
+        "y": 425,
+        "w": 19,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_pillar_wide": {
+      "frame": {
+        "x": 473,
+        "y": 425,
+        "w": 20,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_arch": {
+      "frame": {
+        "x": 497,
+        "y": 425,
+        "w": 49,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_arch_wide": {
+      "frame": {
+        "x": 550,
+        "y": 425,
+        "w": 52,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_slit": {
+      "frame": {
+        "x": 606,
+        "y": 425,
+        "w": 28,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_slit_lit": {
+      "frame": {
+        "x": 638,
+        "y": 425,
+        "w": 28,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_vine": {
+      "frame": {
+        "x": 670,
+        "y": 425,
+        "w": 23,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 46
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_roots": {
+      "frame": {
+        "x": 697,
+        "y": 425,
+        "w": 32,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 45
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_cloth_awning": {
+      "frame": {
+        "x": 733,
+        "y": 425,
+        "w": 67,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 67,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 67,
+        "h": 44
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_candelabra_five": {
+      "frame": {
+        "x": 804,
+        "y": 425,
+        "w": 31,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 42
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_candelabra_tall": {
+      "frame": {
+        "x": 839,
+        "y": 425,
+        "w": 25,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 25,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 25,
+        "h": 42
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_brazier": {
+      "frame": {
+        "x": 868,
+        "y": 425,
+        "w": 21,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_cage": {
+      "frame": {
+        "x": 893,
+        "y": 425,
+        "w": 25,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 25,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 25,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_chain_hook": {
+      "frame": {
+        "x": 922,
+        "y": 425,
+        "w": 12,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_drain_arch": {
+      "frame": {
+        "x": 938,
+        "y": 425,
+        "w": 56,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grate_wide": {
+      "frame": {
+        "x": 2,
+        "y": 477,
+        "w": 59,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 59,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 59,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grave_round": {
+      "frame": {
+        "x": 65,
+        "y": 477,
+        "w": 31,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_ivy": {
+      "frame": {
+        "x": 100,
+        "y": 477,
+        "w": 37,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_moss_long": {
+      "frame": {
+        "x": 141,
+        "y": 477,
+        "w": 33,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_cross": {
+      "frame": {
+        "x": 178,
+        "y": 477,
+        "w": 41,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 41,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_brazier_big": {
+      "frame": {
+        "x": 223,
+        "y": 477,
+        "w": 27,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_drape_long": {
+      "frame": {
+        "x": 254,
+        "y": 477,
+        "w": 44,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_drape_torn": {
+      "frame": {
+        "x": 302,
+        "y": 477,
+        "w": 52,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_lantern_small": {
+      "frame": {
+        "x": 358,
+        "y": 477,
+        "w": 16,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_bunting": {
+      "frame": {
+        "x": 378,
+        "y": 477,
+        "w": 68,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_cart_sacks": {
+      "frame": {
+        "x": 450,
+        "y": 477,
+        "w": 73,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_fence_long": {
+      "frame": {
+        "x": 527,
+        "y": 477,
+        "w": 69,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 69,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_gate_panel": {
+      "frame": {
+        "x": 600,
+        "y": 477,
+        "w": 22,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_gate_pillar": {
+      "frame": {
+        "x": 626,
+        "y": 477,
+        "w": 11,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_grave_cross": {
+      "frame": {
+        "x": 641,
+        "y": 477,
+        "w": 24,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_grave_ring": {
+      "frame": {
+        "x": 669,
+        "y": 477,
+        "w": 20,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_statue_kneeling": {
+      "frame": {
+        "x": 693,
+        "y": 477,
+        "w": 41,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 41,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_ruin": {
+      "frame": {
+        "x": 738,
+        "y": 477,
+        "w": 40,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_well_broken": {
+      "frame": {
+        "x": 782,
+        "y": 477,
+        "w": 45,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_memorial": {
+      "frame": {
+        "x": 831,
+        "y": 477,
+        "w": 24,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_memorial_cracked": {
+      "frame": {
+        "x": 859,
+        "y": 477,
+        "w": 23,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_memorial_moss": {
+      "frame": {
+        "x": 886,
+        "y": 477,
+        "w": 23,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_root_corner": {
+      "frame": {
+        "x": 913,
+        "y": 477,
+        "w": 35,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 39
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_candelabra_three": {
+      "frame": {
+        "x": 952,
+        "y": 477,
+        "w": 27,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 37
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_cart_empty": {
+      "frame": {
+        "x": 2,
+        "y": 521,
+        "w": 66,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 36
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_barrel": {
+      "frame": {
+        "x": 72,
+        "y": 521,
+        "w": 28,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_crates_stack": {
+      "frame": {
+        "x": 104,
+        "y": 521,
+        "w": 38,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grate_square": {
+      "frame": {
+        "x": 146,
+        "y": 521,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_lantern": {
+      "frame": {
+        "x": 182,
+        "y": 521,
+        "w": 13,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_lantern_small": {
+      "frame": {
+        "x": 199,
+        "y": 521,
+        "w": 11,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_elbow": {
+      "frame": {
+        "x": 214,
+        "y": 521,
+        "w": 29,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 29,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_tee": {
+      "frame": {
+        "x": 247,
+        "y": 521,
+        "w": 37,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_valve": {
+      "frame": {
+        "x": 288,
+        "y": 521,
+        "w": 61,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 61,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 61,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_tomb_effigy": {
+      "frame": {
+        "x": 353,
+        "y": 521,
+        "w": 56,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_urn_green": {
+      "frame": {
+        "x": 413,
+        "y": 521,
+        "w": 25,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 25,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 25,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_brazier_small": {
+      "frame": {
+        "x": 442,
+        "y": 521,
+        "w": 19,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_candlestick": {
+      "frame": {
+        "x": 465,
+        "y": 521,
+        "w": 12,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 12,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_drape_short": {
+      "frame": {
+        "x": 481,
+        "y": 521,
+        "w": 38,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_bowed": {
+      "frame": {
+        "x": 523,
+        "y": 521,
+        "w": 33,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_bowl": {
+      "frame": {
+        "x": 560,
+        "y": 521,
+        "w": 34,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_chalice": {
+      "frame": {
+        "x": 598,
+        "y": 521,
+        "w": 31,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_harvest": {
+      "frame": {
+        "x": 633,
+        "y": 521,
+        "w": 37,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_prayer": {
+      "frame": {
+        "x": 674,
+        "y": 521,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_skull": {
+      "frame": {
+        "x": 710,
+        "y": 521,
+        "w": 34,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_relief_wheat": {
+      "frame": {
+        "x": 748,
+        "y": 521,
+        "w": 31,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barricade_long": {
+      "frame": {
+        "x": 783,
+        "y": 521,
+        "w": 71,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 71,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 71,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barricade_plank": {
+      "frame": {
+        "x": 858,
+        "y": 521,
+        "w": 56,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barricade_x": {
+      "frame": {
+        "x": 918,
+        "y": 521,
+        "w": 48,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_chimney": {
+      "frame": {
+        "x": 970,
+        "y": 521,
+        "w": 20,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_chimney_small": {
+      "frame": {
+        "x": 994,
+        "y": 521,
+        "w": 16,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_crates_stack": {
+      "frame": {
+        "x": 2,
+        "y": 561,
+        "w": 42,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_fence_short": {
+      "frame": {
+        "x": 48,
+        "y": 561,
+        "w": 43,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 43,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_palisade": {
+      "frame": {
+        "x": 95,
+        "y": 561,
+        "w": 45,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_roof_dormer": {
+      "frame": {
+        "x": 144,
+        "y": 561,
+        "w": 49,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_roof_gable": {
+      "frame": {
+        "x": 197,
+        "y": 561,
+        "w": 61,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 61,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 61,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_roof_slope": {
+      "frame": {
+        "x": 262,
+        "y": 561,
+        "w": 47,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 47,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 47,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_roof_tiles": {
+      "frame": {
+        "x": 313,
+        "y": 561,
+        "w": 71,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 71,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 71,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_rubble_heap": {
+      "frame": {
+        "x": 388,
+        "y": 561,
+        "w": 63,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 63,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 63,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_rubble_steps": {
+      "frame": {
+        "x": 455,
+        "y": 561,
+        "w": 35,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_shop_banner": {
+      "frame": {
+        "x": 494,
+        "y": 561,
+        "w": 29,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 29,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_shop_sign": {
+      "frame": {
+        "x": 527,
+        "y": 561,
+        "w": 26,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_breach": {
+      "frame": {
+        "x": 557,
+        "y": 561,
+        "w": 42,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_doorway": {
+      "frame": {
+        "x": 603,
+        "y": 561,
+        "w": 49,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_windows": {
+      "frame": {
+        "x": 656,
+        "y": 561,
+        "w": 45,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_rubble_wall": {
+      "frame": {
+        "x": 705,
+        "y": 561,
+        "w": 49,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stairs_cracked": {
+      "frame": {
+        "x": 758,
+        "y": 561,
+        "w": 50,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stairs_moss": {
+      "frame": {
+        "x": 812,
+        "y": 561,
+        "w": 47,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 47,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 47,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stairs_up": {
+      "frame": {
+        "x": 863,
+        "y": 561,
+        "w": 49,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_arch_small": {
+      "frame": {
+        "x": 916,
+        "y": 561,
+        "w": 31,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_arch_corner": {
+      "frame": {
+        "x": 951,
+        "y": 561,
+        "w": 17,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_broken_corner": {
+      "frame": {
+        "x": 972,
+        "y": 561,
+        "w": 23,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_broken_edge": {
+      "frame": {
+        "x": 999,
+        "y": 561,
+        "w": 16,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_panel": {
+      "frame": {
+        "x": 2,
+        "y": 597,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_panel_cracked": {
+      "frame": {
+        "x": 38,
+        "y": 597,
+        "w": 31,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_panel_dark": {
+      "frame": {
+        "x": 73,
+        "y": 597,
+        "w": 30,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_panel_moss": {
+      "frame": {
+        "x": 107,
+        "y": 597,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_wall_panel_moss_cracked": {
+      "frame": {
+        "x": 143,
+        "y": 597,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_grave_small": {
+      "frame": {
+        "x": 179,
+        "y": 597,
+        "w": 20,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stump_tall": {
+      "frame": {
+        "x": 203,
+        "y": 597,
+        "w": 39,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 39,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 39,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_barrel_small": {
+      "frame": {
+        "x": 246,
+        "y": 597,
+        "w": 21,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_bracket": {
+      "frame": {
+        "x": 271,
+        "y": 597,
+        "w": 17,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_brazier_small": {
+      "frame": {
+        "x": 292,
+        "y": 597,
+        "w": 27,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_candles": {
+      "frame": {
+        "x": 323,
+        "y": 597,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_crate": {
+      "frame": {
+        "x": 351,
+        "y": 597,
+        "w": 27,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_moss_short": {
+      "frame": {
+        "x": 382,
+        "y": 597,
+        "w": 29,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 29,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_joint": {
+      "frame": {
+        "x": 415,
+        "y": 597,
+        "w": 32,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_braced": {
+      "frame": {
+        "x": 451,
+        "y": 597,
+        "w": 37,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_posts": {
+      "frame": {
+        "x": 492,
+        "y": 597,
+        "w": 43,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 43,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_rotten": {
+      "frame": {
+        "x": 539,
+        "y": 597,
+        "w": 60,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_wood": {
+      "frame": {
+        "x": 603,
+        "y": 597,
+        "w": 39,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 39,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 39,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_wood_long": {
+      "frame": {
+        "x": 646,
+        "y": 597,
+        "w": 55,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_post_braced": {
+      "frame": {
+        "x": 705,
+        "y": 597,
+        "w": 22,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_post_t": {
+      "frame": {
+        "x": 731,
+        "y": 597,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sack": {
+      "frame": {
+        "x": 763,
+        "y": 597,
+        "w": 22,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_spikes_high": {
+      "frame": {
+        "x": 789,
+        "y": 597,
+        "w": 42,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_urn_brown": {
+      "frame": {
+        "x": 835,
+        "y": 597,
+        "w": 18,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_wall_ring": {
+      "frame": {
+        "x": 857,
+        "y": 597,
+        "w": 21,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_capital_layered": {
+      "frame": {
+        "x": 882,
+        "y": 597,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_capital_ornate": {
+      "frame": {
+        "x": 914,
+        "y": 597,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_capital_plain": {
+      "frame": {
+        "x": 946,
+        "y": 597,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_corbel_plain": {
+      "frame": {
+        "x": 978,
+        "y": 597,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_corbel_round": {
+      "frame": {
+        "x": 2,
+        "y": 633,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barrel": {
+      "frame": {
+        "x": 30,
+        "y": 633,
+        "w": 20,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_brush": {
+      "frame": {
+        "x": 54,
+        "y": 633,
+        "w": 35,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_grave_broken": {
+      "frame": {
+        "x": 93,
+        "y": 633,
+        "w": 23,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_grave_slab": {
+      "frame": {
+        "x": 120,
+        "y": 633,
+        "w": 18,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_sack_tall": {
+      "frame": {
+        "x": 142,
+        "y": 633,
+        "w": 19,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_sacks_stack": {
+      "frame": {
+        "x": 165,
+        "y": 633,
+        "w": 45,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_sandbags": {
+      "frame": {
+        "x": 214,
+        "y": 633,
+        "w": 58,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_shop_sign_oval": {
+      "frame": {
+        "x": 276,
+        "y": 633,
+        "w": 26,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_wall_low": {
+      "frame": {
+        "x": 306,
+        "y": 633,
+        "w": 58,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_beam_braced": {
+      "frame": {
+        "x": 368,
+        "y": 633,
+        "w": 45,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_bridge_rail": {
+      "frame": {
+        "x": 417,
+        "y": 633,
+        "w": 63,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 63,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 63,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_bridge_rail_moss": {
+      "frame": {
+        "x": 484,
+        "y": 633,
+        "w": 63,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 63,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 63,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_corbel": {
+      "frame": {
+        "x": 551,
+        "y": 633,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_pillar_ruin": {
+      "frame": {
+        "x": 583,
+        "y": 633,
+        "w": 22,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_platform_braced": {
+      "frame": {
+        "x": 609,
+        "y": 633,
+        "w": 55,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_platform_broken": {
+      "frame": {
+        "x": 668,
+        "y": 633,
+        "w": 64,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_bracket_corner": {
+      "frame": {
+        "x": 736,
+        "y": 633,
+        "w": 26,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 20
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barrel_small": {
+      "frame": {
+        "x": 766,
+        "y": 633,
+        "w": 17,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 20
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_basket_handle": {
+      "frame": {
+        "x": 787,
+        "y": 633,
+        "w": 19,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 20
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_bench_arch": {
+      "frame": {
+        "x": 810,
+        "y": 633,
+        "w": 45,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 20
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_candle": {
+      "frame": {
+        "x": 859,
+        "y": 633,
+        "w": 10,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 10,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_candles_low": {
+      "frame": {
+        "x": 873,
+        "y": 633,
+        "w": 23,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 23,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_cap": {
+      "frame": {
+        "x": 900,
+        "y": 633,
+        "w": 13,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_long": {
+      "frame": {
+        "x": 917,
+        "y": 633,
+        "w": 36,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_medium": {
+      "frame": {
+        "x": 957,
+        "y": 633,
+        "w": 32,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pipe_short": {
+      "frame": {
+        "x": 993,
+        "y": 633,
+        "w": 28,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 28,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_platform_planks": {
+      "frame": {
+        "x": 2,
+        "y": 661,
+        "w": 42,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_spikes_low": {
+      "frame": {
+        "x": 48,
+        "y": 661,
+        "w": 37,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_urn_small": {
+      "frame": {
+        "x": 89,
+        "y": 661,
+        "w": 13,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_frieze_arches": {
+      "frame": {
+        "x": 106,
+        "y": 661,
+        "w": 54,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_frieze_crosses": {
+      "frame": {
+        "x": 164,
+        "y": 661,
+        "w": 53,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 53,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_frieze_dentil": {
+      "frame": {
+        "x": 221,
+        "y": 661,
+        "w": 50,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_frieze_flowers": {
+      "frame": {
+        "x": 275,
+        "y": 661,
+        "w": 72,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "interior_frieze_slots": {
+      "frame": {
+        "x": 351,
+        "y": 661,
+        "w": 74,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_barrel_broken": {
+      "frame": {
+        "x": 429,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_bench": {
+      "frame": {
+        "x": 449,
+        "y": 661,
+        "w": 51,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 51,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 51,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_crate": {
+      "frame": {
+        "x": 504,
+        "y": 661,
+        "w": 20,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_crate_slatted": {
+      "frame": {
+        "x": 528,
+        "y": 661,
+        "w": 21,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_pedestal": {
+      "frame": {
+        "x": 553,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_rubble_stones": {
+      "frame": {
+        "x": 573,
+        "y": 661,
+        "w": 27,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_sack": {
+      "frame": {
+        "x": 604,
+        "y": 661,
+        "w": 20,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_stump": {
+      "frame": {
+        "x": 628,
+        "y": 661,
+        "w": 41,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 41,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_floor_band": {
+      "frame": {
+        "x": 673,
+        "y": 661,
+        "w": 45,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_floor_band_dark": {
+      "frame": {
+        "x": 722,
+        "y": 661,
+        "w": 44,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_floor_band_moss": {
+      "frame": {
+        "x": 770,
+        "y": 661,
+        "w": 45,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_ledge_braced": {
+      "frame": {
+        "x": 819,
+        "y": 661,
+        "w": 31,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 31,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 31,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_block": {
+      "frame": {
+        "x": 854,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_cracked": {
+      "frame": {
+        "x": 874,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_dark": {
+      "frame": {
+        "x": 894,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_moss": {
+      "frame": {
+        "x": 914,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_stone_moss_cracked": {
+      "frame": {
+        "x": 934,
+        "y": 661,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_basket": {
+      "frame": {
+        "x": 954,
+        "y": 661,
+        "w": 15,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 14
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_sack_flat": {
+      "frame": {
+        "x": 973,
+        "y": 661,
+        "w": 21,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_trap_cover": {
+      "frame": {
+        "x": 2,
+        "y": 681,
+        "w": 30,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_trap_grate": {
+      "frame": {
+        "x": 36,
+        "y": 681,
+        "w": 26,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_fallen_branch": {
+      "frame": {
+        "x": 66,
+        "y": 681,
+        "w": 68,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_sack_small": {
+      "frame": {
+        "x": 138,
+        "y": 681,
+        "w": 14,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_ledge_broken": {
+      "frame": {
+        "x": 156,
+        "y": 681,
+        "w": 17,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 17,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_rubble_low": {
+      "frame": {
+        "x": 177,
+        "y": 681,
+        "w": 36,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "outdoor_basket_empty": {
+      "frame": {
+        "x": 217,
+        "y": 681,
+        "w": 21,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 10
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_rubble_small": {
+      "frame": {
+        "x": 242,
+        "y": 681,
+        "w": 19,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 10
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "crypt_pressure_plate": {
+      "frame": {
+        "x": 265,
+        "y": 681,
+        "w": 21,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 21,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 21,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_ledge_plain": {
+      "frame": {
+        "x": 290,
+        "y": 681,
+        "w": 22,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_trim_moss": {
+      "frame": {
+        "x": 316,
+        "y": 681,
+        "w": 18,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_trim_plain": {
+      "frame": {
+        "x": 338,
+        "y": 681,
+        "w": 30,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 30,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_trim_recess": {
+      "frame": {
+        "x": 372,
+        "y": 681,
+        "w": 24,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "terrain_trim_small": {
+      "frame": {
+        "x": 400,
+        "y": 681,
+        "w": 24,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 8
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "meta": {
+    "app": "SOULS development kit",
+    "version": "1.0",
+    "image": "FAMINE_V2_PROPS.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1024,
+      "h": 695
+    },
+    "scale": "1"
+  }
+}

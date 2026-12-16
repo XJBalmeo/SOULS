@@ -1,0 +1,16 @@
+{
+ "status": "V2 sample candidate",
+ "drift": {
+  "FOG_BAND_FAR": {
+   "px_per_s": 4,
+   "direction": "left",
+   "depth": 4.5
+  },
+  "FOG_BAND_NEAR": {
+   "px_per_s": 7,
+   "direction": "right",
+   "depth": -4
+  }
+ },
+ "notes": "FOG_BAND_FAR drifts in front of the buildings' feet, behind the DECK. MIST palette, NORMAL."
+}

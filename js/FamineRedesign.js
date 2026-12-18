@@ -35,22 +35,57 @@ const FamineRedesign = (() => {
         closed: "LEAF-CLOSED.png",
         open: "LEAF-OPEN.png",
         moving: "LEAF.png",
+        front: "FRONT.png", // near jamb, arch, and the east wall up to the top of the room
       },
-      canvas: { width: 136, height: 192, originX: 0.5, originY: 1 },
-      depths: { rear: 1, leaf: 6, fixed: 7 },
+      // The castle gatehouse (tools/art/room2.py).
+      canvas: { width: 144, height: 208, originX: 0.5, originY: 1 },
+      depths: { rear: 1, leaf: 6, fixed: 7, front: 10.6, frontUpper: 9.9, rim: 4.4 },
+      // West of this canvas column FRAME is the jamb that sticks out: drawn under the fog (4.5), so it drifts over it.
+      rimRight: 61,
+      // From this canvas column east, FRONT is over the hero top to bottom, whatever he does (owner). West of
+      // it (the masonry over the opening) FRONT stays behind him, and the ceiling keeps his head out of it.
+      frontLeft: 103,
+      // Solid masonry over the walkway, canvas px [left, right, underside]: the arch's intrados plus the 6 px his
+      // hood is drawn above his hitbox, up to the LDtk roof at ceilingTop. East of the opening he is behind the wall.
+      ceilingTop: 32,
+      ceiling: [[35, 49, 125], [49, 53, 114], [53, 57, 105], [57, 61, 98], [61, 65, 93], [65, 69, 89], [69, 73, 86],
+        [73, 77, 85], [77, 81, 84], [81, 85, 83], [85, 89, 84], [89, 93, 86], [93, 97, 90], [97, 101, 97],
+        [101, 103, 108], [103, 144, 110]],
       animation: {
-        x: 31,
-        y: 78,
-        width: 74,
-        height: 114,
-        travel: 105,
-        clip: { x: 31, y: 79, width: 74, height: 113 },
+        shake: true, // jolts up like the trap wall (ArenaWall.lift)
+        delay: 300,
+        duration: 1300,
+        x: 52,
+        y: 74,
+        width: 62,
+        height: 134,
+        travel: 130,
+        clip: { x: 52, y: 74, width: 62, height: 134 },
       },
     },
   };
 
-  // The cathedral gate of the 7-room map reuses the grain vault gate art.
-  GATE_SPECS["Famine_PilgrimsRefuge:gate:cathedral"] = GATE_SPECS["Famine_GrainVault:gate:exit"];
+  // The cathedral gate of the 7-room map (tools/art/room5.py): iron-bound doors under a pointed arch.
+  GATE_SPECS["Famine_PilgrimsRefuge:gate:cathedral"] = {
+    prefix: "famine_gate_cathedral_",
+    dir: "LEVELS/FAMINE/ART/FAMINE_PILGRIMS_REFUGE/GATE/",
+    layers: { rear: "REAR.png", fixed: "FRAME.png", closed: "LEAF-CLOSED.png", open: "LEAF-OPEN.png", moving: "LEAF.png" },
+    canvas: { width: 144, height: 208, originX: 0.5, originY: 1 },
+    // The wall beside the doorway is the east half of the entrance's ENTRANCE_FRONT.png. Until the gate has
+    // trapped him, it and the gate are behind the actors (10); afterwards they are over him, and he stops at faceX
+    // (from the gate's x), just inside the room, past the end of the wall, rather than hidden behind it (owner 2026-12-18).
+    wall: "famine_redesign_Famine_PilgrimsRefuge_entrance_front",
+    depths: { rear: 1, leaf: 6, fixed: 7, wall: 12 }, // the right wall is always over him (owner)
+    trap: { leaf: 10.4, fixed: 10.5, wall: 12, dust: 12.1, faceX: 96 },
+    // Solid masonry over the walkway, as on the castle gate: this arch's intrados plus the 6 px of hood, up to the
+    // LDtk roof at ceilingTop, and on east over the end wall. Open or closed; only the leaf's blocker goes.
+    ceilingTop: 0,
+    ceiling: [[37, 50, 138], [50, 54, 118], [54, 58, 105], [58, 62, 96], [62, 66, 89], [66, 70, 83], [70, 74, 78],
+      [74, 78, 74], [78, 82, 75], [82, 86, 78], [86, 90, 81], [90, 94, 86], [94, 98, 93], [98, 102, 106], [102, 160, 126]],
+    // The open west arch is the same doorway this many px west of the gate, so it gets the same ceiling.
+    ceilingTwins: [-536],
+    animation: { dust: "Famine_ThreshingBarn", duration: 850, x: 58, y: 64, width: 56, height: 144, travel: 74, clip: { x: 58, y: 64, width: 56, height: 144 } },
+  };
 
   const smooth = (t) => {
     const v = Math.max(0, Math.min(1, t));
@@ -218,7 +253,10 @@ const FamineRedesign = (() => {
     const dressing = scene.add
       .image(offsetX - xMargin, top, texKey(id, "dressing"))
       .setOrigin(0, 0)
-      .setDepth(-2);
+      // The cathedral entrance's own wall overlaps both neighbours: its buttress closes the end of the market street.
+      .setDepth(id === "Famine_PilgrimsRefuge" ? -1.9 : -2);
+    // Its vault is painted on above the room, as far as the camera can look up.
+    if (id === "Famine_PilgrimsRefuge") dressing.y -= Math.max(0, dressing.height - level.pxHei);
     const deck = scene.add
       .image(offsetX, top, texKey(id, "deck"))
       .setOrigin(0, 0)
@@ -237,6 +275,12 @@ const FamineRedesign = (() => {
       light = scene.add.image(offsetX, top, texKey(id, "light")).setOrigin(0, 0).setDepth(9.5).setBlendMode(blend);
     }
     const front = attachFront(scene, level, offsetX, offsetY, top, id, deck, light);
+    // Optional window daylight drawn over the actors and the covered ground: SCREEN, so it only ever brightens.
+    let lightBeams = null;
+    if (scene.textures.exists(texKey(id, "light_beams"))) {
+      lightBeams = scene.add.image(offsetX, top, texKey(id, "light_beams")).setOrigin(0, 0).setDepth(11.6).setBlendMode(Phaser.BlendModes.SCREEN);
+    }
+    if (typeof AreaArt !== "undefined") AreaArt.addAcid(scene, id, offsetX, top);
     if (scene.textures.exists(texKey(id, "foreground"))) {
       foreground = scene.add.image(offsetX, top, texKey(id, "foreground")).setOrigin(0, 0).setDepth(25);
     }
@@ -246,11 +290,29 @@ const FamineRedesign = (() => {
     if (scene.textures.exists(texKey(id, "foreground_fast"))) {
       const fastSpec = scene.cache.json.exists("famine_lightsrc_" + id) ? scene.cache.json.get("famine_lightsrc_" + id) : null;
       const f = Math.max(1, Math.min(1.5, Number(fastSpec && fastSpec.fastForeground) || 1.18));
-      const fast = scene.add.image(offsetX, top, texKey(id, "foreground_fast")).setOrigin(0, 0).setDepth(26).setScrollFactor(f, 1);
-      fast.x += (offsetX + fast.width / 2 - scene.cameras.main.width / 2) * (f - 1);
+      const fast = scene.add.sprite(offsetX, top, texKey(id, "foreground_fast")).setOrigin(0, 0).setDepth(26).setScrollFactor(f, 1);
+      // "fastAcid" in the same file: the image is a sheet of frames stacked top to bottom, drawn from room row "y".
+      const sheet = fastSpec && fastSpec.fastAcid;
+      if (sheet) {
+        const key = texKey(id, "foreground_fast");
+        const texture = scene.textures.get(key);
+        const width = texture.getSourceImage().width;
+        const frames = [];
+        for (let i = 0; i < sheet.frames; i++) {
+          if (!texture.has("f" + i)) texture.add("f" + i, 0, 0, i * sheet.h, width, sheet.h);
+          frames.push({ key, frame: "f" + i });
+        }
+        if (!scene.anims.exists(key)) scene.anims.create({ key, frames, frameRate: sheet.rate, repeat: -1 });
+        fast.play(key);
+        fast.y = top + sheet.y;
+      }
+      // Art wider than the room hangs over both ends equally, so the layer still covers the screen at the edges
+      // and overlaps the neighbouring room's.
+      fast.x -= (fast.width - deck.width) / 2;
+      fast.x += (offsetX + deck.width / 2 - scene.cameras.main.width / 2) * (f - 1);
     }
 
-    const art = { x: offsetX, top, id, roomId: roomId || id, dressing, rear: dressing, deck, light, foreground, ...front };
+    const art = { x: offsetX, top, id, roomId: roomId || id, dressing, rear: dressing, deck, light, lightBeams, foreground, ...front };
     if (!scene.famineRedesignRooms) scene.famineRedesignRooms = new Map();
     if (!scene.famineRedesignByRoomId) scene.famineRedesignByRoomId = new Map();
     scene.famineRedesignRooms.set(id, art);
@@ -599,12 +661,16 @@ const FamineRedesign = (() => {
         const xJoin = entry.maxX;
         const floorY = art.top + room.spec.floorR * 16;
         const y = floorY - 304;
-        addLayer(scene, keys, "famine_join_" + entry.roomId, xJoin - DECK_DISTANCE, y, DECK_DISTANCE * 2, 528, 7, (ctx) =>
+        // The castle wall stands on this seam: blending the two decks would smear its stones.
+        const atWall = entry.template === "Famine_ThreshingBarn" && next.entry.template === "Famine_StarvationMarket";
+        if (!atWall) addLayer(scene, keys, "famine_join_" + entry.roomId, xJoin - DECK_DISTANCE, y, DECK_DISTANCE * 2, 528, 7, (ctx) =>
           drawDeckJoin(ctx, room, next, y),
         );
         const suppressThreshold =
           (entry.template === "Famine_GrainVault" && next.entry.template === "Famine_Aqueduct") ||
-          (entry.template === "Famine_ThreshingBarn" && next.entry.template === "Famine_StarvationMarket");
+          (entry.template === "Famine_ThreshingBarn" && next.entry.template === "Famine_StarvationMarket") ||
+          // The cathedral entrance paints its own pointed arches at both ends.
+          entry.template === "Famine_PilgrimsRefuge" || next.entry.template === "Famine_PilgrimsRefuge";
         if ((!room.outside || !next.outside) && !suppressThreshold) {
           addLayer(scene, keys, "famine_threshold_" + entry.roomId, xJoin - 56, floorY - 112, 112, 112, -1, (ctx) =>
             drawThreshold(ctx, room, next),

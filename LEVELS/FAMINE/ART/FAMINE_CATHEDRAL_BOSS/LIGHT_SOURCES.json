@@ -1,0 +1,50 @@
+{
+ "room": "FAMINE_CATHEDRAL_BOSS",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "note": "LIGHT.png holds shade, the window halos, the braziers and part of the daylight; LIGHT_BEAMS.png is the rest of the daylight, screened over the actors. No fog.",
+ "actorShade": false,
+ "dust": {
+  "count": 380,
+  "beams": [
+   [
+    336,
+    82,
+    262,
+    494
+   ],
+   [
+    170,
+    27,
+    230,
+    494
+   ],
+   [
+    502,
+    27,
+    230,
+    494
+   ]
+  ]
+ },
+ "torches": [
+  [
+   278,
+   447
+  ],
+  [
+   394,
+   447
+  ]
+ ],
+ "lights": [
+  {
+   "x": 336,
+   "y": 400,
+   "kind": "shaft",
+   "radius": 48,
+   "hue": "pale"
+  }
+ ]
+}

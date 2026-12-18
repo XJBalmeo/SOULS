@@ -1,0 +1,70 @@
+{
+ "room": "FAMINE_PILGRIMS_REFUGE",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "note": "LIGHT.png holds shade, the shrine pool, the torches and part of the daylight from the five windows; LIGHT_BEAMS.png is the rest of the daylight, screened over the actors. No fog.",
+ "actorShade": false,
+ "dust": {
+  "count": 230,
+  "beams": [
+   [
+    336,
+    30,
+    150,
+    366
+   ],
+   [
+    220,
+    17,
+    196,
+    366
+   ],
+   [
+    452,
+    17,
+    196,
+    366
+   ],
+   [
+    140,
+    13,
+    208,
+    366
+   ],
+   [
+    532,
+    13,
+    208,
+    366
+   ]
+  ]
+ },
+ "torches": [
+  [
+   176,
+   320
+  ],
+  [
+   264,
+   318
+  ],
+  [
+   408,
+   318
+  ],
+  [
+   496,
+   320
+  ]
+ ],
+ "lights": [
+  {
+   "x": 336,
+   "y": 300,
+   "kind": "shaft",
+   "radius": 46,
+   "hue": "pale"
+  }
+ ]
+}

@@ -138913,14 +138913,14 @@
         {
           "__identifier": "DisplayName",
           "__type": "String",
-          "__value": "Threshing Barn",
+          "__value": "Rotten Bridge",
           "__tile": null,
           "defUid": 1008,
           "realEditorValues": [
             {
               "id": "V_String",
               "params": [
-                "Threshing Barn"
+                "Rotten Bridge"
               ]
             }
           ]

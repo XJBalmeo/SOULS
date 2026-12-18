@@ -544,7 +544,7 @@ const EnvReviewMode = {
     toggle("player", "enemies", "Enemies", "", "enemiesEnabled", v => this.toggleCombat(scene, v));
     el("enemies").parentElement.title = "Restart in the current room with combat on or off";
     toggle("player", "freecam", "Free camera", "F", "freeCam", v => this.setFreeCam(scene, v));
-    toggle("view", "col", "Collisions", "Tab", "collisionOverlay", v => {
+    toggle("view", "col", "Collisions", "", "collisionOverlay", v => {
       scene.setHitboxDebug(v);
       this.syncCollisions(scene, v);
     });

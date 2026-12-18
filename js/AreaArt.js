@@ -19,14 +19,27 @@ const AreaArt = (() => {
       LEVEL_0: ["DECK.png", "DRESSING.png", "EDGE_WEST.png", "FOREGROUND.png", "FOREGROUND_FAST.png", "LIGHT.png", "LIGHT_SOURCES.json"],
       TILESET: ["EDGE_FILL.png"],
       // R4c (2026-12-16, owner asked to test it in game). DECK shares one canvas with LEVEL_0's ground.
-      FAMINE_WITHERED_COURTYARD: ["DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_SOURCES.json"],
+      FAMINE_WITHERED_COURTYARD: ["DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png"],
+      // Room 2: the bridge over the acid moat and the castle gatehouse (tools/art/room2.py).
+      FAMINE_THRESHING_BARN: ["DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png",
+        "ACID_SURFACE.png", "ACID_SPEW.png", "ACID_BURST.png", "ACID_ARC.png", "TRAP_WALL.png", "TRAP_RUBBLE.png", "TRAP_DUST.png", "TRAP_GRIT.png"],
+      // Room 3: the village inside the castle, with its own parallax strips (tools/art/room3.py).
+      FAMINE_STARVATION_MARKET: ["BG_FAR.png", "BG_MID1.png", "BG_MID2.png", "BG_NEAR.png", "DECK.png", "DRESSING.png", "FOREGROUND.png",
+        "LIGHT.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png", "TORCH_FLAME.png"],
+      // Room 5: the cathedral's entrance hall and the shrine (tools/art/room5.py).
+      FAMINE_PILGRIMS_REFUGE: ["ENTRANCE_FRONT.png", "DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_BEAMS.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png",
+        "TORCH_FLAME.png"],
+      // Room 6: the cathedral, final boss room (tools/art/room6.py). Its template is Level_4; see FOLDERS.
+      FAMINE_CATHEDRAL_BOSS: ["ENTRANCE_FRONT.png", "DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_BEAMS.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png",
+        "TORCH_FLAME.png"],
     },
   };
 
   // Area mapping (template ids). Strip specs follow ART_DIRECTION 5.1: sx = x scroll factor, sy = y factor.
   const AREAS = {
     AREA_OUTSKIRTS: {
-      rooms: ["Level_0", "Famine_WitheredCourtyard", "Famine_ShatteredBridge", "Famine_GallowsOverlook"],
+      // Famine_ThreshingBarn is the bridge outside the castle wall, so it shares the outdoor sky.
+      rooms: ["Level_0", "Famine_WitheredCourtyard", "Famine_ThreshingBarn", "Famine_ShatteredBridge", "Famine_GallowsOverlook"],
       strips: [
         { name: "BG_FAR", depth: -9, sx: 0.08, sy: 0.02, fillAbove: true },
         { name: "BG_MID1", depth: -8, sx: 0.22, sy: 0.06 },
@@ -35,13 +48,32 @@ const AreaArt = (() => {
       ],
       refRoom: "Level_0",
       refLocal: { x: 224, y: 368 }, // LEVEL_0 checkpoint (room px): vertical reference for sy
+      // The sky stops inside the castle gatehouse: east of this it belongs to room 3's castle wall.
+      split: { template: "Famine_StarvationMarket", dx: -40, side: "west" },
+      alsoIn: ["Famine_StarvationMarket"],
+    },
+    FAMINE_STARVATION_MARKET: {
+      // Inside the castle: BG_FAR is the far side of the wall, so there is no sky at all.
+      rooms: ["Famine_StarvationMarket"],
+      strips: [
+        { name: "BG_FAR", depth: -9, sx: 0.08, sy: 0.02, fillAbove: true },
+        { name: "BG_MID1", depth: -8, sx: 0.2, sy: 0.06 },
+        { name: "BG_MID2", depth: -7, sx: 0.4, sy: 0.12 },
+        { name: "BG_NEAR", depth: -6, sx: 0.65, sy: 0.25 },
+      ],
+      refRoom: "Famine_StarvationMarket",
+      refLocal: { x: 700, y: 416 },
+      split: { template: "Famine_StarvationMarket", dx: -40, side: "east" },
+      alsoIn: ["Famine_ThreshingBarn", "Famine_PilgrimsRefuge"], // seen past the gatehouse (room 2) and west of the cathedral (room 5)
+      noFog: true,
     },
   };
 
   let source = null; // { base, manifest } or null
   let sourceResolved = false;
 
-  const folderOf = (id) => id.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
+  const FOLDERS = { Level_4: "FAMINE_CATHEDRAL_BOSS" }; // templates whose art folder is not their own name
+  const folderOf = (id) => FOLDERS[id] || id.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
   const areaOfTemplate = (template) => {
     for (const [name, area] of Object.entries(AREAS)) if (area.rooms.includes(template)) return name;
     return null;
@@ -84,11 +116,20 @@ const AreaArt = (() => {
     return has(folder, file) ? url(folder, file) : null;
   }
 
+  // Frame sizes of the optional per-room animation sheets.
+  const SHEETS = { acid_surface: [672, 96], acid_spew: [96, 96], acid_burst: [96, 96], acid_arc: [96, 96], trap_dust: [16, 16], trap_grit: [4, 4], torch_flame: [16, 24] };
+
   // Queue the optional per-room files (FOREGROUND, LIGHT, LIGHT_SOURCES.json) for a blueprint record.
   function queueRoom(scene, roomId) {
     if (!resolveSource()) return;
     const folder = folderOf(roomId);
-    for (const plane of ["foreground", "light", "foreground_fast", "edge_west"]) {
+    for (const [plane, [frameWidth, frameHeight]] of Object.entries(SHEETS)) {
+      const key = roomKey(roomId, plane);
+      if (has(folder, plane.toUpperCase() + ".png") && !scene.textures.exists(key)) {
+        scene.load.spritesheet(key, url(folder, plane.toUpperCase() + ".png"), { frameWidth, frameHeight });
+      }
+    }
+    for (const plane of ["foreground", "light", "light_beams", "foreground_fast", "edge_west", "trap_wall", "trap_rubble", "entrance_front"]) {
       const key = roomKey(roomId, plane);
       if (has(folder, plane.toUpperCase() + ".png") && !scene.textures.exists(key)) {
         scene.load.image(key, url(folder, plane.toUpperCase() + ".png"));
@@ -97,6 +138,56 @@ const AreaArt = (() => {
     if (has(folder, "LIGHT_SOURCES.json") && !scene.cache.json.exists(lightSrcKey(roomId))) {
       scene.load.json(lightSrcKey(roomId), url(folder, "LIGHT_SOURCES.json"));
     }
+  }
+
+  // The acid moat: a looping surface in front of the bridge, and now and then one spew. Scenery only.
+  // Positions come from "acid" in the room's LIGHT_SOURCES.json.
+  const SPEW_KINDS = [["acid_spew", 11], ["acid_burst", 9], ["acid_arc", 13]];
+  // Wall torches: a looping flame per "torches" point (room px, foot of the flame) in the room's LIGHT_SOURCES.json.
+  // The warm light itself is baked into LIGHT.png. Above LIGHT (9.5), below the actors (10).
+  function addTorches(scene, roomId, x, top) {
+    // The right wall of a room's side-on doorways: over everything in the room, its light (LIGHT_BEAMS, 11.6) and dust (11.7) included.
+    const front = roomKey(roomId, "entrance_front");
+    if (scene.textures.exists(front)) scene.add.image(x, top, front).setOrigin(0, 0).setDepth(12);
+    const key = roomKey(roomId, "torch_flame");
+    const data = scene.cache.json.exists(lightSrcKey(roomId)) ? scene.cache.json.get(lightSrcKey(roomId)) : null;
+    if (!data || !data.torches || !scene.textures.exists(key)) return;
+    if (!scene.anims.exists(key)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key), frameRate: 9, repeat: -1 });
+    data.torches.forEach(([tx, ty], i) => {
+      scene.add.sprite(x + tx, top + ty, key).setOrigin(0.5, 1).setDepth(9.7).play({ key, startFrame: (i * 3) % 6 });
+    });
+  }
+
+  function addAcid(scene, roomId, x, top) {
+    addTorches(scene, roomId, x, top);
+    const surface = roomKey(roomId, "acid_surface");
+    const data = scene.cache.json.exists(lightSrcKey(roomId)) ? scene.cache.json.get(lightSrcKey(roomId)) : null;
+    const acid = data && data.acid;
+    if (!acid || !scene.textures.exists(surface)) return;
+    const loop = (key, frameRate, repeat) => {
+      if (!scene.anims.exists(key)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key), frameRate, repeat });
+      return key;
+    };
+    // Depths 11.6 / 11.7: over the covered ground (11, 11.5), so the bridge piers stand in it. It all lies below the floor.
+    scene.add.sprite(x, top + acid.y, surface).setOrigin(0, 0).setDepth(11.6).play(loop(surface, 7, -1));
+    const kinds = SPEW_KINDS.map(([plane, rate]) => [roomKey(roomId, plane), rate])
+      .filter(([key]) => scene.textures.exists(key)).map(([key, rate]) => loop(key, rate, 0));
+    if (!kinds.length || !acid.spews) return;
+    // One spew at a time for the whole room, with long uneven quiet gaps. The sheets' surface line is 6 px up.
+    const spew = scene.add.sprite(x, top + acid.spewBase + 6, kinds[0]).setOrigin(0.5, 1).setDepth(11.7).setVisible(false);
+    let last = null;
+    const wait = (min, max) => scene.time.delayedCall(Phaser.Math.Between(min, max), () => {
+      const view = scene.cameras.main.worldView;
+      const seen = acid.spews.filter((col) => x + col > view.x + 24 && x + col < view.right - 24);
+      if (!seen.length) return wait(3000, 8000);
+      last = Phaser.Utils.Array.GetRandom(kinds.filter((key) => key !== last || kinds.length === 1));
+      spew.setX(x + Phaser.Utils.Array.GetRandom(seen)).setFlipX(Math.random() < 0.5).setVisible(true).play(last);
+    });
+    spew.on("animationcomplete", () => {
+      spew.setVisible(false);
+      wait(7000, 24000);
+    });
+    wait(3000, 10000);
   }
 
   function preload(scene) {
@@ -321,23 +412,31 @@ const AreaArt = (() => {
         fogs.push({ spr, baseY, sx, sy, drift: (dir * pxs) / 1000, alphaMul, W: real ? img.width : 256 });
         objs.push(spr);
       };
-      addFog("FOG_BAND_FAR", 150, -7.5, 0.3, 1, 5, "left", 1); // sy 1: owner 2026-12-16, fog must not follow the hero up/down
-      addFog("FOG_BAND_NEAR", 195, -4, 1, 1, 12, "right", 0.9);
+      if (!spec.noFog) {
+        addFog("FOG_BAND_FAR", 150, -7.5, 0.3, 1, 5, "left", 1); // sy 1: owner 2026-12-16, fog must not follow the hero up/down
+        addFog("FOG_BAND_NEAR", 195, -4, 1, 1, 12, "right", 0.9);
+      }
+      // Two areas that meet in one view are each cut off at a world x (see clipToSplit).
+      const splitAt = spec.split && entries.find((e) => e.template === spec.split.template);
+      const split = splitAt ? { x: splitAt.minX + spec.split.dx, west: spec.split.side === "west" } : null;
 
       // Reference scroll (hero at the LEVEL_0 checkpoint), resolved lazily in update.
       const refEntry = entries.find((e) => e.template === spec.refRoom);
       const refArt = scene.famineRedesignRooms && scene.famineRedesignRooms.get(spec.refRoom);
       const refMidY = refEntry && refArt ? refArt.top + spec.refLocal.y - 24 : null; // hero centre ~24 px above floor
-      areas.push({ name: areaName, spec, strips, objs, fogs, alpha: 0, refMidY, fogClock: 0 });
+      areas.push({ name: areaName, spec, strips, objs, fogs, split, alpha: 0, refMidY, fogClock: 0 });
       objs.forEach((o) => o.setVisible(false));
     }
 
     // Light sources (world px) from every attached room's LIGHT_SOURCES.json.
     const sources = [];
+    const dust = [];
     for (const [id, art] of scene.famineRedesignRooms || []) {
       art.lightPhase = (id.length * 1.7) % 6.28;
       const key = lightSrcKey(id);
       const data = scene.cache.json.exists(key) ? scene.cache.json.get(key) : null;
+      art.noActorShade = !!data && data.actorShade === false;
+      if (data && data.dust) dust.push(makeDust(scene, art, data.dust));
       const list = data && (Array.isArray(data) ? data : data.sources || data.lights);
       if (!Array.isArray(list)) continue;
       for (const l of list) {
@@ -449,7 +548,63 @@ const AreaArt = (() => {
       }
     }
 
-    scene.areaArt = { areas, sources, ash, motes, flames, hidOldAsh: false };
+    scene.areaArt = { areas, sources, ash, motes, dust, flames, hidOldAsh: false };
+  }
+
+  // ---- dust in window beams ----
+  // "dust" in a room's LIGHT_SOURCES.json: { count, beams: [[centre x, half width, top, bottom], ...] } in room px.
+  // One-pixel motes, most inside the beams and the rest just beside them, sinking and swaying slowly. A third
+  // drift in front of the actors (over LIGHT_BEAMS at 11.6), the others behind them.
+  function makeDust(scene, art, spec) {
+    const weight = spec.beams.reduce((n, b) => n + b[1], 0);
+    const spawn = (m, age) => {
+      let pick = Math.random() * weight;
+      const b = spec.beams.find((q) => (pick -= q[1]) < 0) || spec.beams[0];
+      const near = Math.random() < 0.16;
+      const bright = !near && Math.random() < 0.12;
+      const off = near ? (b[1] + 2 + Math.random() * 16) * (Math.random() < 0.5 ? -1 : 1) : (Math.random() * 2 - 1) * b[1];
+      m.x = art.x + b[0] + off;
+      m.y = art.top + b[2] + Math.random() * (b[3] - b[2] - 10);
+      m.vx = (Math.random() - 0.5) * 1.6;
+      m.vy = 0.8 + Math.random() * 3.2;
+      m.sway = 1 + Math.random() * 3;
+      m.freq = 0.0004 + Math.random() * 0.0007;
+      m.phase = Math.random() * 6.28;
+      m.life = 6 + Math.random() * 8;
+      m.age = age ? Math.random() * m.life : 0;
+      m.peak = near ? 0.25 + Math.random() * 0.22 : bright ? 1 : 0.5 + Math.random() * 0.4;
+      m.sprite.setTint(bright || Math.random() < 0.3 ? 0xfffde6 : 0xe9e8a8);
+    };
+    const motes = [];
+    for (let i = 0; i < spec.count; i++) {
+      const sprite = scene.add.image(0, 0, "famine_area_px").setDepth(i % 3 ? 9.65 : 11.7).setScale(0.5).setAlpha(0).setVisible(false);
+      const m = { sprite };
+      spawn(m, true);
+      motes.push(m);
+    }
+    return { art, motes, spawn, shown: false };
+  }
+
+  function updateDust(d, cam, time, dt) {
+    const v = cam.worldView;
+    const size = d.art.deck;
+    const near = v.right > d.art.x && v.x < d.art.x + size.width && v.bottom > d.art.top && v.y < d.art.top + size.height;
+    if (!near) {
+      if (d.shown) d.motes.forEach((m) => m.sprite.setVisible(false));
+      d.shown = false;
+      return;
+    }
+    d.shown = true;
+    for (const m of d.motes) {
+      m.age += dt;
+      if (m.age >= m.life) d.spawn(m, false);
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      m.sprite
+        .setPosition(Math.round(m.x + Math.sin(time * m.freq + m.phase) * m.sway), Math.round(m.y))
+        .setVisible(true)
+        .setAlpha(Math.sin((Math.PI * m.age) / m.life) * m.peak * (0.8 + 0.2 * Math.sin(time * 0.0021 + m.phase * 3)));
+    }
   }
 
   function currentTemplate(scene) {
@@ -487,6 +642,8 @@ const AreaArt = (() => {
       const x0 = body.x - art.x;
       const y0 = body.y - art.top;
       if (x0 + body.width < 0 || y0 + body.height < 0 || x0 >= L.w || y0 >= L.h) continue;
+      // A room that lights its actors with a layer over them (LIGHT_BEAMS) takes no multiply: it would darken them.
+      if (art.noActorShade) return [1, 1, 1];
       const k = art.light.alpha;
       const sum = [0, 0, 0];
       let n = 0;
@@ -535,6 +692,18 @@ const AreaArt = (() => {
     }
   }
 
+  // Narrows one screen-fixed backdrop object to its area's side of the split (the split hides behind masonry).
+  function clipToSplit(split, cam, vp, o, tiled) {
+    const at = Math.max(vp.x, Math.min(vp.x + VIEW_W, Math.round(split.x - cam.scrollX)));
+    const x = split.west ? vp.x : at;
+    const w = split.west ? at - vp.x : vp.x + VIEW_W - at;
+    o.setVisible(w > 0);
+    if (w <= 0) return;
+    o.x = x;
+    o.setSize(w, o.height);
+    if (tiled) o.tilePositionX += x - vp.x;
+  }
+
   function update(scene, time, delta) {
     const A = scene.areaArt;
     if (!A) return;
@@ -558,7 +727,7 @@ const AreaArt = (() => {
     let anyActive = false;
 
     for (const area of A.areas) {
-      const target = template && area.spec.rooms.includes(template) ? 1 : 0;
+      const target = template && (area.spec.rooms.includes(template) || (area.spec.alsoIn || []).includes(template)) ? 1 : 0;
       // The first frame of a scene shows the area at once; later room changes cross-fade.
       area.alpha += (target - area.alpha) * (area.started ? Math.min(1, dt * 5) : 1);
       area.started = true;
@@ -583,6 +752,11 @@ const AreaArt = (() => {
         s.sprite.setAlpha(area.alpha);
         s.fillBelow.setAlpha(area.alpha);
         if (s.fillAbove) s.fillAbove.setAlpha(area.alpha);
+        if (area.split) {
+          clipToSplit(area.split, cam, vp, s.sprite, true);
+          clipToSplit(area.split, cam, vp, s.fillBelow, false);
+          if (s.fillAbove) clipToSplit(area.split, cam, vp, s.fillAbove, false);
+        }
       }
       const dy = scrollY - refScrollY;
       for (const f of area.fogs) {
@@ -590,6 +764,7 @@ const AreaArt = (() => {
         f.spr.tilePositionX = tx < 0 ? tx + f.W : tx;
         f.spr.y = vp.y + f.baseY - dy * f.sy;
         f.spr.setAlpha(area.alpha * f.alphaMul);
+        if (area.split) clipToSplit(area.split, cam, vp, f.spr, true);
       }
     }
 
@@ -619,8 +794,10 @@ const AreaArt = (() => {
       const ph = art.lightPhase || 0;
       art.light.setAlpha(0.95 + 0.035 * Math.sin(time * 0.0009 + ph) + 0.015 * Math.sin(time * 0.0023 + ph * 2));
       if (art.lightFront) art.lightFront.setAlpha(art.light.alpha);
+      if (art.lightBeams) art.lightBeams.setAlpha(art.light.alpha);
     }
     shadeActors(scene, time, delta);
+    for (const d of A.dust) updateDust(d, cam, time, dt);
 
     for (const m of A.ash) {
       const sprite = m.sprite;
@@ -671,5 +848,5 @@ const AreaArt = (() => {
     }
   }
 
-  return { preload, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, resolveSource, has, folderOf };
+  return { preload, addAcid, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, resolveSource, has, folderOf };
 })();

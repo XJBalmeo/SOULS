@@ -1502,7 +1502,7 @@
     },
     {
       "id": "Famine_ThreshingBarn",
-      "displayName": "Threshing Barn",
+      "displayName": "Rotten Bridge",
       "district": "Outskirts of Famine",
       "wing": "main",
       "outdoor": true,
@@ -1584,12 +1584,12 @@
           "col": 49,
           "row": 25,
           "doneFlag": "Famine_ThreshingBarn:miniboss:2:done",
-          "title": "THE FAILED HARVEST"
+          "title": "The Chained Knight"
         },
         {
           "id": "Famine_ThreshingBarn:gate:exit",
           "kind": "gate",
-          "name": "East Barn Gate",
+          "name": "East castle gate",
           "col": 89,
           "row": 25,
           "requiredFlag": "Famine_ThreshingBarn:miniboss:2:done",

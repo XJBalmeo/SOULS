@@ -5,24 +5,26 @@
 // and at that moment the camera pans smoothly from its spawn framing to the
 // knight's centre.
 // After a death (not New Game / Continue / Retry) FACELESS_RESPAWN.png is used
-// instead: 25 full-screen frames of 512x288 that continue from the last YOU
+// instead: 77 full-screen frames of 512x288 that continue from the last YOU
 // DIED frame and end on the knight's spawn pose, drawn where the spawn camera
 // framing puts him, so the cut to the game and idle is seamless.
 const SPAWN_CONFIG = {
   beamFrameMs: 60,      // BEAM.png, 7 frames
-  spawnFrameMs: 100,    // FACELESS_SPAWN.png, 6 frames
+  // FACELESS_SPAWN.png: 19 frames, 600 ms. One duration per frame.
+  spawnFrameMs: [34, 33, 33, 34, 33, 33, 34, 33, 33, 34, 33, 33, 24, 24, 24, 24, 24, 45, 35],
   // The screen shakes while FACELESS_SPAWN shows frames spawnShakeFrom to
-  // spawnShakeTo (1-based, owner 2026-11-16: frames 2-4). Intensity is a
+  // spawnShakeTo (1-based; the owner's original frames 2-4 = 19-frame sheet frames 4-12, 100-400 ms). Intensity is a
   // fraction of the screen size (0.004 of 1280 px = about 5 screen px).
-  spawnShakeFrom: 2,
-  spawnShakeTo: 4,
+  spawnShakeFrom: 4,
+  spawnShakeTo: 12,
   spawnShakeIntensity: 0.004,
-  // FACELESS_RESPAWN.png, 25 full-screen frames (owner 2026-11-15): every frame
-  // respawnFrameMs, the second-to-last respawnSecondLastMs, the last as long
-  // as frame 1 of FACELESS_DOWN (1000 / HURT_CONFIG.downFrameRate).
-  respawnFrameMs: 100,
-  respawnSecondLastMs: 500,
-  respawnUndimMs: 300,  // the black fades away during the last 300 ms of the second-to-last frame
+  // FACELESS_RESPAWN.png: 77 full-screen frames in a 7x11 grid. One duration (ms) per frame
+  // except the last, which is a fixed 200 ms (1000 / HURT_CONFIG.downFrameRate).
+  // 3100 ms in all: 30 fps effect, kneel, a 250 ms get-up, stand.
+  respawnFrameMs: [...Array(69).fill(33.33), 100, 250, 60, 40, 40, 50, 60],
+  respawnHoldFrame: 71,     // 1-based: the kneeling hold before he gets up
+  respawnUndimDelayMs: 200, // the black starts to fade this long after the hold frame appears
+  respawnUndimMs: 300,      // and is gone 500 ms after it appeared, as the last frame starts
   // Camera during the spawn: it looks this many px to the right of the
   // knight (positive = knight left of centre). Adjustable.
   // 55 puts the in-game beam (BEAM.png column x 30-67 of the knight frame) on
@@ -48,16 +50,16 @@ const Spawn = {
     scene.createAnimOnce({ key: "beam", frames: scene.anims.generateFrameNumbers("hero_beam"), frameRate: 1000 / C.beamFrameMs, repeat: 0 });
     const respawnFrames = scene.anims.generateFrameNumbers("hero_respawn");
     const n = respawnFrames.length;
-    const lastMs = Math.round(1000 / HURT_CONFIG.downFrameRate); // FACELESS_DOWN frame 1
+    const lastMs = Math.round(1000 / HURT_CONFIG.downFrameRate); // fixed 200 ms
     scene.createAnimOnce({
       key: "respawn",
       frames: respawnFrames.map((f, i) => ({
         ...f,
-        duration: i === n - 1 ? lastMs : i === n - 2 ? C.respawnSecondLastMs : C.respawnFrameMs,
+        duration: i === n - 1 ? lastMs : C.respawnFrameMs[i],
       })),
       repeat: 0,
     });
-    scene.createAnimOnce({ key: "spawn", frames: scene.anims.generateFrameNumbers("hero_spawn"), frameRate: 1000 / C.spawnFrameMs, repeat: 0 });
+    scene.createAnimOnce({ key: "spawn", frames: C.spawnFrameMs.map((duration, frame) => ({ key: "hero_spawn", frame, duration })), repeat: 0 });
   },
 
   // Called at the end of GameScene.create, after the camera follows the knight.
@@ -85,6 +87,7 @@ const Spawn = {
     scene.respawnCover = scene.add.rectangle(v.x, v.y, v.w, v.h, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(2000);
     scene.respawnAnim = scene.add.sprite(v.x + v.w / 2, v.y + v.h / 2, "hero_respawn", 0)
       .setScrollFactor(0).setDisplaySize(v.w, v.h).setDepth(2001);
+    scene.respawnCover.steady = scene.respawnAnim.steady = true;
     scene.scene.stop("DeathScene");
   },
 
@@ -95,11 +98,11 @@ const Spawn = {
     const cover = scene.respawnCover;
     a.play("respawn");
     // The black fades away to the game in the last respawnUndimMs of the
-    // second-to-last frame, so it is gone exactly when the last frame starts.
+    // kneel and get-up, so it is gone exactly when the last frame starts.
     const onFrame = (anim, frame) => {
-      if (frame.index !== a.anims.currentAnim.frames.length - 1) return;
+      if (frame.index < C.respawnHoldFrame) return;
       a.off("animationupdate", onFrame);
-      scene.time.delayedCall(C.respawnSecondLastMs - C.respawnUndimMs, () => {
+      scene.time.delayedCall(C.respawnUndimDelayMs, () => {
         scene.tweens.add({ targets: cover, alpha: 0, duration: C.respawnUndimMs, ease: "Sine.easeInOut" });
       });
     };

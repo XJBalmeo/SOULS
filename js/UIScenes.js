@@ -19,8 +19,9 @@ const TITLE_CONFIG = {
 const HURT_CONFIG = {
   knockbackX: 90, // sideways push on a hit, px/s (was 200)
   knockbackUp: 90, // upward hop on a hit, px/s (was 200)
-  hurtFrameRate: 14, // FACELESS_HURT: 7 frames -> 0.5 s
-  downFrameRate: 5, // FACELESS_DOWN: 2 frames (0.2 s each), ends holding the ground frame
+  hurtFrameMs: 23.81, // FACELESS_HURT: 21 frames -> 0.5 s
+  downFrameRate: 5, // 200 ms: length of FACELESS_RESPAWN's last frame (Spawn.js)
+  downFrameMs: [80, 60, 50, 40, 35, 35, 100], // FACELESS_DOWN: 7 frames, 400 ms, ends holding the ground frame
 };
 
 // YOU DIED screen (SPRITES/HERO/YOU DIED.png: 15 frames of 512x288, scaled to fill the screen).
@@ -38,37 +39,28 @@ const DEATH_CONFIG = {
   backgroundColor: 0x000000, // behind the transparent parts of the sheet
 };
 
-// UI text is drawn from images (owner 2026-11-18), not from a font: the
-// Knight Warrior font is personal-use only, so the game no longer loads it.
-// tools/art/ui_text.py renders every UI string into SPRITES/UI_TEXT/UI_TEXT.png
-// (a Phaser atlas whose frame names are "size|colour|text"). A new or changed
-// string must be added there and the script run again.
+// UI text is drawn with the game's own pixel lettering (js/UITheme.js, docs/UI_THEME.md), so any string can be
+// shown. size picks the whole-pixel scale: headings 5x, menu lines 3x, small print 2x.
 class TextImage extends Phaser.GameObjects.Image {
   constructor(scene, x, y, content, size, color) {
-    super(scene, x, y, "ui_text");
-    this.size = size;
+    super(scene, x, y, "__DEFAULT");
     this.color = color;
     this.text = null;
+    this.track = size >= 56 ? 3 : 1;
+    this.setScale(size >= 56 ? 5 : size >= 28 ? 3 : 2);
     this.set(content, color);
   }
-  // Text and colour together: each pair is one image.
+  // Text and colour together: each pair is one texture.
   set(content, color = this.color) {
     if (content === this.text && color === this.color) return this;
     this.text = content;
     this.color = color;
-    return this.showFrame();
+    if (content === "") return this.setVisible(false);
+    const maxWidth = Math.floor((this.scene.scale.width - 120) / this.scaleX);
+    return this.setTexture(UITheme.textKey(this.scene, content, color, { track: this.track, maxWidth })).setVisible(true);
   }
   setText(content) {
     return this.set(content);
-  }
-  showFrame() {
-    const name = `${this.size}|${this.color}|${this.text}`;
-    if (this.text === "") return this.setVisible(false);
-    if (!this.texture.has(name)) {
-      console.warn("UI text image missing (run python tools/art/ui_text.py):", JSON.stringify(name));
-      return this.setVisible(false);
-    }
-    return this.setFrame(name).setVisible(true);
   }
 }
 
@@ -80,7 +72,6 @@ const SoulsSettings = {
     masterVolume: 0.8,
     musicVolume: 0.8,
     sfxVolume: 0.8,
-    showHitboxes: false,
   },
   load() {
     const settings = { ...this.DEFAULTS };
@@ -111,11 +102,11 @@ const SoulsSettings = {
 
 const UI = {
   COLORS: {
-    bone: "#ffffff",
-    accent: "#a8d672",
-    dim: "#7d8a6c",
-    disabled: "#46503f",
-    shadow: "#0a100c",
+    bone: UITheme.C.text,
+    accent: UITheme.C.text,
+    dim: UITheme.C.text,
+    disabled: UITheme.C.textOff,
+    shadow: UITheme.C.void,
   },
 
   overlayVisible() {
@@ -147,6 +138,68 @@ const UI = {
     return scene.add.existing(new TextImage(scene, x, y, content, size, color));
   },
 
+  // An iron-and-bronze plate, sized in screen pixels, drawn in 3x pixels.
+  panel(scene, x, y, w, h) {
+    const lw = Math.round(w / 3);
+    const lh = Math.round(h / 3);
+    const key = UITheme.texture(scene, "ui_panel_" + lw + "x" + lh, lw, lh, (ctx) => UITheme.panel(ctx, 0, 0, lw, lh, { alpha: 0.92 }));
+    return scene.add.image(x, y, key).setScale(3);
+  },
+
+  divider(scene, x, y, w) {
+    const lw = Math.round(w / 3) | 1;
+    const key = UITheme.texture(scene, "ui_divider_" + lw, lw, 7, (ctx) => UITheme.divider(ctx, (lw - 1) / 2, 3, lw - 1));
+    return scene.add.image(x, y, key).setScale(3);
+  },
+
+  // Screen heading with its rule.
+  heading(scene, x, y, content, width = 420) {
+    this.text(scene, x, y, content, 56);
+    this.divider(scene, x, y + 46, width);
+  },
+
+  // Embers drifting up: the only idle motion on the menu screens.
+  embers(scene, count = 26) {
+    const { width, height } = scene.scale;
+    const colour = Phaser.Display.Color.HexStringToColor(UITheme.C.gilt).color;
+    for (let i = 0; i < count; i++) {
+      const size = i % 3 === 0 ? 4 : 2;
+      const x = Phaser.Math.Between(0, width);
+      const ember = scene.add.rectangle(x, height + 10, size, size, colour).setAlpha(0);
+      scene.tweens.add({
+        targets: ember,
+        y: Phaser.Math.Between(160, 460),
+        x: x + Phaser.Math.Between(-70, 70),
+        alpha: { from: 0.75, to: 0 },
+        duration: Phaser.Math.Between(4000, 9000),
+        delay: Phaser.Math.Between(0, 6000),
+        repeat: -1,
+      });
+    }
+  },
+
+  // The mark behind the chosen line: two fading gilt rules with a diamond at each end.
+  selectBand(scene, width) {
+    const w = width | 1;
+    return UITheme.texture(scene, "ui_select_" + w, w, 17, (ctx) => {
+      const C = UITheme.C;
+      const mid = (w - 1) / 2;
+      for (let x = 0; x < w; x++) {
+        const k = 1 - Math.abs(x - mid) / mid;
+        ctx.globalAlpha = k > 0.6 ? 0.55 : k > 0.3 ? 0.4 : 0.22;
+        ctx.fillStyle = C.bronze;
+        ctx.fillRect(x, 1, 1, 15);
+        ctx.globalAlpha = k > 0.3 ? 1 : 0.5;
+        ctx.fillStyle = C.gilt;
+        ctx.fillRect(x, 0, 1, 1);
+        ctx.fillRect(x, 16, 1, 1);
+      }
+      ctx.globalAlpha = 1;
+      UITheme.diamond(ctx, 4, 8, 3, C.giltBright);
+      UITheme.diamond(ctx, w - 5, 8, 3, C.giltBright);
+    });
+  },
+
   // Vertical menu driven by keyboard (arrows/WASD, Enter/Space/Z) and mouse.
   // Disabled items can be highlighted so their hint explains why.
   // item: { label: string|fn, onSelect, onLeft, onRight, disabled, hint }
@@ -162,6 +215,7 @@ const UI = {
       scene.events.off("wake", onWake);
     });
     const labelOf = (item) => (typeof item.label === "function" ? item.label() : item.label);
+    const band = scene.add.image(x, y, "__DEFAULT");
     const texts = items.map((item, i) => {
       const t = UI.text(scene, x, y + i * spacing, "", size).setInteractive({ useHandCursor: true });
       t.on("pointerover", () => {
@@ -178,9 +232,10 @@ const UI = {
       texts.forEach((t, i) => {
         const item = items[i];
         const selected = i === index;
-        t.set(selected ? `>  ${labelOf(item)}  <` : labelOf(item),
-          item.disabled ? UI.COLORS.disabled : selected ? UI.COLORS.accent : UI.COLORS.bone);
+        t.set(labelOf(item), item.disabled ? UI.COLORS.disabled : selected ? UI.COLORS.accent : UI.COLORS.bone);
       });
+      const t = texts[index];
+      band.setTexture(UI.selectBand(scene, t.width + 44)).setScale(t.scaleX).setPosition(x, t.y);
       hint.setText(items[index].hint || "");
     }
     function activate(i) {
@@ -259,8 +314,6 @@ class BootScene extends Phaser.Scene {
     super("BootScene");
   }
   preload() {
-    const v = "?v=" + Date.now();
-    this.load.atlas("ui_text", "SPRITES/UI_TEXT/UI_TEXT.png" + v, "SPRITES/UI_TEXT/UI_TEXT.json" + v);
     if (typeof Sfx !== "undefined") Sfx.preload(this);
   }
   create() {
@@ -278,9 +331,10 @@ class MenuScene extends Phaser.Scene {
     super("MenuScene");
   }
   preload() {
-    this.load.image("menu_bg", "LEVELS/FAMINE/FARBACKGROUND_LEVEL1.png");
+    this.load.image("menu_bg", "SPRITES/UI/MENU_BG.png?v=" + Date.now());
     this.load.spritesheet("title", "SPRITES/TITLE.png", { frameWidth: 177, frameHeight: 39 });
     this.load.spritesheet("menu_beam", "SPRITES/MENU_BEAM.png?v=" + Date.now(), { frameWidth: 512, frameHeight: 288 });
+    UITheme.loadingScreen(this);
   }
   create() {
     const { width, height } = this.scale;
@@ -288,13 +342,10 @@ class MenuScene extends Phaser.Scene {
     this.input.keyboard.enabled = true;
     this.sound.volume = SoulsSettings.load().masterVolume;
 
-    const bgTexture = this.textures.get("menu_bg").getSourceImage();
-    const bgScale = height / bgTexture.height;
-    this.bg = this.add
-      .tileSprite(0, 0, width / bgScale, bgTexture.height, "menu_bg")
-      .setOrigin(0)
-      .setScale(bgScale);
-    this.add.rectangle(0, 0, width, height, 0x000000, TITLE_CONFIG.backgroundDim).setOrigin(0);
+    // 640x360, built from the cathedral of room 6 (tools/art/ui_theme_art.py).
+    this.add.image(0, 0, "menu_bg").setOrigin(0).setScale(2);
+    UI.embers(this);
+    this.add.image(width / 2, 400, UITheme.shadeKey(this, 170, 100)).setScale(3); // under the menu lines
 
     if (!this.anims.exists("title_idle")) {
       this.anims.create({
@@ -317,7 +368,8 @@ class MenuScene extends Phaser.Scene {
       });
     }
     this.title = this.add.sprite(width / 2, 170, "title").setScale(TITLE_CONFIG.scale).play("title_idle");
-    UI.text(this, width / 2, 270, "CHAPTER I  -  FAMINE", 24, UI.COLORS.accent);
+    UI.text(this, width / 2, 272, "CHAPTER I  —  FAMINE", 24, UI.COLORS.accent);
+    UI.divider(this, width / 2, 298, 480);
 
     const save = SaveManager.inspect();
     const continueHint = {
@@ -332,23 +384,12 @@ class MenuScene extends Phaser.Scene {
       { label: "Credits", onSelect: () => this.scene.start("CreditsScene") },
     ]);
 
-    // Developer shortcut sits outside the campaign's baked text atlas.
+    // Developer shortcut into the exploration tools.
     const explore = () => {
       if (!UI.overlayVisible()) location.assign("?review=1");
     };
-    const tool = this.add.text(24, height - 24, "F2   EXPLORE", {
-      fontFamily: "monospace", fontSize: "16px", fontStyle: "bold",
-      color: "#dfc385", backgroundColor: "#192822", padding: { x: 16, y: 10 },
-    }).setOrigin(0, 1).setInteractive({ useHandCursor: true });
-    tool.on("pointerover", () => tool.setBackgroundColor("#344736"));
-    tool.on("pointerout", () => tool.setBackgroundColor("#192822"));
-    tool.on("pointerdown", explore);
     this.input.keyboard.on("keydown-F2", explore);
-    UI.text(this, width - 90, height - 18, "build v0.3", 14, UI.COLORS.disabled);
     this.cameras.main.fadeIn(250, 0, 0, 0);
-  }
-  update(time, delta) {
-    this.bg.tilePositionX += delta * 0.006;
   }
   // An existing (or unreadable) save is only replaced after confirmation.
   newGame(saveStatus) {
@@ -410,8 +451,10 @@ class ConfirmScene extends Phaser.Scene {
       this.scene.stop();
       this.scene.wake(from);
     };
-    this.add.rectangle(0, 0, width, height, 0x000000, 0.9).setOrigin(0);
-    UI.text(this, width / 2, 250, message, 32);
+    this.add.rectangle(0, 0, width, height, 0x000000, 0.86).setOrigin(0);
+    UI.panel(this, width / 2, 345, 1140, 300);
+    UI.text(this, width / 2, 260, message, 32);
+    UI.divider(this, width / 2, 320, 600);
     UI.menu(
       this,
       width / 2,
@@ -457,8 +500,9 @@ class PauseScene extends Phaser.Scene {
   }
   create() {
     const { width, height } = this.scale;
-    this.add.rectangle(0, 0, width, height, 0x050805, 0.72).setOrigin(0);
-    UI.text(this, width / 2, 200, "PAUSED", 64);
+    this.add.rectangle(0, 0, width, height, 0x050805, 0.66).setOrigin(0);
+    UI.panel(this, width / 2, 385, 600, 510);
+    UI.heading(this, width / 2, 190, "PAUSED", 450);
     this.menu = UI.menu(
       this,
       width / 2,
@@ -468,7 +512,6 @@ class PauseScene extends Phaser.Scene {
         { label: "Settings", onSelect: () => UI.openSettings(this) },
         {
           label: "Retry from Checkpoint",
-          hint: "Back to the last checkpoint with full health. Enemies return.",
           onSelect: () => {
             UI.enterFullscreen();
             this.scene.get("GameScene").restartFromCheckpoint();
@@ -507,11 +550,11 @@ class SettingsScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
     this.settings = SoulsSettings.load();
-    this.add.rectangle(0, 0, width, height, 0x070b07, this.from === "MenuScene" ? 0.96 : 0.82).setOrigin(0);
-    UI.text(this, width / 2, 130, "SETTINGS", 56);
+    this.add.rectangle(0, 0, width, height, 0x070b07, this.from === "MenuScene" ? 0.9 : 0.82).setOrigin(0);
+    UI.panel(this, width / 2, 306, 780, 501);
+    UI.heading(this, width / 2, 110, "SETTINGS");
 
     const percent = (key) => `${Math.round(this.settings[key] * 100)}%`;
-    const onOff = (key) => (this.settings[key] ? "On" : "Off");
     const volume = (key, name, hint) => ({
       label: () => `${name}   ◂ ${percent(key)} ▸`,
       hint,
@@ -519,14 +562,6 @@ class SettingsScene extends Phaser.Scene {
       onRight: () => this.change(key, Math.min(1, this.settings[key] + 0.1)),
       onSelect: () => this.change(key, this.settings[key] >= 1 ? 0 : Math.min(1, this.settings[key] + 0.1)),
     });
-    const toggle = (key, name, hint) => ({
-      label: () => `${name}   ${onOff(key)}`,
-      hint,
-      onLeft: () => this.change(key, !this.settings[key]),
-      onRight: () => this.change(key, !this.settings[key]),
-      onSelect: () => this.change(key, !this.settings[key]),
-    });
-
     this.menu = UI.menu(
       this,
       width / 2,
@@ -535,7 +570,6 @@ class SettingsScene extends Phaser.Scene {
         volume("masterVolume", "Master Volume", "← → to adjust."),
         volume("musicVolume", "Music Volume", "Saved now; music is added in a later build."),
         volume("sfxVolume", "Effects Volume", "Enemy and Parry Death sounds. Menu sounds come later."),
-        toggle("showHitboxes", "Show Hitboxes", "Debug view of collision and sword hitboxes (Tab in game)."),
         { label: "Back", onSelect: () => this.back() },
       ],
       { spacing: 50, size: 28, onBack: () => this.back() },
@@ -547,9 +581,6 @@ class SettingsScene extends Phaser.Scene {
     if (key === "masterVolume") this.sound.volume = this.settings.masterVolume;
     if ((key === "masterVolume" || key === "musicVolume") && typeof AudioDirector !== "undefined") {
       AudioDirector.syncVolume(this);
-    }
-    if (key === "showHitboxes" && (this.scene.isActive("GameScene") || this.scene.isPaused("GameScene"))) {
-      this.scene.get("GameScene").setHitboxDebug(value);
     }
   }
   back() {
@@ -564,8 +595,11 @@ class CreditsScene extends Phaser.Scene {
   }
   create() {
     const { width } = this.scale;
-    this.add.rectangle(0, 0, width, this.scale.height, 0x070b07, 1).setOrigin(0);
-    UI.text(this, width / 2, 130, "CREDITS", 56);
+    this.add.image(0, 0, "menu_bg").setOrigin(0).setScale(2);
+    this.add.rectangle(0, 0, width, this.scale.height, 0x070b07, 0.7).setOrigin(0);
+    UI.embers(this, 16);
+    UI.panel(this, width / 2, 360, 960, 570);
+    UI.heading(this, width / 2, 140, "CREDITS");
     UI.text(
       this,
       width / 2,
@@ -593,73 +627,36 @@ class VictoryScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
     if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
-    this.add.rectangle(0, 0, width, height, 0x070b08, 1).setOrigin(0);
-
-    const key = "victory_conclusion_card";
-    if (this.textures.exists(key)) this.textures.remove(key);
-    const w = 780;
-    const h = 440;
-    const tex = this.textures.createCanvas(key, w, h);
-    const ctx = tex.getContext();
-
-    ctx.fillStyle = "rgba(10, 16, 12, 0.96)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#8ac4b2";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(4, 4, w - 8, h - 8);
-    ctx.strokeStyle = "#d8c37a";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
-
-    ctx.textAlign = "center";
-    ctx.font = "bold 16px monospace";
-    ctx.fillStyle = "#8ac4b2";
-    ctx.fillText("CHAPTER I  -  FAMINE", w / 2, 54);
-
-    ctx.font = "bold 36px monospace";
-    ctx.fillStyle = "#e8eedc";
-    ctx.fillText("THE HOLLOW KING FALLS", w / 2, 108);
-
-    ctx.font = "16px monospace";
-    ctx.fillStyle = "#c4d1bd";
-    const lines = [
+    this.add.image(0, 0, "menu_bg").setOrigin(0).setScale(2);
+    this.add.rectangle(0, 0, width, height, 0x070b08, 0.72).setOrigin(0);
+    UI.embers(this);
+    UI.panel(this, width / 2, height / 2, 1020, 540);
+    UI.text(this, width / 2, 140, "CHAPTER I  —  FAMINE", 24, UI.COLORS.dim);
+    UI.text(this, width / 2, 196, "Famine, Lord of the Withered", 40, UI.COLORS.accent);
+    UI.divider(this, width / 2, 246, 700);
+    [
       "The starved sovereign crumbles to ash upon the empty dais.",
       "Though the granaries stand bare, the first Seal of the Blight is broken.",
       "War stirs beyond the eastern gate, awaiting a future journey.",
-    ];
-    lines.forEach((ln, idx) => ctx.fillText(ln, w / 2, 174 + idx * 30));
+    ].forEach((line, i) => UI.text(this, width / 2, 298 + i * 38, line, 22));
+    UI.divider(this, width / 2, 430, 500);
 
     const st = typeof SaveManager !== "undefined" && SaveManager.campaign ? SaveManager.chapterState() : null;
     const secrets = st && st.claimedRewards ? Object.keys(st.claimedRewards).length : 0;
     const parryUsed = typeof SaveManager !== "undefined" && SaveManager.campaign ? SaveManager.campaign.parryDeathUsed : false;
-    ctx.font = "bold 15px monospace";
-    ctx.fillStyle = "#d8c37a";
-    ctx.fillText(
-      `PROGRESS SAVED   |   RELICS & LOCKS: ${secrets}   |   PARRY DEATH: ${parryUsed ? "TRIGGERED" : "UNBROKEN"}`,
-      w / 2,
-      300,
-    );
+    UI.text(this, width / 2, 468,
+      "Progress saved   |   Relics & locks: " + secrets + "   |   Parry Death: " + (parryUsed ? "triggered" : "unbroken"),
+      18, UI.COLORS.dim);
 
-    ctx.fillStyle = "rgba(26, 44, 34, 0.95)";
-    ctx.fillRect(w / 2 - 170, 344, 340, 48);
-    ctx.strokeStyle = "#a8d672";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(w / 2 - 170, 344, 340, 48);
-
-    ctx.font = "bold 18px monospace";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(">  RETURN TO MAIN MENU  <", w / 2, 374);
-    tex.refresh();
-
-    const card = this.add.image(width / 2, height / 2, key).setOrigin(0.5);
-    card.setInteractive({ useHandCursor: true });
     const leave = () => {
       if (this._leaving) return;
       this._leaving = true;
       Sfx.play(this, "ui_confirm", 0.55);
       this.scene.start("MenuScene");
     };
-    card.on("pointerdown", leave);
+    this._leaving = false;
+    UI.menu(this, width / 2, 540, [{ label: "Return to Main Menu", onSelect: leave }]);
+    this.input.on("pointerdown", leave);
     this.input.keyboard.once("keydown-ENTER", leave);
     this.input.keyboard.once("keydown-SPACE", leave);
     this.input.keyboard.once("keydown-ESC", leave);

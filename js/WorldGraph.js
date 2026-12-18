@@ -34,6 +34,36 @@ const WorldGraph = {
     return { entries, templates: entries.map((e) => e.template) };
   },
 
+  // Rooms made smaller (owner, 2026-12-16): [from, to) tile columns removed. Their DECK and
+  // DRESSING art has the same columns cut out, so keep the two in step.
+  MAP7_CUTS: {
+    Famine_ThreshingBarn: [[10, 36], [54, 80]],
+    Famine_PilgrimsRefuge: [[6, 15], [45, 54]],
+    Level_4: [[8, 34], [60, 84]],
+  },
+
+  cutColumns(level, cuts) {
+    const gone = (c) => cuts.some(([a, b]) => c >= a && c < b);
+    const shift = (c) => c - cuts.reduce((n, [a, b]) => n + Math.max(0, Math.min(c, b) - a), 0);
+    const movePx = (list) => (list || []).filter((t) => !gone(Math.floor(t.px[0] / 16)))
+      .map((t) => ({ ...t, px: [shift(Math.floor(t.px[0] / 16)) * 16 + (t.px[0] % 16), t.px[1]] }));
+    const width = shift(level.pxWid / 16);
+    const layerInstances = level.layerInstances.map((ly) => ({
+      ...ly,
+      __cWid: width,
+      gridTiles: movePx(ly.gridTiles),
+      entityInstances: movePx(ly.entityInstances),
+      intGridCsv: (ly.intGridCsv || []).filter((_, i) => !gone(i % ly.__cWid)),
+    }));
+    const decor = level.blueprintDecor || {};
+    const blueprintDecor = {
+      ...decor,
+      roomWidth: width,
+      activities: (decor.activities || []).map((a) => ({ ...a, col: shift(a.col) })),
+    };
+    return { ...level, pxWid: width * 16, layerInstances, blueprintDecor };
+  },
+
   // What the 7-room map changes in those rooms. Returns a copy; the loaded data is untouched.
   map7Level(level) {
     const id = level.identifier;
@@ -56,9 +86,18 @@ const WorldGraph = {
       // No shrine here; the exit gate is sealed to the roof so a double jump cannot clear it.
       spawns.entityInstances = spawns.entityInstances.filter((e) => e.__identifier !== "Checkpoint");
       meta.hasCheckpoint = false;
-      decor.activities = (decor.activities || []).map((a) => (a.kind === "gate" ? { ...a, blockHeight: 200 } : a));
+      meta.displayName = "Rotten Bridge";
+      decor.activities = (decor.activities || []).map((a) => (a.kind === "gate" ? { ...a, name: "East castle gate", blockHeight: 200 } : a));
+      // Open sky west of the gatehouse (column 80, before the cut): the authored roof would be an
+      // invisible wall over the trap wall, and extendMasonry would draw bricks above its top row.
+      const at = layers.findIndex((ly) => ly.__identifier === "Collision");
+      const col = layers[at];
+      layers[at] = { ...col, intGridCsv: col.intGridCsv.map((v, i) => (i % col.__cWid < 80 && i < 25 * col.__cWid ? 0 : v)) };
+    } else if (id === "Famine_WitheredCourtyard") {
+      meta.displayName = "The Withered Gate"; // one area with Level_0 (owner 2026-12-18)
     } else if (id === "Famine_StarvationMarket") {
-      setPortal("market_return_dest", "Up to the Roofwalk");
+      meta.displayName = "Blightward"; // owner 2026-12-18
+      setPortal("market_return_dest", "Roofwalk");
     } else if (id === "Famine_MarketRoofwalk") {
       // Arrive at the west end, so the key at the far east end has to be reached. The stair the
       // room came with (col 82) stays as a second way down, beside the key.
@@ -67,20 +106,40 @@ const WorldGraph = {
         ...east,
         fieldInstances: east.fieldInstances.map((f) =>
           f.__identifier === "portalId" ? { ...f, __value: "roof_east_down" }
-            : f.__identifier === "label" ? { ...f, __value: "Down to the Market" } : f),
+            : f.__identifier === "label" ? { ...f, __value: "Blightward" } : f),
       });
-      setPortal("market_return_src", "Down to the Market", 6, 31);
+      setPortal("market_return_src", "Blightward", 6, 31);
       addActivity({ id: "Famine_MarketRoofwalk:key", kind: "key", name: "Cathedral Key", col: 92, row: 17, flag: "cathedral_key" });
     } else if (id === "Famine_PilgrimsRefuge") {
+      // Mirrored about the room's centre (owner, 2026-12-16; tools/art/room5.py): the shrine on the axis, the dais and
+      // the two galleries with their ladders in pairs. Columns here are before the cut.
+      const at = layers.findIndex((ly) => ly.__identifier === "Collision");
+      const col = layers[at];
+      const cells = col.intGridCsv.slice();
+      const put = (c, r, v) => { cells[r * col.__cWid + c] = v; };
+      for (let c = 0; c < col.__cWid; c++) {
+        if (cells[17 * col.__cWid + c] === 2) put(c, 17, 0);
+        for (let r = 18; r <= 22; r++) if (cells[r * col.__cWid + c] === 3) put(c, r, 0);
+      }
+      for (const [from, to] of [[17, 22], [37, 42]]) for (let c = from; c <= to; c++) put(c, 17, 2);
+      for (const c of [22, 37]) for (let r = 18; r <= 22; r++) put(c, r, 3);
+      // Flat ground throughout (owner): the dais of the LDtk room goes, the floor is row 23.
+      for (let c = 15; c <= 44; c++) if (cells[22 * col.__cWid + c] === 1) put(c, 22, 0);
+      layers[at] = { ...col, intGridCsv: cells };
+      const shrine = spawns.entityInstances.find((e) => e.__identifier === "Checkpoint");
+      if (shrine) shrine.px = [29 * 16, shrine.px[1] + 16]; // centre x 336 after the cut, down on the flat floor
       addActivity({
-        id: "Famine_PilgrimsRefuge:gate:cathedral", kind: "gate", name: "Cathedral Gate", col: 55, row: 23,
+        id: "Famine_PilgrimsRefuge:gate:cathedral", kind: "gate", name: "Cathedral Gate", col: 54, row: 23,
         keyFlag: "cathedral_key", requiredFlag: "cathedral_unlocked", blockHeight: 200,
+        trapRoom: "Level_4", // slams shut behind him in the boss room (ActivitySystem.updateTrap)
         lockHint: "You need the Cathedral Key: search above the market.",
       });
     } else if (id === "Level_4") {
       meta.displayName = "Cathedral of Empty Prayers";
     }
-    return { ...level, roomMeta: meta, blueprintDecor: decor, layerInstances: layers };
+    const out = { ...level, roomMeta: meta, blueprintDecor: decor, layerInstances: layers };
+    const cuts = WorldGraph.MAP7_CUTS[id];
+    return cuts ? WorldGraph.cutColumns(out, cuts) : out;
   },
 
   build20RoomPlan(ldtkData, seed) {

@@ -1,0 +1,40 @@
+{
+ "room": "FAMINE_STARVATION_MARKET",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "note": "LIGHT.png holds shade, three shafts and the light of the two torches at the stair door; NORMAL blend.",
+ "torches": [
+  [
+   103,
+   350
+  ],
+  [
+   187,
+   350
+  ]
+ ],
+ "lights": [
+  {
+   "x": 700,
+   "y": 280,
+   "kind": "shaft",
+   "radius": 46,
+   "hue": "pale"
+  },
+  {
+   "x": 1040,
+   "y": 270,
+   "kind": "shaft",
+   "radius": 36,
+   "hue": "pale"
+  },
+  {
+   "x": 1340,
+   "y": 290,
+   "kind": "shaft",
+   "radius": 46,
+   "hue": "pale"
+  }
+ ]
+}

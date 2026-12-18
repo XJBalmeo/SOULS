@@ -26,7 +26,8 @@ body {
     align-items: center;
     z-index: 10000;
     cursor: pointer;
-    background: #000;
+    background: #0a100c;
+    image-rendering: pixelated;
     /* Shown whenever the window is not fullscreen (see js/main.js). */
     display: flex;
 }

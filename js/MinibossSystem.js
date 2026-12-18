@@ -4,7 +4,7 @@
 const MINIBOSS_PRESETS = {
   Famine_ThreshingBarn: {
     arenaId: "threshing_barn",
-    title: "THE FAILED HARVEST",
+    title: "The Chained Knight",
     rig: "starved",
     maxHp: 10,
     scale: 1.38,
@@ -14,8 +14,7 @@ const MINIBOSS_PRESETS = {
     rushSpeed: 210,
     damage: 28,
     engageRange: 300,
-    rewardId: "threshing_seal_relic",
-    rewardLabel: "Threshing Seal acquired — East barn gate unlocked",
+    riseWall: true, // the west way is shut by a visible wall (ArenaWall.js); the castle gate shuts the east
   },
   Famine_GrainVault: {
     arenaId: "grain_vault",
@@ -89,10 +88,14 @@ const MinibossSystem = {
 
       const arenaId = sp.arenaId || preset.arenaId || sp.template.toLowerCase();
       const lockBounds = [];
-      if (!sp.closedLeft && sp.offsetX !== undefined) {
+      // A room with a rising wall has no invisible bounds: what stops the hero can always be seen.
+      const wall = preset.riseWall && sp.offsetX !== undefined && sp.roomW
+        ? ArenaWall.create(scene, sp.template, sp.offsetX, sp.roomW, sp.floorY)
+        : null;
+      if (!wall && !sp.closedLeft && sp.offsetX !== undefined) {
         lockBounds.push({ x: sp.offsetX + 42, y: sp.floorY - 56, w: 16, h: 120 });
       }
-      if (!sp.closedRight && sp.offsetX !== undefined && sp.roomW) {
+      if (!wall && !sp.closedRight && sp.offsetX !== undefined && sp.roomW) {
         lockBounds.push({ x: sp.offsetX + sp.roomW - 42, y: sp.floorY - 56, w: 16, h: 120 });
       }
 
@@ -120,6 +123,7 @@ const MinibossSystem = {
         damage: preset.damage || 28,
         engageRange: sp.engageRange || preset.engageRange || 300,
         lockBounds,
+        wall,
         minX: sp.offsetX !== undefined ? sp.offsetX + 56 : sp.x - 360,
         maxX: sp.offsetX !== undefined && sp.roomW ? sp.offsetX + sp.roomW - 56 : sp.x + 360,
         engaged: false,
@@ -199,15 +203,15 @@ const MinibossSystem = {
     const vp = scene.viewport || { x: 0, y: 0, w: 512, h: 288 };
     const cx = vp.x + vp.w / 2;
     const cy = vp.y + vp.h - 24;
-    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(58);
-    const barW = 240;
-    const barH = 7;
+    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(58).setScale(0.8); // one texel = 2 screen px
+    container.steady = true;
+    const barW = 300;
+    const barH = 9;
 
-    const bg = scene.add.rectangle(0, 0, barW + 6, barH + 6, 0x090f0b, 0.92);
-    bg.setStrokeStyle(1, 0x89a67a, 0.95);
-    const track = scene.add.rectangle(0, 0, barW, barH, 0x1e1312, 1);
-    const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xc9423a, 1).setOrigin(0, 0.5);
-    const label = scene.add.image(0, -14, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
+    const bg = scene.add.image(0, 0, UITheme.barKey(scene, barW, barH)); // iron and bronze, like the health bar
+    const track = scene.add.rectangle(0, 0, barW, barH, 0x1a1a14, 1);
+    const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xa04445, 1).setOrigin(0, 0.5);
+    const label = scene.add.image(0, -17, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
 
     container.add([bg, track, fill, label]);
     container.setVisible(false);
@@ -223,26 +227,14 @@ const MinibossSystem = {
       return;
     }
     const hud = MinibossSystem.ensureHud(scene);
-    const texKey = "mb_title_" + activeMb.title;
-    if (!scene.textures.exists(texKey)) {
-      const w = 260;
-      const h = 18;
-      const tex = scene.textures.createCanvas(texKey, w, h);
-      const ctx = tex.getContext();
-      ctx.font = "bold 10px monospace";
-      ctx.fillStyle = "#e8eedc";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(activeMb.title, w / 2, h / 2);
-      tex.refresh();
-    }
+    const texKey = UITheme.textKey(scene, activeMb.title);
     if (hud.titleKey !== texKey) {
       hud.label.setTexture(texKey).setVisible(true);
       hud.titleKey = texKey;
     }
     const hp = Math.max(0, activeMb.sprite.getData("hp") || 0);
     const ratio = Math.max(0, Math.min(1, hp / Math.max(1, activeMb.maxHp)));
-    hud.fill.displayWidth = Math.max(0, hud.barW * ratio);
+    hud.fill.displayWidth = Math.max(0, Math.round(hud.barW * ratio));
     hud.container.setVisible(true);
   },
 
@@ -339,6 +331,8 @@ const MinibossSystem = {
         }
       }
     }
+    if (mb.wall) ArenaWall.lower(scene, mb.wall);
+    if (mb.arenaId === "threshing_barn") WorldMapHUD.showConquered(scene, "knight_conquered");
     if (typeof ActivitySystem !== "undefined") {
       ActivitySystem.unlockArena(scene, mb.arenaId);
       if (canPersist) {
@@ -350,7 +344,6 @@ const MinibossSystem = {
           }
         }
       }
-      ActivitySystem.showToast(scene, mb.title + " SLAIN", canPersist ? mb.rewardLabel : "Review session — progress not saved", 3200);
     }
     MinibossSystem.updateHud(scene, null);
   },
@@ -362,6 +355,7 @@ const MinibossSystem = {
 
     for (const mb of scene.minibosses) {
       const spr = mb.sprite;
+      if (mb.wall) ArenaWall.update(scene, mb.wall, time, !mb.defeated);
       if (!spr || !spr.active || mb.defeated || spr.getData("hp") <= 0) continue;
 
       if (mb.halo && mb.halo.scene) {

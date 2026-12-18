@@ -1,14 +1,15 @@
 // Knight guard (owner 2026-11-14): right mouse button.
-// - Press: parry (SPRITES/HERO/FACELESS_PARRY.png, all frames). During the parry
-//   window a melee hit from the front is cancelled and the attacker is
-//   stunned; an arrow from the front is deflected back.
-// - Hold: block (frame 1 of FACELESS_PARRY.png held). Hits from the front deal
-//   20 % damage. A parry that has ended turns into a block while still held.
-// - Parries have a cooldown; a press during the cooldown only blocks.
+// - Click (released within tapMs): parry (SPRITES/HERO/FACELESS_PARRY.png, all
+//   frames), starting at the release. During the parry window a melee hit from
+//   the front is cancelled and the attacker is stunned; an arrow is deflected.
+// - Hold: block only (frame 1 of FACELESS_PARRY.png held), from the press. Hits
+//   from the front deal 20 % damage. Letting go of a long hold does not parry.
+// - Parries have a cooldown; a click during the cooldown does nothing.
 // The same press parries Death's scythe (see ParryDeath.js).
 const GUARD_CONFIG = {
-  parryFrameMs: [40, 40, 50, 35, 35, 35, 45, 80, 50, 45, 45], // FACELESS_PARRY 11 frames, 500 ms (parry V6, owner-approved 2026-12-15)
-  parryWindowMs: 200,          // from the press: hits in this time are parried
+  parryFrameMs: [13, 13, 13, 13, 20, 13, 12, 11, 12, 11, 12, 11, 29, 52, 12, 10, 10, 29, 29], // FACELESS_PARRY 19 frames (11 owner frames + 8 in-betweens), 325 ms
+  tapMs: 200,                  // a right button released this soon is a click: parry
+  parryWindowMs: 200,          // from the parry start: hits in this time are parried
   parryCooldownMs: 400,        // from one parry to the next
   blockDamageTaken: 0.2,       // 80 % less damage while blocking
   blockInvulnerableMs: 400,    // after a blocked hit, so one attack only counts once
@@ -35,16 +36,26 @@ const Guard = {
   setup(scene) {
     Guard.createAnims(scene);
     scene.guard = { state: "none", windowUntil: 0, lastParryAt: -Infinity, deflects: 0 };
-    const onPointer = (pointer) => {
-      if (pointer.rightButtonDown()) Guard.press(scene);
+    let pressedAt = -Infinity;
+    const onDown = (pointer) => {
+      if (pointer.button === 2) pressedAt = scene.time.now;
+    };
+    const onUp = (pointer) => {
+      if (pointer.button !== 2) return;
+      if (scene.time.now - pressedAt <= GUARD_CONFIG.tapMs) Guard.press(scene);
+      pressedAt = -Infinity;
     };
     // The cursor is hidden in play, so a click on the black bars beside the
     // game (Phaser's "pointerdownoutside") must count too.
-    scene.input.on("pointerdown", onPointer);
-    scene.input.on("pointerdownoutside", onPointer);
+    scene.input.on("pointerdown", onDown);
+    scene.input.on("pointerdownoutside", onDown);
+    scene.input.on("pointerup", onUp);
+    scene.input.on("pointerupoutside", onUp);
     scene.events.once("shutdown", () => {
-      scene.input.off("pointerdown", onPointer);
-      scene.input.off("pointerdownoutside", onPointer);
+      scene.input.off("pointerdown", onDown);
+      scene.input.off("pointerdownoutside", onDown);
+      scene.input.off("pointerup", onUp);
+      scene.input.off("pointerupoutside", onUp);
     });
   },
 

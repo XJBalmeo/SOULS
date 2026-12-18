@@ -1,0 +1,33 @@
+{
+ "room": "FAMINE_THRESHING_BARN",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "fastAcid": {
+  "y": 400,
+  "h": 208,
+  "frames": 8,
+  "rate": 6
+ },
+ "note": "LIGHT.png holds the acid's up-light and the murk on the wall. acid = animated moat (js/AreaArt.js).",
+ "lights": [
+  {
+   "x": 150,
+   "y": 330,
+   "kind": "shaft",
+   "radius": 40,
+   "hue": "pale"
+  }
+ ],
+ "acid": {
+  "y": 430,
+  "spews": [
+   236,
+   300,
+   372,
+   452,
+   540
+  ],
+  "spewBase": 461
+ }
+}

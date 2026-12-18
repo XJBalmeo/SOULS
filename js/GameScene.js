@@ -29,6 +29,11 @@ const FEEL_CONFIG = {
   shakeParryIntensity: 0.004,
 };
 
+// Total length (ms) of a registered anim with per-frame durations.
+const animMs = (scene, key) => scene.anims.get(key).frames.reduce((a, f) => a + f.duration, 0);
+// Shows every frame for the same number of milliseconds.
+const framesAt = (frames, duration) => frames.map((f) => ({ ...f, duration }));
+
 class GameScene extends Phaser.Scene {
   constructor() {
     super("GameScene");
@@ -59,6 +64,10 @@ class GameScene extends Phaser.Scene {
       frameHeight: 100,
     });
     this.load.spritesheet("hero_crouch", "SPRITES/HERO/FACELESS_CROUCH.png?v=" + Date.now(), {
+      frameWidth: 100,
+      frameHeight: 100,
+    });
+    this.load.spritesheet("hero_stand", "SPRITES/HERO/FACELESS_STAND.png?v=" + Date.now(), {
       frameWidth: 100,
       frameHeight: 100,
     });
@@ -143,6 +152,9 @@ class GameScene extends Phaser.Scene {
     this.load.image("hud_hp", "SPRITES/HERO/HEALTH.png?v=" + Date.now());
     this.load.image("hud_delay", "SPRITES/HERO/DELAY.png?v=" + Date.now());
     this.load.image("hud_stamina", "SPRITES/HERO/STAMINA.png?v=" + Date.now());
+    this.load.image("knight_conquered", "SPRITES/UI/KNIGHT_CONQUERED.png");
+    this.load.image("lord_conquered", "SPRITES/UI/LORD_CONQUERED.png");
+    UITheme.loadingScreen(this);
   }
   // data.respawn: restarted after a death (YOU DIED) -> FACELESS_RESPAWN instead of the beam.
   create(data = {}) {
@@ -174,6 +186,9 @@ class GameScene extends Phaser.Scene {
     this.currentRoomEntry = null;
     this.parryDeath = null;
     this.vaultTween = null;
+    this.vaultTimer = null;
+    this.vaultEnd = null;
+    this.vaultGraceUntil = 0;
     this.isDead = false;
     this.devGodMode = false;
     this.devInfiniteStamina = false;
@@ -191,18 +206,34 @@ class GameScene extends Phaser.Scene {
     // Grouped for easy adjustment if any sprite alignment or hitbox feels off.
     // =========================================================================
     this.heroConfig = {
-      // Body collision hitboxes per animation/state (inside 100x100 frame)
-      // w = width, h = height, x = offset X, y = offset Y
+      // Body collision hitboxes per animation/state.
+      // w = width, h = height, y = offset Y in the frame. x = left edge measured as if the frame
+      // sat centred on sprite.x (spriteOffsets / attackFrameOffsets do not move it), so x + w / 2 is
+      // the column of the drawn torso/feet (not cape or blade). Facing left mirrors it.
       // Note: y + h = 100 ensures the hero's feet stay flush with the floor.
       hitboxes: {
-        idle:   { w: 10, h: 50, x: 50, y: 50 },
-        run:    { w: 10, h: 50, x: 50, y: 50 }, // same body as idle/jump/climb: no resize glitches (owner)
-        jump:   { w: 10, h: 50, x: 50, y: 50 },
-        roll:   { w: 30, h: 40, x: 30, y: 60 },
-        attack: { w: 30, h: 40, x: 35, y: 60 },
-        climb:  { w: 10, h: 50, x: 50, y: 50 },
-        crouch: { w: 10, h: 30, x: 50, y: 70 },
+        idle:   { w: 10, h: 50, x: 49, y: 50 }, // torso column 54
+        run:    { w: 10, h: 50, x: 45, y: 50 }, // leaning torso, column 50
+        jump:   { w: 10, h: 50, x: 49, y: 50 },
+        roll:   { w: 30, h: 40, x: 32, y: 60 },
+        attack: { w: 10, h: 50, x: 55, y: 50 }, // x per frame: attackBodyX
+        attack2: { w: 10, h: 50, x: 55, y: 50 },
+        climb:  { w: 10, h: 50, x: 43, y: 50 }, // back view on the rope, column 48
+        crouch: { w: 10, h: 30, x: 49, y: 70 },
+        stand:  { w: 10, h: 50, x: 49, y: 50 },
+        hurt:   { w: 10, h: 50, x: 49, y: 50 },
+        parry:  { w: 10, h: 50, x: 48, y: 50 },
+        block:  { w: 10, h: 50, x: 48, y: 50 },
+        down:   { w: 10, h: 50, x: 49, y: 50 },
       },
+
+      // Body x per FACELESS_ATTACK.png frame: torso column + 100 * attackFrameOffsets - 5.
+      // The torso leans ahead of the planted front foot in the first swing.
+      attackBodyX: [
+        ...Array(14).fill(55), // 0-13
+        52,                    // 14
+        ...Array(9).fill(51),  // 15-23
+      ],
 
       // Visual Sprite Origin / Placement shifts per animation
       // (0.1 = 10px shift forward. Positive moves visual sprite forward)
@@ -211,30 +242,43 @@ class GameScene extends Phaser.Scene {
         run:    0,
         jump:   0,
         roll:   0,
-        attack: 0.19,
         climb:  0,
         crouch: 0,
+        stand:  0,
       },
+
+      // Same shift per FACELESS_ATTACK.png frame: the sword art is drawn left of the
+      // frame middle, by a different amount along the sheet. These keep the middle of
+      // the FRONT foot where idle has it (owner): it starts at column 57 in idle,
+      // 37 in frames 0-14 and 38 in frames 15-23.
+      attackFrameOffsets: [
+        ...Array(15).fill(0.2), // 0-14
+        ...Array(9).fill(0.19), // 15-23
+      ],
+      // Right edge of the drawn pixels (blade tip) in each FACELESS_ATTACK.png frame.
+      attackBladeEnd: [71, 100, 82, 84, 89, 82, 53, 53, 53, 53, 53, 65, 100, 98, 99, 99, 89, 92, 52, 54, 57, 60, 55, 52],
+
+      // Highest blade pixel in each FACELESS_ATTACK.png frame.
+      attackBladeTop: [45, 73, 43, 51, 49, 51, 53, 55, 56, 56, 51, 53, 53, 42, 63, 44, 52, 43, 44, 44, 44, 44, 44, 44],
 
       // Weapon / Damage Hitbox (the red attack rectangle)
       attackHitbox: {
-        width: 70,
-        height: 50,
-        offsetX: 30, // Distance in front of player (auto-flipped when facing left)
-        offsetY: 25, // Height offset from player center
+        width: 70, // replaced every live frame: from backX to the blade tip
+        height: 50, // replaced too: from the blade's highest pixel to the feet
+        backX: -5, // rear edge, from the player's x
       },
 
       // Roll Animation & Frame Skip Settings (Adjustable!)
-      // Note: Sprite sheet frames are 0-indexed (0 to 7):
-      // - Frame 0: duck startup
-      // - Frames 1-3: rolling tuck
-      // - Frame 4: crouch landing touchdown
-      // - Frames 5-6: sprint push / stride (only played when holding horizontal keys: A / D / Left / Right)
-      // - Frame 7: standing recovery posture
+      // Note: Sprite sheet frames are 0-indexed (0 to 23). Original drawings are at 0,3,6,9,12,15,18,22:
+      // - Frames 0-2: duck startup into the dive
+      // - Frames 3-11: rolling tuck and landing
+      // - Frames 12-14: crouch landing touchdown
+      // - Frames 15-20: slide and push (only played when holding horizontal keys: A / D / Left / Right)
+      // - Frames 21-23: standing recovery posture
       roll: {
-        frameRate: 15,            // Animation playback speed for roll
-        skipFrames: [5, 6],       // Frames to skip when NOT holding horizontal keys (A / D / Left / Right)
-        skipToFrame: 7,           // Frame of 'roll' to jump directly to (0-indexed: 7 is standing recovery)
+        frameMs: 22.22,           // Time each roll frame is shown
+        skipFrames: [15, 16, 17, 18, 19, 20], // Frames to skip when NOT holding horizontal keys (A / D / Left / Right)
+        skipToFrame: 21,          // Frame of 'roll' to jump directly to (0-indexed: 21 starts the standing recovery)
         stopVelocityOnSkip: true, // Stop horizontal slide when skipping to recovery frame
       },
 
@@ -243,80 +287,79 @@ class GameScene extends Phaser.Scene {
         attachRangeX: 8,          // Horizontal distance to attach to rope
         visualOffsetRight: 0,     // Visual sprite shift when facing right on rope (User tuned)
         visualOffsetLeft: 0,      // Visual sprite shift when facing left on rope (User tuned)
-        vaultThreshold: 45,       // Pixels from rope top to trigger automatic ledge swoosh up (User tuned)
+        vaultThreshold: 16,       // Pixels from rope top to start the ledge climb: with the 16 px ledge this stops him 32 px under its top
         vaultHeight: 20,          // Height of vault onto the platform (vault up) (User tuned)
-        vaultDownHeight: 64,      // Height of vault down from platform onto rope (User tuned)
+        vaultDownHeight: 64,      // Pixels the auto climb down goes: the raised hand reaches 58-64 px above the soles in the climb frames, so it ends at the platform
         climbDownThreshold: 20,   // Max distance between player feet and rope top to trigger vault down
-        climbFrameRate: 10,       // Base climbing animation speed (frames per sec)
-        evenFrameMultiplier: 1.5, // 2nd & 4th frames are 1.5x longer than 1st & 3rd (Adjustable!)
+        climbFrameMs: [50, 50, 40, 35, 40, 35, 50, 50, 40, 35, 40, 35], // one duration per frame, 500 ms cycle (Adjustable!)
         detachBottomOffset: 4,    // Pixels before/at rope bottom to detach when climbing down (Adjustable!)
       },
     };
 
     this.createAnimOnce({
       key: "idle",
-      frames: this.anims.generateFrameNumbers("hero_idle"),
-      frameRate: 1000 / 500,
+      frames: framesAt(this.anims.generateFrameNumbers("hero_idle"), 125),
       repeat: -1,
     });
     this.createAnimOnce({
       key: "run",
-      frames: this.anims.generateFrameNumbers("hero_run"),
-      frameRate: 12,
+      frames: framesAt(this.anims.generateFrameNumbers("hero_run"), 41.67),
       repeat: -1,
     });
+    // The last frame is held to 600 ms in all: play("jump", true) would restart a completed anim.
+    const jumpFrames = framesAt(this.anims.generateFrameNumbers("hero_jump"), 33.33);
+    jumpFrames[15].duration = 100;
     this.createAnimOnce({
       key: "jump",
-      frames: this.anims.generateFrameNumbers("hero_jump"),
-      frameRate: 10,
+      frames: jumpFrames,
       repeat: 0,
     });
     this.createAnimOnce({
       key: "roll",
-      frames: this.anims.generateFrameNumbers("hero_roll"),
-      frameRate: (this.heroConfig.roll && this.heroConfig.roll.frameRate) || 15,
+      frames: framesAt(this.anims.generateFrameNumbers("hero_roll"), this.heroConfig.roll.frameMs),
+      repeat: 0,
+    });
+    // Two swings from one sheet: the second only follows a second press.
+    this.createAnimOnce({
+      key: "attack",
+      frames: framesAt(this.anims.generateFrameNumbers("hero_attack", { start: 0, end: 9 }), 22.22),
       repeat: 0,
     });
     this.createAnimOnce({
-      key: "attack",
-      frames: this.anims.generateFrameNumbers("hero_attack"),
-      frameRate: 15,
+      key: "attack2",
+      frames: framesAt(this.anims.generateFrameNumbers("hero_attack", { start: 10, end: 23 }), 22.22),
       repeat: 0,
     });
 
-    const climbFps = this.heroConfig.rope.climbFrameRate || 10;
-    const baseClimbMs = Math.round(1000 / climbFps);
-    const evenClimbMult = this.heroConfig.rope.evenFrameMultiplier || 1.5;
     this.createAnimOnce({
       key: "climb",
-      frames: [
-        { key: "hero_climb", frame: 0, duration: baseClimbMs },
-        { key: "hero_climb", frame: 1, duration: Math.round(baseClimbMs * evenClimbMult) },
-        { key: "hero_climb", frame: 2, duration: baseClimbMs },
-        { key: "hero_climb", frame: 3, duration: Math.round(baseClimbMs * evenClimbMult) },
-      ],
+      frames: this.heroConfig.rope.climbFrameMs.map((duration, frame) => (
+        { key: "hero_climb", frame, duration }
+      )),
       repeat: -1,
     });
 
     this.createAnimOnce({
       key: "crouch",
-      frames: this.anims.generateFrameNumbers("hero_crouch"),
-      frameRate: 10,
+      frames: [15, 15, 15, 15, 15, 15, 30].map((duration, frame) => ({ key: "hero_crouch", frame, duration })),
+      repeat: 0,
+    });
+    this.createAnimOnce({
+      key: "stand",
+      frames: [17, 17, 17, 17, 17, 17].map((duration, frame) => ({ key: "hero_stand", frame, duration })),
       repeat: 0,
     });
     // Owner-drawn hurt reaction: red flash fading back to normal, with blink frames.
     this.createAnimOnce({
       key: "hurt",
-      frames: this.anims.generateFrameNumbers("hero_hurt"),
-      frameRate: HURT_CONFIG.hurtFrameRate,
+      frames: framesAt(this.anims.generateFrameNumbers("hero_hurt"), HURT_CONFIG.hurtFrameMs),
       repeat: 0,
     });
     // Collapse after the fatal hit. Frame 1 follows the last hurt frame; the
-    // anim ends holding frame 2 (the knight on the ground).
+    // anim ends holding the last frame (the knight on the ground).
     this.createAnimOnce({
       key: "down",
-      frames: this.anims.generateFrameNumbers("hero_down"),
-      frameRate: HURT_CONFIG.downFrameRate,
+      frames: HURT_CONFIG.downFrameMs.map((duration, frame) => ({ key: "hero_down", frame, duration })),
       repeat: 0,
     });
     ["you_died", "you_died_mirror"].forEach((key) => this.createAnimOnce({
@@ -487,12 +530,9 @@ class GameScene extends Phaser.Scene {
     if (typeof HollowKingBoss !== "undefined") HollowKingBoss.setup(this);
     this.parryDeath = new ParryDeathEncounter(this);
     Guard.setup(this);
-    this.setHitboxDebug(SoulsSettings.load().showHitboxes);
-    this.input.keyboard.on("keydown-TAB", (event) => {
-      event.preventDefault();
-      this.setHitboxDebug(!this.physics.world.drawDebug);
-      if (EnvReviewMode.isEnabled()) EnvReviewMode.syncCollisions(this, this.physics.world.drawDebug);
-    });
+    // Never drawn in play. Developers: game.scene.getScene("GameScene").setHitboxDebug(true) in the console,
+    // or the Collisions box of the exploration tools.
+    this.setHitboxDebug(false);
     const openPause = (event) => {
       if (!event.repeat) this.requestPause();
     };
@@ -526,6 +566,14 @@ class GameScene extends Phaser.Scene {
     });
     // A mouse button held while clicking a menu must not swing the sword.
     this.ignorePointerUntilUp = true;
+    // Each click is kept as an event, so one made during hitstop still chains the combo.
+    this.mousePressed = false;
+    this.comboQueued = false;
+    const onAttackClick = (pointer) => {
+      if (pointer.leftButtonDown() && !this.ignorePointerUntilUp) this.mousePressed = true;
+    };
+    this.input.on("pointerdown", onAttackClick);
+    this.events.once("shutdown", () => this.input.off("pointerdown", onAttackClick));
     this.pauseRequested = false;
     this.hitstopRemaining = 0;
     this.isInHitstop = false;
@@ -572,8 +620,6 @@ class GameScene extends Phaser.Scene {
       roll: Phaser.Input.Keyboard.KeyCodes.X,
       shift: Phaser.Input.Keyboard.KeyCodes.SHIFT,
       interact: Phaser.Input.Keyboard.KeyCodes.E,
-      mapToggle: Phaser.Input.Keyboard.KeyCodes.M,
-      tab: Phaser.Input.Keyboard.KeyCodes.TAB,
     });
     const onInteractKey = (ev) => {
       if (!ev.repeat) this.interactQueued = true;
@@ -583,8 +629,8 @@ class GameScene extends Phaser.Scene {
     this.isAttacking = false;
     this.isRolling = false;
     this.player.on("animationcomplete", (anim) => {
-      if (anim.key === "attack") {
-        this.time.delayedCall(150, () => {
+      if (anim.key === "attack" || anim.key === "attack2") {
+        this.attackEndTimer = this.time.delayedCall(150, () => {
           this.isAttacking = false;
         });
       }
@@ -624,6 +670,7 @@ class GameScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(1002);
+    for (const o of [this.hudBar, this.hudDelay, this.hudStamDelay, this.hudHp, this.hudStamina]) o.steady = true;
     this.player.setData("maxHp", 100);
     this.player.setData("hp", 100);
     this.player.setData("maxStamina", 100);
@@ -642,6 +689,9 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.setZoom(2.5);
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.player.setCollideWorldBounds(true);
+    const armSteadyUI = UITheme.steadyUI(this);
+    if (typeof RoomZoom !== "undefined") RoomZoom.setup(this);
+    armSteadyUI();
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
       this.isSpawning = false;
       this.player.anims.play("idle", true);
@@ -859,7 +909,8 @@ class GameScene extends Phaser.Scene {
         if (westArt && a === 0 && row === 0) return; // the painted wall has its own broken crest
         fill(x + a - (a === 0 ? west : 0), top, x + b + (b === width ? east : 0), base);
       });
-      cap(0, bounds.minY - dy, y);
+      // The cathedral entrance paints its own vault above the room (FamineRedesign.attachRoomArt).
+      if (level.identifier !== "Famine_PilgrimsRefuge") cap(0, bounds.minY - dy, y);
       cap(rows - 1, bottom, bounds.maxY + dy);
     }
   }
@@ -1325,7 +1376,10 @@ class GameScene extends Phaser.Scene {
         .setBlendMode(Phaser.BlendModes.ADD);
       // On the 7-room map the way up to the key must be visible from a distance.
       const hideStamp = !this.isMap7 && typeof FamineRedesign !== "undefined" && FamineRedesign.shouldHidePortalStamp(this, p.portalId);
-      if (hideStamp) {
+      // Room 3's stair door is painted into the castle wall and lit by its own two torches: no archway prop, no glow.
+      const paintedDoor = p.portalId === "market_return_dest" && typeof AreaArt !== "undefined" && AreaArt.has("FAMINE_STARVATION_MARKET", "DRESSING.png");
+      if (paintedDoor) sprite.setVisible(false);
+      if (hideStamp || paintedDoor) {
         sprite.setVisible(false);
         halo.setVisible(false);
       } else if (this.lightHalos) {
@@ -1342,21 +1396,7 @@ class GameScene extends Phaser.Scene {
   }
   getPortalPromptTexture(text) {
     const key = "portal_prompt_" + text;
-    if (this.textures.exists(key)) return key;
-    const tex = this.textures.createCanvas(key, 240, 24);
-    const ctx = tex.getContext();
-    ctx.fillStyle = "rgba(10, 16, 12, 0.88)";
-    ctx.fillRect(0, 0, 240, 24);
-    ctx.strokeStyle = "#8ac4b2";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, 239, 23);
-    ctx.font = "bold 10px monospace";
-    ctx.fillStyle = "#e6f2de";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, 120, 12);
-    tex.refresh();
-    return key;
+    return UITheme.cardKey(this, key, { title: text, minWidth: 60, maxWidth: 420 });
   }
   updateBranchPortals(wantsActivate) {
     this.activePortal = null;
@@ -1370,10 +1410,10 @@ class GameScene extends Phaser.Scene {
     }
     if (this.activePortal) {
       const locked = !!(this.activePortal.requiredFlag && !SaveManager.getFlag(this.activePortal.requiredFlag));
-      const label = locked ? "Locked Passage" : `[E / W] ${this.activePortal.label}`;
+      const label = locked ? "Locked Passage" : this.activePortal.label;
       const texKey = this.getPortalPromptTexture(label);
       if (!this.portalPrompt || !this.portalPrompt.scene) {
-        this.portalPrompt = this.add.image(0, 0, texKey).setDepth(35).setScale(0.55);
+        this.portalPrompt = this.add.image(0, 0, texKey).setDepth(35).setScale(0.8);
       } else if (this.portalPrompt.texture.key !== texKey) {
         this.portalPrompt.setTexture(texKey);
       }
@@ -1557,6 +1597,7 @@ class GameScene extends Phaser.Scene {
     player.setData("knockbackUntil", this.time.now + 200);
     // A hit cancels climbing/vaulting so platform collisions are restored.
     player.setData("isClimbing", false);
+    this.cancelAfterClimb();
     player.setData("isVaulting", false);
     player.body.allowGravity = true;
     // Don't shove the player into a wall: only push sideways if the way is clear.
@@ -1565,6 +1606,103 @@ class GameScene extends Phaser.Scene {
     const wallBehind = this.hasWallBetween(body.center.x, body.center.y, probeX, body.center.y);
     player.setVelocity(wallBehind ? 0 : knockbackDirection * HURT_CONFIG.knockbackX, -HURT_CONFIG.knockbackUp);
     return true;
+  }
+  // Stops the ledge transition between rope and platform (tween, end timer, completion listener, frozen
+  // pose) without touching other state.
+  cancelAfterClimb() {
+    if (this.vaultTween) {
+      this.vaultTween.stop();
+      this.vaultTween = null;
+    }
+    this.clearVaultAnimWait();
+    if (this.player && this.player.anims && this.player.anims.isPaused) this.player.anims.resume();
+  }
+  // The player keeps full control during the ledge transitions (owner): jump, roll, attack, block/parry,
+  // left/right or the opposite climb direction ends one at once, and that same press then acts as usual.
+  cancelVaultOnInput(time, mouseAttack) {
+    const k = this.keys;
+    const c = this.cursors;
+    const now = {
+      left: k.a.isDown || c.left.isDown,
+      right: k.d.isDown || c.right.isDown,
+      up: k.w.isDown || c.up.isDown,
+      down: k.s.isDown || c.down.isDown,
+      guard: this.input.activePointer.rightButtonDown(),
+    };
+    const was = this.vaultKeys || now;
+    this.vaultKeys = now;
+    const p = this.player;
+    if (!p.getData("isVaulting") || !this.vaultInfo) return;
+    const pressed = (key) => now[key] && !was[key];
+    const goingDown = p.getData("isVaultingDown") === true;
+    const stamina = p.getData("stamina");
+    const jump = time <= this.jumpBufferedUntil;
+    const roll = time <= this.rollBufferedUntil && stamina >= this.STAMINA_COST_ROLL;
+    const attack = stamina >= this.STAMINA_COST_ATTACK &&
+      (k.attack.isDown || (mouseAttack && !this.ignorePointerUntilUp) || time <= this.attackBufferedUntil);
+    const reverse = pressed(goingDown ? "up" : "down");
+    if (!(jump || roll || attack || reverse || pressed("left") || pressed("right") || pressed("guard"))) return;
+
+    const { ledgeTop, ropeTop, ropeX } = this.vaultInfo;
+    this.cancelAfterClimb();
+    p.setData("isVaulting", false);
+    p.setData("isVaultingDown", false);
+    p.body.allowGravity = true;
+    p.setVelocity(0, 0);
+    // Soles inside the platform: put him on top of it. Below it he is on the rope.
+    const soles = p.y + 50;
+    const onRope = soles > ropeTop + 0.5;
+    // On the ledge the floor is reported a step later; do not flash the jump pose meanwhile.
+    this.vaultGraceUntil = onRope || jump ? 0 : this.time.now + 150;
+    if (!onRope && soles > ledgeTop) p.body.reset(p.x, ledgeTop - 50);
+    // A roll may start from the ledge or the rope; turning back keeps him on the rope.
+    p.setData("isClimbing", roll || (onRope && reverse));
+    // Held W / S must not restart the transition or grab the rope again until released.
+    if (!reverse) p.setData("ropeRegrabBlockX", ropeX);
+    if (jump) {
+      this.jumpBufferedUntil = -Infinity;
+      this.lastOnGroundAt = -Infinity;
+      p.setData("isClimbing", false);
+      p.setData("canDoubleJump", true);
+      p.setVelocityY(this.JUMP_VELOCITY_SINGLE);
+      Sfx.playVaried(this, "jump_whoosh", 0.55, 100, 90);
+    }
+  }
+  clearVaultAnimWait() {
+    if (this.vaultTimer) {
+      this.vaultTimer.remove(false);
+      this.vaultTimer = null;
+    }
+    if (this.vaultEnd) {
+      this.player.off(this.vaultEnd.event, this.vaultEnd.fn);
+      this.vaultEnd = null;
+    }
+  }
+  // Plays a stand/crouch anim from its first frame and calls done once when it completes.
+  playVaultAnim(key, done) {
+    this.clearVaultAnimWait();
+    const event = "animationcomplete-" + key;
+    const fn = () => {
+      this.clearVaultAnimWait();
+      done();
+    };
+    this.vaultEnd = { event, fn };
+    this.player.once(event, fn);
+    this.vaultTimer = this.time.delayedCall(animMs(this, key) + 400, fn); // fallback if the anim is interrupted
+    this.player.anims.play(key);
+  }
+  // Moves the knight straight to y during a ledge transition; a stand-long trip unless told otherwise.
+  tweenVault(y, done, duration = animMs(this, "stand"), ease = "Sine.easeInOut") {
+    this.vaultTween = this.tweens.add({
+      targets: this.player,
+      y,
+      duration,
+      ease,
+      onComplete: () => {
+        this.vaultTween = null;
+        done();
+      },
+    });
   }
   // Animations live in the game-wide manager and survive scene restarts.
   createAnimOnce(config) {
@@ -1579,6 +1717,21 @@ class GameScene extends Phaser.Scene {
     this.jumpBufferedUntil = -Infinity;
     this.attackBufferedUntil = -Infinity;
     this.rollBufferedUntil = -Infinity;
+    this.mousePressed = false;
+    this.comboQueued = false;
+  }
+  // One sword swing: its own strike id (so it damages again) and stamina cost.
+  startSwing(key) {
+    if (this.player.getData("stamina") < this.STAMINA_COST_ATTACK) return false;
+    if (this.attackEndTimer) this.attackEndTimer.remove();
+    this.attackBufferedUntil = -Infinity;
+    this.comboQueued = false;
+    this.isAttacking = true;
+    this.strikeId++;
+    this.consumeStamina(this.STAMINA_COST_ATTACK);
+    this.player.anims.play(key, true);
+    Sfx.playVaried(this, "sword_whoosh", 0.72, 120, 90);
+    return true;
   }
   clearHitstop() {
     this.hitstopRemaining = 0;
@@ -1685,6 +1838,7 @@ class GameScene extends Phaser.Scene {
   // knightDown: a failed parry; the knight already lies on the ground under the dim.
   die({ knightDown = false } = {}) {
     if (this.isDead) return;
+    this.cancelAfterClimb();
     this.clearHitstop();
     this.clearInputBuffers();
     if (typeof AudioDirector !== "undefined") AudioDirector.duck(0.2);
@@ -1749,6 +1903,7 @@ class GameScene extends Phaser.Scene {
     const v = this.viewport;
     this.deathCrack = this.add.image(v.x + v.w / 2, v.y + v.h / 2, "death_crack")
       .setScrollFactor(0).setDisplaySize(v.w, v.h).setDepth(DEATH_CONFIG.dimDepth);
+    this.deathCrack.steady = true;
     this.player.setDepth(DEATH_CONFIG.dimDepth + 1);
     this.setHudDim(DEATH_CONFIG.dimAlpha);
   }
@@ -1865,9 +2020,9 @@ class GameScene extends Phaser.Scene {
   }
   // World-space body rectangle the player would have at (spriteX, spriteY)
   // for a given hitbox key and facing (mirrors the offsets applied in update()).
-  getPlayerBodyRectAt(spriteX, spriteY, key, flipX) {
+  getPlayerBodyRectAt(spriteX, spriteY, key, flipX, box) {
     const hitboxes = this.heroConfig.hitboxes;
-    const box = hitboxes[key] || hitboxes.idle;
+    box = box || hitboxes[key] || hitboxes.idle;
     const originOffset =
       (this.heroConfig.spriteOffsets && this.heroConfig.spriteOffsets[key]) || 0;
     const originX = flipX ? 0.5 + originOffset : 0.5 - originOffset;
@@ -1969,15 +2124,21 @@ class GameScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.keys.space)) {
       this.jumpBufferedUntil = time + FEEL_CONFIG.jumpBufferMs;
     }
-    if (Phaser.Input.Keyboard.JustDown(this.keys.attack) || (mouseAttack && !this.ignorePointerUntilUp)) {
+    const keyPressed = Phaser.Input.Keyboard.JustDown(this.keys.attack);
+    const attackPressed = keyPressed || this.mousePressed;
+    this.mousePressed = false;
+    if (keyPressed || (mouseAttack && !this.ignorePointerUntilUp)) {
       this.attackBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
     }
+    // A new press during a swing queues the next one.
+    if (attackPressed && this.isAttacking) this.comboQueued = true;
     if (
       Phaser.Input.Keyboard.JustDown(this.keys.roll) ||
       Phaser.Input.Keyboard.JustDown(this.keys.shift)
     ) {
       this.rollBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
     }
+    this.cancelVaultOnInput(time, mouseAttack);
     if (
       (this.keys.attack.isDown ||
         (mouseAttack && !this.ignorePointerUntilUp) ||
@@ -1986,21 +2147,20 @@ class GameScene extends Phaser.Scene {
       !this.isAttacking &&
       !this.isRolling
     ) {
-      if (this.player.getData("stamina") >= this.STAMINA_COST_ATTACK) {
-        this.attackBufferedUntil = -Infinity;
-        this.isAttacking = true;
-        this.strikeId++;
-        this.consumeStamina(this.STAMINA_COST_ATTACK);
-        this.player.anims.play("attack", true);
-        Sfx.playVaried(this, "sword_whoosh", 0.72, 120, 90);
-      }
+      this.startSwing("attack");
+    }
+    // Held or pressed again: the swings alternate, 1, 2, 1, 2, as soon as one has finished.
+    const attackHeld = this.keys.attack.isDown || (mouseAttack && !this.ignorePointerUntilUp);
+    if (this.isAttacking && !this.player.anims.isPlaying && (this.comboQueued || attackHeld)) {
+      const next = this.player.anims.currentAnim?.key === "attack" ? "attack2" : "attack";
+      if (!this.startSwing(next)) this.comboQueued = false;
     }
     const isClimbingNow = this.player.getData("isClimbing") || false;
     if (
       time <= this.rollBufferedUntil &&
       !this.isRolling &&
       !this.isAttacking &&
-      (this.player.body.touching.down || isClimbingNow)
+      (this.player.body.blocked.down || isClimbingNow)
     ) {
       if (this.player.getData("stamina") >= this.STAMINA_COST_ROLL) {
         this.rollBufferedUntil = -Infinity;
@@ -2029,7 +2189,7 @@ class GameScene extends Phaser.Scene {
 
       if (currentAnim && currentAnim.key === "roll" && currentFrame && rollCfg) {
         if (!isHoldingHorizontal) {
-          const skipList = rollCfg.skipFrames || [5, 6];
+          const skipList = rollCfg.skipFrames || [15, 16, 17, 18, 19, 20];
           const skipTarget = rollCfg.skipToFrame;
           if (
             skipList.includes(currentFrame.textureFrame) &&
@@ -2074,7 +2234,8 @@ class GameScene extends Phaser.Scene {
     }
     let isMoving = false;
     const inKnockback = time < (this.player.getData("knockbackUntil") || 0);
-    const onGround = this.player.body.touching.down || this.player.body.blocked.down;
+    // Not touching.down: overlap zones (shrines) set it in mid-air.
+    const onGround = this.player.body.blocked.down;
     if (onGround) {
       if (!this.wasOnGround && this.player.body.velocity.y >= 0) {
         Sfx.playVaried(this, "land_stone", 0.55, 80, 120);
@@ -2180,9 +2341,8 @@ class GameScene extends Phaser.Scene {
 
     if (this.isAttacking || this.isRolling) {
       isClimbing = false;
-      if (this.vaultTween) {
-        this.vaultTween.stop();
-        this.vaultTween = null;
+      if (this.vaultTween || this.vaultEnd) {
+        this.cancelAfterClimb();
         this.player.body.allowGravity = true;
       }
       isVaulting = false;
@@ -2203,14 +2363,18 @@ class GameScene extends Phaser.Scene {
       !this.isAttacking &&
       !this.isRolling &&
       !isVaulting &&
-      !wasClimbing;
+      !wasClimbing &&
+      !isUp;
 
-    if (canVaultDown && ropeBelow) {
+    // S still held after cancelling a transition on this rope does not start another one.
+    const downBlockX = this.player.getData("ropeRegrabBlockX");
+    if (canVaultDown && ropeBelow && !(downBlockX != null && Math.abs(ropeBelow.x - downBlockX) < 8)) {
+      this.vaultInfo = { ledgeTop: this.player.y + 50, ropeTop, ropeX: ropeBelow.x };
+      // Platform -> rope: the whole CROUCH plays standing still, then he auto-climbs down onto the rope until
+      // his raised hand is at the platform, then control returns.
       isVaulting = true;
-      isClimbing = true;
       this.player.setData("isVaulting", true);
       this.player.setData("isVaultingDown", true);
-      this.player.setData("isClimbing", true);
       this.player.body.allowGravity = false;
       this.player.setVelocity(0, 0);
 
@@ -2221,7 +2385,6 @@ class GameScene extends Phaser.Scene {
             : ROPE_VISUAL_OFFSET_RIGHT),
         "climb",
       );
-      this.player.anims.play("climb", true);
 
       // Clamp the drop so the body never ends up inside floor tiles.
       let dropDistance = 0;
@@ -2243,18 +2406,16 @@ class GameScene extends Phaser.Scene {
       }
       const targetY = this.player.y + dropDistance;
 
-      this.vaultTween = this.tweens.add({
-        targets: this.player,
-        y: targetY,
-        duration: 100,
-        ease: "Sine.easeOut",
-        onComplete: () => {
-          this.vaultTween = null;
+      this.player.anims.resume();
+      this.playVaultAnim("crouch", () => {
+        // He climbs down by himself at the climbing speed (100 px/s, so 10 ms per pixel).
+        this.player.anims.play("climb", true);
+        this.tweenVault(targetY, () => {
           this.player.setData("isVaulting", false);
           this.player.setData("isVaultingDown", false);
           this.player.setData("isClimbing", true);
           this.player.body.allowGravity = false;
-        },
+        }, (targetY - this.player.y) * 10, "Linear");
       });
     } else if (
       (isUp || (isDown && !onGround && !atRopeEndGoingDown)) &&
@@ -2274,24 +2435,39 @@ class GameScene extends Phaser.Scene {
     if (isClimbing && isUp && ropeTop !== null && !isVaulting) {
       if (pBody.bottom <= ropeTop + VAULT_THRESHOLD) {
         isClimbing = false;
+        isVaulting = true; // later branches in this frame must not hand gravity back
         this.player.setData("isVaulting", true);
         this.player.setData("isVaultingDown", false);
         this.player.body.allowGravity = false;
         this.player.setVelocity(0, 0);
 
-        const targetY =
-          this.player.y - (pBody.bottom - (ropeTop - VAULT_HEIGHT));
-
-        this.vaultTween = this.tweens.add({
-          targets: this.player,
-          y: targetY,
-          duration: 100,
-          ease: "Sine.easeOut",
-          onComplete: () => {
-            this.vaultTween = null;
+        // Rope -> platform: STAND, frozen on its first (low) frame while the body rises onto the ledge,
+        // then played through with the soles planted. Control returns when it ends.
+        // The rope hangs from the ledge: the surface to stand on is the top of the block whose
+        // underside is the rope top (a one-way platform), else one tile above the rope top.
+        let ledgeTop = ropeTop - 16;
+        this.ground.getChildren().forEach((b) => {
+          if (b.isRope || !b.body || !b.body.enable) return;
+          if (b.body.left < ropeX + 8 && b.body.right > ropeX - 8 && Math.abs(b.body.bottom - ropeTop) <= 2) {
+            ledgeTop = Math.min(ledgeTop, b.body.top);
+          }
+        });
+        // player.y that puts the soles on the ledge (body bottom = y + footOff; the body is not read
+        // here because it can lag the sprite by one step)
+        const hb = this.heroConfig.hitboxes.stand;
+        const footOff = hb.y + hb.h - this.player.height * this.player.originY;
+        this.vaultInfo = { ledgeTop, ropeTop, ropeX };
+        this.player.anims.resume();
+        this.player.anims.play("stand");
+        this.player.anims.pause();
+        this.tweenVault(ledgeTop - footOff, () => {
+          this.player.anims.resume();
+          this.playVaultAnim("stand", () => {
             this.player.setData("isVaulting", false);
             this.player.body.allowGravity = true;
-          },
+            // gravity needs a frame or two to report the floor again; do not flash the jump pose
+            this.vaultGraceUntil = this.time.now + 150;
+          });
         });
       }
     }
@@ -2425,17 +2601,14 @@ class GameScene extends Phaser.Scene {
       this.player.setVelocityX(0);
     }
 
-    // The sword only hurts during the middle third of the attack animation.
+    // The sword only hurts while the blade is moving: sheet frames 1-5 (first swing), 10-17 (second).
     let attackActive = false;
     if (this.isAttacking) {
       const atkAnim = this.player.anims.currentAnim;
       const atkFrame = this.player.anims.currentFrame;
-      if (atkAnim && atkAnim.key === "attack" && atkFrame) {
-        const total = atkAnim.frames.length;
-        const frameIdx = atkFrame.index - 1;
-        attackActive =
-          frameIdx >= Math.floor(total / 3) && frameIdx < Math.ceil((2 * total) / 3);
-      }
+      const frameIdx = atkFrame ? atkFrame.textureFrame : -1;
+      if (atkAnim && atkAnim.key === "attack") attackActive = frameIdx >= 1 && frameIdx <= 5;
+      if (atkAnim && atkAnim.key === "attack2") attackActive = frameIdx >= 10 && frameIdx <= 17;
     }
     if (this.isAttacking) {
       this.attackHitbox.body.enable = attackActive;
@@ -2444,30 +2617,31 @@ class GameScene extends Phaser.Scene {
         BiomeAtmosphere.spawnSlashArc(this, this.player);
       }
       const atkCfg = this.heroConfig.attackHitbox;
-      if (this.player.flipX) {
-        this.attackHitbox.x = this.player.x - atkCfg.offsetX;
-      } else {
-        this.attackHitbox.x = this.player.x + atkCfg.offsetX;
+      if (attackActive) {
+        // The hitbox ends exactly where this frame's blade is drawn.
+        const f = this.player.anims.currentFrame.textureFrame;
+        const front = this.heroConfig.attackBladeEnd[f] - 50 + this.heroConfig.attackFrameOffsets[f] * 100;
+        const top = Math.min(this.heroConfig.attackBladeTop[f], 100 - atkCfg.height); // frame row
+        this.attackHitbox.setSize(front - atkCfg.backX, 100 - top).updateDisplayOrigin();
+        this.attackHitbox.body.setSize(front - atkCfg.backX, 100 - top);
+        const center = (front + atkCfg.backX) / 2;
+        this.attackHitbox.x = this.player.x + (this.player.flipX ? -center : center);
       }
-      this.attackHitbox.y = this.player.y + atkCfg.offsetY;
+      // Bottom edge stays on the feet (frame row 100 = player.y + 50).
+      this.attackHitbox.y = this.player.y + 50 - this.attackHitbox.height / 2;
     } else {
       this.attackHitbox.body.enable = false;
       this.attackHitbox.x = -1000;
       this.attackHitbox.y = -1000;
     }
+    // Debug view only: a switched-off body is not moved, so its old outline would stay where the
+    // last swing was (behind a knight who turned, at full height over a crouching one).
+    this.attackHitbox.body.debugShowBody = this.attackHitbox.body.enable;
 
     const hurtPlaying = this.player.anims.isPlaying && this.player.anims.currentAnim?.key === "hurt";
     if (!this.isAttacking && !this.isRolling && !hurtPlaying && guardState === "none") {
       if (isVaulting) {
-        if (this.player.getData("isVaultingDown")) {
-          if (this.player.anims.currentAnim?.key !== "climb") {
-            this.player.anims.play("climb", true);
-          }
-        } else {
-          if (this.player.anims.currentAnim?.key !== "idle") {
-            this.player.anims.play("idle", true);
-          }
-        }
+        // the ledge transition drives its own stand/crouch anims
       } else if (isClimbing) {
         if (this.player.anims.currentAnim?.key !== "climb") {
           this.player.anims.play("climb", true);
@@ -2486,21 +2660,34 @@ class GameScene extends Phaser.Scene {
           this.player.anims.resume();
         }
         if (!onGround) {
-          this.player.anims.play("jump", true);
+          if (time >= this.vaultGraceUntil) this.player.anims.play("jump", true);
         } else if (isCrouching) {
-          if (this.player.anims.currentAnim?.key !== "crouch") {
-            this.player.anims.play("crouch", true);
+          const anims = this.player.anims;
+          const cur = anims.currentAnim?.key;
+          if (cur !== "crouch") {
+            let startFrame = 0;
+            if (cur === "stand" && anims.isPlaying && anims.currentFrame) {
+              startFrame = [4, 4, 2, 1, 0, 0][anims.currentFrame.index - 1] ?? 0; // stand f0..f5 -> crouch
+            }
+            anims.play({ key: "crouch", startFrame }, true);
           }
         } else {
+          const anims = this.player.anims;
+          const cur = anims.currentAnim?.key;
           if (isMoving) {
-            this.player.anims.play("run", true);
+            anims.play("run", true);
             if (time - this.lastFootstepAt >= 260) {
               this.lastFootstepAt = time;
               this.footstepToggle = 1 - this.footstepToggle;
               Sfx.playVaried(this, "footstep_" + this.footstepToggle, 0.34, 90, 120);
             }
+          } else if (cur === "crouch" && anims.currentFrame) {
+            const startFrame = [4, 3, 2, 1, 0, 0, 0][anims.currentFrame.index - 1] ?? 0; // crouch f0..f6 -> stand
+            anims.play({ key: "stand", startFrame }, true);
+          } else if (cur === "stand" && anims.isPlaying) {
+            // let the stand-up finish
           } else {
-            this.player.anims.play("idle", true);
+            anims.play("idle", true);
           }
         }
       }
@@ -2518,7 +2705,6 @@ class GameScene extends Phaser.Scene {
             Phaser.Input.Keyboard.JustDown(this.cursors.up))));
     this.updateBranchPortals(wantsPortal);
     this.updateRoomEntryCheckpoint();
-    if (typeof WorldMapHUD !== "undefined") WorldMapHUD.update(this);
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isCombatDisabled()) {
       return;
     }
@@ -2698,62 +2884,43 @@ class GameScene extends Phaser.Scene {
     }
     const currentAnim = this.player.anims.currentAnim?.key;
     const originOffset =
-      (this.heroConfig.spriteOffsets && this.heroConfig.spriteOffsets[currentAnim]) || 0;
+      currentAnim === "attack" || currentAnim === "attack2"
+        ? this.heroConfig.attackFrameOffsets[this.player.anims.currentFrame.textureFrame]
+        : (this.heroConfig.spriteOffsets && this.heroConfig.spriteOffsets[currentAnim]) || 0;
     const hitboxes = this.heroConfig.hitboxes;
-    let targetHitboxKey = currentAnim || "idle";
-    let currentHitboxKey = this.player.getData("currentHitboxKey") || "idle";
-    const hitboxTransitionDelay = 100;
-    if (targetHitboxKey !== currentHitboxKey) {
-      const needsDelay =
-        currentHitboxKey === "idle" &&
-        (targetHitboxKey === "run" || targetHitboxKey === "attack");
-      if (needsDelay) {
-        let timer = this.player.getData("hitboxTimer") || 0;
-        if (timer === 0) {
-          this.player.setData(
-            "hitboxTimer",
-            this.time.now + hitboxTransitionDelay,
-          );
-        } else if (this.time.now >= timer) {
-          currentHitboxKey = targetHitboxKey;
-          this.player.setData("currentHitboxKey", currentHitboxKey);
-          this.player.setData("hitboxTimer", 0);
-        }
-      } else {
-        currentHitboxKey = targetHitboxKey;
-        this.player.setData("currentHitboxKey", currentHitboxKey);
-        this.player.setData("hitboxTimer", 0);
-      }
-    } else {
-      this.player.setData("hitboxTimer", 0);
+    const hitboxKey = hitboxes[currentAnim] ? currentAnim : "idle";
+    let pBox = hitboxes[hitboxKey];
+    if (hitboxKey === "attack" || hitboxKey === "attack2") {
+      pBox = { ...pBox, x: this.heroConfig.attackBodyX[this.player.anims.currentFrame.textureFrame] };
     }
-    const pBox = hitboxes[currentHitboxKey] || hitboxes["idle"];
-    const currentStateHash = `${currentHitboxKey}_${this.player.flipX}_${originOffset}_${pBox.x}_${pBox.y}_${pBox.w}_${pBox.h}`;
-    const previousStateHash = this.player.getData("lastHitboxState");
-    let hitboxSwapBlocked = false;
-    if (currentStateHash !== previousStateHash) {
+    const currentStateHash = `${hitboxKey}_${this.player.flipX}_${originOffset}_${pBox.x}_${pBox.y}_${pBox.w}_${pBox.h}`;
+    if (currentStateHash !== this.player.getData("lastHitboxState")) {
+      const { x, y, flipX } = this.player;
+      let box = pBox;
+      let rect = this.getPlayerBodyRectAt(x, y, hitboxKey, flipX, box);
       // Don't grow the body upward into a ceiling; retry next frame.
-      const newRect = this.getPlayerBodyRectAt(
-        this.player.x,
-        this.player.y,
-        currentHitboxKey,
-        this.player.flipX,
-      );
-      hitboxSwapBlocked =
-        newRect.y < this.player.body.y - 0.5 &&
-        this.isRectBlockedBySolid(newRect);
-    }
-    if (currentStateHash !== previousStateHash && !hitboxSwapBlocked) {
-      this.player.setData("lastHitboxState", currentStateHash);
-      this.player.body.setSize(pBox.w, pBox.h);
-      if (this.player.flipX) {
-        this.player.setOrigin(0.5 + originOffset, 0.5);
-        const flippedX = 100 - (pBox.x + pBox.w);
-        this.player.body.setOffset(flippedX + originOffset * 100, pBox.y);
-      } else {
-        this.player.setOrigin(0.5 - originOffset, 0.5);
-        this.player.body.setOffset(pBox.x - originOffset * 100, pBox.y);
+      let blocked = rect.y < this.player.body.y - 0.5 && this.isRectBlockedBySolid(rect);
+      if (blocked) {
+        box = this.player.getData("appliedHitbox") || hitboxes.idle;
+        rect = this.getPlayerBodyRectAt(x, y, hitboxKey, flipX, box);
       }
+      // Don't move the body sideways into a wall either (turning or lunging beside one):
+      // stop as close to the wanted place as is free, and retry next frame.
+      let relX = rect.x - x;
+      const prevRelX = this.player.getData("bodyRelX") ?? relX;
+      while (relX !== prevRelX && this.isRectBlockedBySolid(rect)) {
+        relX += Math.sign(prevRelX - relX) * Math.min(1, Math.abs(prevRelX - relX));
+        rect.x = x + relX;
+        blocked = true;
+      }
+      if (!blocked) this.player.setData("lastHitboxState", currentStateHash);
+      this.player.setData("appliedHitbox", box);
+      this.player.setData("bodyRelX", relX);
+      // The drawn frame always gets its shift; the offset places the body at sprite.x + relX.
+      const originX = flipX ? 0.5 + originOffset : 0.5 - originOffset;
+      this.player.body.setSize(box.w, box.h);
+      this.player.setOrigin(originX, 0.5);
+      this.player.body.setOffset(relX + 100 * originX, box.y);
     }
   }
 }

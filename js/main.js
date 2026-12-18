@@ -21,6 +21,12 @@ const config = {
 };
 const game = new Phaser.Game(config);
 
+// Tab holds the map open (js/WorldMapHUD.js); it must never move the browser's focus. The exploration tools keep
+// it for their own panel.
+window.addEventListener("keydown", (event) => {
+  if (event.code === "Tab" && !(typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled())) event.preventDefault();
+});
+
 // The game is only played in fullscreen. Whenever the window is not
 // fullscreen (at load, on the menu, in a run, on the death screen) the
 // SPRITES/PAUSE.png overlay covers the page; clicking it enters fullscreen.

@@ -115,7 +115,7 @@ const HollowKingBoss = {
           kind: "lore",
           name: "Empty Throne",
           title: "THRONE OF EMPTY VESSELS",
-          lines: ["The Hollow King lies silent. Chapter I: Famine is endured."],
+          lines: ["Famine, Lord of the Withered lies silent. Chapter I: Famine is endured."],
           col: sp.col,
           row: sp.row,
           x: sp.x,
@@ -146,7 +146,6 @@ const HollowKingBoss = {
 
     const boss = {
       id: sp.id || "Level_4:boss:1",
-      arenaId: "hollow_king",
       doneFlag: sp.doneFlag || "Level_4:boss:1:done",
       sprite: spr,
       aura,
@@ -155,7 +154,6 @@ const HollowKingBoss = {
       triggerX: (sp.offsetX ?? (sp.x - 650)) + HOLLOW_KING_CONFIG.engageOffsetX,
       minX: (sp.offsetX ?? (sp.x - 650)) + 88,
       maxX: (sp.offsetX ?? (sp.x - 650)) + (sp.roomW || 1472) - 88,
-      lockBounds: sp.offsetX !== undefined ? [{ x: sp.offsetX + 42, y: sp.floorY - 40, w: 16, h: 144 }] : [],
       maxHp: HOLLOW_KING_CONFIG.maxHp,
       phase: 1,
       engaged: false,
@@ -235,16 +233,16 @@ const HollowKingBoss = {
     if (scene._hkHud && scene._hkHud.container && scene._hkHud.container.scene) return scene._hkHud;
     const vp = scene.viewport || { x: 0, y: 0, w: 512, h: 288 };
     const cx = vp.x + vp.w / 2;
-    const cy = vp.y + vp.h - 24;
-    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(59);
-    const barW = 280;
-    const barH = 8;
+    const cy = vp.y + vp.h - 18; // low, so the ground under the fight shows (owner)
+    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(59).setScale(0.8); // one texel = 2 screen px
+    container.steady = true;
+    const barW = 350;
+    const barH = 10;
 
-    const bg = scene.add.rectangle(0, 0, barW + 8, barH + 8, 0x070c08, 0.94);
-    bg.setStrokeStyle(1, 0xd8c37a, 0.95);
-    const track = scene.add.rectangle(0, 0, barW, barH, 0x1e1312, 1);
-    const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xb8352f, 1).setOrigin(0, 0.5);
-    const label = scene.add.image(0, -14, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
+    const bg = scene.add.image(0, 0, UITheme.barKey(scene, barW, barH)); // iron and bronze, like the health bar
+    const track = scene.add.rectangle(0, 0, barW, barH, 0x1a1a14, 1);
+    const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xa04445, 1).setOrigin(0, 0.5);
+    const label = scene.add.image(0, -17, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
 
     container.add([bg, track, fill, label]);
     container.setVisible(false);
@@ -258,28 +256,16 @@ const HollowKingBoss = {
       return;
     }
     const hud = HollowKingBoss.ensureHud(scene);
-    const titleText = boss.phase === 2 ? "THE HOLLOW KING  —  UNBOUND HUNGER" : "THE HOLLOW KING  —  LORD OF EMPTY VESSELS";
-    const texKey = "hk_title_" + titleText;
-    if (!scene.textures.exists(texKey)) {
-      const w = 340;
-      const h = 18;
-      const tex = scene.textures.createCanvas(texKey, w, h);
-      const ctx = tex.getContext();
-      ctx.font = "bold 10px monospace";
-      ctx.fillStyle = boss.phase === 2 ? "#f0cf82" : "#e8eedc";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(titleText, w / 2, h / 2);
-      tex.refresh();
-    }
+    const titleText = "Famine, Lord of the Withered";
+    const texKey = UITheme.textKey(scene, titleText);
     if (hud.titleKey !== texKey) {
       hud.label.setTexture(texKey).setVisible(true);
       hud.titleKey = texKey;
     }
     const hp = Math.max(0, boss.sprite.getData("hp") || 0);
     const ratio = Math.max(0, Math.min(1, hp / boss.maxHp));
-    hud.fill.displayWidth = Math.max(0, hud.barW * ratio);
-    hud.fill.setFillStyle(boss.phase === 2 ? 0xd9483b : 0xb8352f, 1);
+    hud.fill.displayWidth = Math.max(0, Math.round(hud.barW * ratio));
+    hud.fill.setFillStyle(boss.phase === 2 ? 0xc4483a : 0xa04445, 1);
     hud.container.setVisible(true);
   },
 
@@ -404,7 +390,7 @@ const HollowKingBoss = {
 
     if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
     Sfx.play(scene, "chapter_clear", 0.88);
-    if (typeof ActivitySystem !== "undefined") ActivitySystem.unlockArena(scene, boss.arenaId);
+    WorldMapHUD.showConquered(scene, "lord_conquered");
 
     const canPersist = typeof EnvReviewMode === "undefined" || EnvReviewMode.canPersistProgress();
     if (canPersist && typeof SaveManager !== "undefined") {
@@ -413,8 +399,8 @@ const HollowKingBoss = {
     }
 
     if (canPersist) {
-      // Launch Conclusion scene cleanly after death collapse completes
-      scene.time.delayedCall(1550, () => {
+      // The conclusion follows once LORD CONQUERED has come and gone
+      scene.time.delayedCall(3300, () => {
         if (!scene.sys || !scene.sys.isActive()) return;
         if (scene.scene.get("VictoryScene")) {
           scene.scene.start("VictoryScene");
@@ -446,9 +432,6 @@ const HollowKingBoss = {
         boss.state = "stalk";
         spr.setData("state", "stalk");
         boss.nextAttackAt = time + 750;
-        if (typeof ActivitySystem !== "undefined" && boss.lockBounds.length) {
-          ActivitySystem.lockArena(scene, boss.arenaId, boss.lockBounds);
-        }
         if (typeof AudioDirector !== "undefined") {
           AudioDirector.playMusic(scene, "music_famine_boss");
         }

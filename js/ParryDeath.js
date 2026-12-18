@@ -14,7 +14,7 @@
 const PARRY_DEATH_CONFIG = {
   enabled: true,
   // Parry is the right mouse button (owner 2026-11-14). No on-screen hint.
-  downedMs: 900,         // hurt (7 frames) + collapse to the ground before Death appears
+  downedMs: 900,         // hurt (21 frames) + collapse to the ground before Death appears
   frameMs: 100,          // frames 1-13, 17 and 19
   spinFrames: [14, 15, 16], // 1-based frames of the spin loop
   spinFrameMs: 80,
@@ -131,10 +131,7 @@ class ParryDeathEncounter {
     scene.isAttacking = false;
     scene.isRolling = false;
     scene.getEnemySprites().forEach((e) => e.anims && e.anims.pause());
-    if (scene.vaultTween) {
-      scene.vaultTween.stop();
-      scene.vaultTween = null;
-    }
+    if (scene.cancelAfterClimb) scene.cancelAfterClimb();
     const p = scene.player;
     ["isRollInvulnerable", "isClimbing", "isVaulting", "isDroppingDown"].forEach((k) => p.setData(k, false));
     p.body.allowGravity = true;
@@ -295,6 +292,7 @@ class ParryDeathEncounter {
     const v = scene.viewport;
     const img = scene.add.image(v.x + v.w / 2, v.y + v.h / 2, key)
       .setScrollFactor(0).setDisplaySize(v.w, v.h).setDepth(DEATH_CONFIG.dimDepth + 0.5);
+    img.steady = true;
     this.victoryImage = img;
     this.track(Sfx.play(scene, "parry_death_stomp", 1.0));
     const p = scene.player;

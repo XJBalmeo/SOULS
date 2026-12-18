@@ -1,46 +1,51 @@
-// Diegetic 3-wing non-linear minimap + area arrival banner HUD for SOULS (Famine).
-// Renders strictly with Phaser Graphics + dynamic Canvas textures (zero external font files).
+// The map (held Tab only, explored rooms only; no minimap) and the area arrival banner (owner 2026-12-18).
+// Explored rooms are saved with the campaign (chapter state visitedRooms), so they survive a reload and a
+// New Game starts with none.
 const WorldMapHUD = {
-  MODE_COMPACT: "compact",
-  MODE_EXPANDED: "expanded",
-  MODE_HIDDEN: "hidden",
-
   setup(scene) {
-    const vp = scene.viewport;
-    scene.mapHudState = {
-      mode: this.MODE_COMPACT,
-      visited: new Set(),
-      lastBannerRoomId: null,
-      bannerTexKey: null,
-    };
     const st = typeof SaveManager !== "undefined" && SaveManager.chapterState ? SaveManager.chapterState() : null;
-    if (st && Array.isArray(st.visitedRooms)) {
-      st.visitedRooms.forEach((id) => scene.mapHudState.visited.add(id));
-    }
-
-    // Top-right compact minimap panel (single Graphics object for low display-object count)
-    scene.minimapPanel = scene.add
-      .graphics()
-      .setScrollFactor(0)
-      .setDepth(995);
-    scene.minimapPanel.setPosition(vp.x + vp.w - 134, vp.y + 8);
-
-    // Top-center area banner image (hidden until entering a named room)
+    scene.mapHudState = {
+      visited: new Set(st && Array.isArray(st.visitedRooms) ? st.visitedRooms : []),
+      lastBannerRoomId: null,
+      open: false,
+      drawn: "",
+    };
     scene.areaBanner = null;
     scene.areaBannerTween = null;
+    scene.mapPanel = null;
 
-    this.redraw(scene);
+    const tab = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
+    // Its own scene hooks: GameScene.update returns early in some states, and a paused scene does not update.
+    const update = () => {
+      const busy = scene.isDead || scene.isSpawning || (scene.parryDeath && scene.parryDeath.isActive());
+      if (!busy) this.recordVisit(scene, scene.currentRoomEntry);
+      if (!busy && scene.currentRoomEntry) scene.mapHudState.areaName ??= scene.currentRoomEntry.displayName;
+      this.show(scene, tab.isDown && !busy);
+    };
+    // Under a pause menu the area name would show through as grey lettering, so it goes too.
+    const banner = (on) => scene.areaBanner && scene.areaBanner.scene && scene.areaBanner.setVisible(on);
+    const hide = () => {
+      this.show(scene, false);
+      banner(false);
+    };
+    const unhide = () => banner(true);
+    scene.events.on("resume", unhide);
+    scene.events.on("postupdate", update);
+    scene.events.on("pause", hide);
+    scene.events.once("shutdown", () => {
+      scene.events.off("postupdate", update);
+      scene.events.off("pause", hide);
+      scene.events.off("resume", unhide);
+    });
   },
 
   recordVisit(scene, entry) {
-    if (!entry || !entry.roomId || !scene.mapHudState) return;
-    if (!scene.mapHudState.visited.has(entry.roomId)) {
-      scene.mapHudState.visited.add(entry.roomId);
-      const st = typeof SaveManager !== "undefined" && SaveManager.chapterState ? SaveManager.chapterState() : null;
-      if (st) {
-        st.visitedRooms = Array.from(scene.mapHudState.visited);
-        SaveManager.write();
-      }
+    if (!entry || !entry.roomId || !scene.mapHudState || scene.mapHudState.visited.has(entry.roomId)) return;
+    scene.mapHudState.visited.add(entry.roomId);
+    const st = typeof SaveManager !== "undefined" && SaveManager.chapterState ? SaveManager.chapterState() : null;
+    if (st) {
+      st.visitedRooms = Array.from(scene.mapHudState.visited);
+      SaveManager.write();
     }
   },
 
@@ -48,222 +53,169 @@ const WorldMapHUD = {
     if (!scene.mapHudState || !entry) return;
     const wasNewRoom = scene.mapHudState.lastBannerRoomId !== entry.roomId;
     scene.mapHudState.lastBannerRoomId = entry.roomId;
+    const sameArea = scene.mapHudState.areaName === entry.displayName;
+    scene.mapHudState.areaName = entry.displayName;
     this.recordVisit(scene, entry);
-    this.redraw(scene);
-    if (wasNewRoom && entry.roomIndex > 0) {
-      this.showAreaBanner(scene, entry);
+    if (wasNewRoom && !sameArea && entry.roomIndex > 0) this.showAreaBanner(scene, entry);
+  },
+
+  // Rooms the map may draw: the ones he has been in.
+  explored(scene) {
+    const seen = scene.mapHudState.visited;
+    return (scene.roomEntries || []).filter((r) => seen.has(r.roomId));
+  },
+
+  show(scene, open) {
+    const state = scene.mapHudState;
+    if (!state) return;
+    state.open = open;
+    if (!open) {
+      if (scene.mapPanel) scene.mapPanel.setVisible(false);
+      return;
     }
-  },
-
-  toggleMode(scene) {
-    if (!scene.mapHudState) return;
-    const order = [this.MODE_COMPACT, this.MODE_EXPANDED, this.MODE_HIDDEN];
-    const next = order[(order.indexOf(scene.mapHudState.mode) + 1) % order.length];
-    scene.mapHudState.mode = next;
-    this.redraw(scene);
-  },
-
-  update(scene) {
-    if (!scene.mapHudState || !scene.keys) return;
-    if (
-      Phaser.Input.Keyboard.JustDown(scene.keys.mapToggle) ||
-      Phaser.Input.Keyboard.JustDown(scene.keys.tab)
-    ) {
-      this.toggleMode(scene);
+    const drawn = (scene.currentRoomEntry ? scene.currentRoomEntry.roomId : "") + "|" + state.visited.size;
+    if (!scene.mapPanel) {
+      if (!scene.textures.exists("ui_map")) scene.textures.createCanvas("ui_map", this.SIZE.w, this.SIZE.h);
+      const vp = scene.viewport;
+      scene.mapPanel = scene.add.image(vp.x + vp.w / 2, vp.y + vp.h / 2, "ui_map")
+        .setScale(0.8).setScrollFactor(0).setDepth(995); // one texel = 2 screen px
+      scene.mapPanel.steady = true;
+      state.drawn = "";
     }
+    if (state.drawn !== drawn) {
+      state.drawn = drawn;
+      this.draw(scene, scene.textures.get("ui_map"));
+    }
+    scene.mapPanel.setVisible(true);
   },
 
+  SIZE: { w: 436, h: 256 }, // 872 x 512 on a 1280 x 720 screen: about half of it
+
+  // A schematic, not a survey (owner 2026-12-18): rooms are plain squares and rectangles of one height on one row,
+  // and the roofwalk sits directly on the market (level 3 counting from Level_0).
+  // The current room is at the middle of the frame; the cell is the same wherever he is, and fits from either end.
+  layout(rooms, W, H, currentId) {
+    const roof = rooms.find((r) => r.template === "Famine_MarketRoofwalk");
+    const row = rooms.filter((r) => r !== roof).sort((a, b) => a.minX - b.minX);
+    const mean = row.reduce((sum, r) => sum + r.maxX - r.minX, 0) / row.length;
+    const units = row.map((r) => (r.maxX - r.minX > mean ? 1.5 : 1)); // wide: rectangle, else square
+    const total = units.reduce((a, b) => a + b, 0);
+    let at = 0;
+    const reach = Math.max(...units.map((u) => {
+      const mid = at + u / 2;
+      at += u;
+      return Math.max(mid, total - mid);
+    }));
+    const h = Math.min(44, Math.floor((W / 2 - 16) / reach));
+    const y = Math.round(H / 2) - 4;
+    const boxes = {};
+    let x = 16;
+    row.forEach((r, i) => {
+      const w = Math.round(units[i] * h);
+      boxes[r.roomId] = { x, y, w: w + 1, h: h + 1 }; // neighbours share a border line
+      x += w;
+    });
+    const market = roof && row.find((r) => r.template === "Famine_StarvationMarket");
+    if (market) {
+      const under = boxes[market.roomId];
+      boxes[roof.roomId] = { x: under.x, y: y - h, w: under.w, h: h + 1 };
+    }
+    const current = boxes[currentId];
+    if (current) {
+      const dx = Math.floor(W / 2 - current.x - current.w / 2);
+      const dy = Math.floor(H / 2 - current.y - current.h / 2);
+      for (const b of Object.values(boxes)) {
+        b.x += dx;
+        b.y += dy;
+      }
+    }
+    return boxes;
+  },
+
+  // A flame on a shrine plinth, 7 x 10 cells of 2 texels.
+  shrineIcon(ctx, x, y) {
+    const rows = ["..g..", ".ggg.", "..g..", ".sss.", "..s..", "..s..", ".sss.", "sssss"];
+    rows.forEach((row, j) => [...row].forEach((cell, i) => {
+      if (cell === ".") return;
+      ctx.fillStyle = cell === "g" ? UITheme.C.giltBright : UITheme.C.sage;
+      ctx.fillRect(x + i * 2, y + j * 2, 2, 2);
+    }));
+  },
+
+  draw(scene, texture) {
+    const ctx = texture.getContext();
+    const C = UITheme.C;
+    const W = texture.width;
+    const H = texture.height;
+    const rooms = scene.roomEntries || [];
+    ctx.clearRect(0, 0, W, H);
+    UITheme.panel(ctx, 0, 0, W, H);
+    UITheme.centred(ctx, "MAP OF FAMINE", W / 2, 12, C.text, 3);
+    UITheme.divider(ctx, W / 2, 27, 240);
+    if (!rooms.length) return texture.refresh();
+    const boxes = this.layout(rooms, W, H, scene.currentRoomEntry && scene.currentRoomEntry.roomId); // sized from all rooms
+
+    const seen = this.explored(scene);
+    const current = scene.currentRoomEntry;
+    for (const r of seen) {
+      const { x, y, w, h } = boxes[r.roomId];
+      const here = current && current.roomId === r.roomId;
+      ctx.fillStyle = here ? C.gilt : C.bronzeLight;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = r.isBoss ? C.bloodDark : here ? C.stoneLight : C.stone;
+      ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      // Says only that the room has a shrine, so it sits at the room's centre, not at the shrine's own place.
+      if (r.hasShrine) this.shrineIcon(ctx, x + Math.floor((w - 10) / 2), y + Math.floor((h - 16) / 2));
+      if (r.isBoss) UITheme.diamond(ctx, x + Math.round(w / 2), y + Math.round(h / 2), 3, C.blood);
+    }
+
+    UITheme.divider(ctx, W / 2, H - 34, 300, C.bronzeLight);
+    if (current) UITheme.centred(ctx, current.displayName || current.template, W / 2, H - 26, C.text);
+    texture.refresh();
+  },
+
+  // The place name rises over the view for a moment, then fades.
   showAreaBanner(scene, entry) {
     const vp = scene.viewport;
     if (!vp) return;
     const title = (entry.displayName || entry.template || "Famine").toUpperCase();
-    const sub = (entry.district || "Famine").toUpperCase();
-    const key = "area_banner_" + entry.roomId;
+    const C = UITheme.C;
+    const rule = (color) => UITheme.texture(scene, "ui_area_rule" + color, 161, 7, (ctx) => UITheme.divider(ctx, 80, 3, 160, color));
+    const rows = [ // texture, its shadow, y, scale (1.6 and 1.2 are 4 and 3 screen px per texel)
+      [UITheme.textKey(scene, title, C.text, { track: 3 }), UITheme.textKey(scene, title, C.void, { track: 3 }), 0, 1.6],
+      [rule(C.text), rule(C.void), 14, 1.2],
+    ];
+    const place = (key, x, y, scale) => this.wholeTexels(scene.add.image(x, y, key).setScale(scale));
+    this.rise(scene, vp.y + 64, rows.flatMap(([key, shadow, y, k]) => [place(shadow, k, y + k, k), place(key, 0, y, k)]));
+  },
 
-    if (!scene.textures.exists(key)) {
-      const tex = scene.textures.createCanvas(key, 240, 28);
-      const ctx = tex.getContext();
-      ctx.fillStyle = "rgba(10, 15, 11, 0.86)";
-      ctx.fillRect(0, 0, 240, 28);
-      ctx.strokeStyle = "#586956";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0.5, 0.5, 239, 27);
-      ctx.strokeStyle = "#1e281f";
-      ctx.strokeRect(2.5, 2.5, 235, 23);
+  // KNIGHT CONQUERED / LORD CONQUERED (SPRITES/UI, the owner's KNIGHT_WARRIOR lettering).
+  showConquered(scene, key) {
+    const vp = scene.viewport;
+    if (!vp) return;
+    const img = this.wholeTexels(scene.add.image(0, 0, key));
+    img.setScale(img.width * 1.6 <= vp.w - 8 ? 1.6 : 1.2); // 4 or 3 screen px per texel
+    this.rise(scene, vp.y + vp.h / 2, [img], 5000); // the very middle, over everything
+  },
 
-      ctx.font = "bold 9px monospace";
-      ctx.fillStyle = "#8ac4b2";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(sub, 120, 9);
+  wholeTexels(img) {
+    return img.setDisplayOrigin(Math.floor(img.width / 2), Math.floor(img.height / 2));
+  },
 
-      ctx.font = "bold 11px monospace";
-      ctx.fillStyle = entry.isBoss ? "#e06d58" : "#e6f2de";
-      ctx.fillText(title, 120, 20);
-      tex.refresh();
-    }
-
-    if (scene.areaBannerTween) {
-      scene.areaBannerTween.stop();
-      scene.areaBannerTween = null;
-    }
-    if (!scene.areaBanner) {
-      scene.areaBanner = scene.add
-        .image(vp.x + vp.w / 2, vp.y + 20, key)
-        .setScrollFactor(0)
-        .setDepth(990)
-        .setScale(0.75)
-        .setAlpha(0);
-    } else {
-      scene.areaBanner.setTexture(key).setAlpha(0);
-    }
-
+  // One announcement at a time: it eases in, holds, eases out, and camera shake leaves it still.
+  rise(scene, y, items, depth = 990) {
+    if (scene.areaBannerTween) scene.areaBannerTween.stop();
+    if (scene.areaBanner) scene.areaBanner.destroy();
+    scene.areaBanner = scene.add.container(scene.viewport.x + scene.viewport.w / 2, y, items)
+      .setScrollFactor(0).setDepth(depth).setAlpha(0);
+    scene.areaBanner.steady = true;
     scene.areaBannerTween = scene.tweens.add({
       targets: scene.areaBanner,
       alpha: 1,
-      duration: 240,
-      ease: "Sine.easeOut",
-      onComplete: () => {
-        if (!scene.areaBanner || !scene.areaBanner.scene) return;
-        scene.areaBannerTween = scene.tweens.add({
-          targets: scene.areaBanner,
-          alpha: 0,
-          delay: 1400,
-          duration: 420,
-          ease: "Sine.easeIn",
-        });
-      },
+      duration: 700,
+      ease: "Sine.easeInOut",
+      hold: 1500,
+      yoyo: true,
     });
-  },
-
-  redraw(scene) {
-    const g = scene.minimapPanel;
-    const st = scene.mapHudState;
-    if (!g || !st) return;
-    g.clear();
-    if (st.mode === this.MODE_HIDDEN) {
-      g.setVisible(false);
-      return;
-    }
-    g.setVisible(true);
-
-    const vp = scene.viewport;
-    const rooms = scene.roomEntries || [];
-    if (!rooms.length) return;
-
-    // Group rooms by wing to plot strata cleanly regardless of actual pixel offsets
-    const byWing = { ramparts: [], main: [], crypts: [], side: [] };
-    for (const r of rooms) {
-      const w = r.wing || "main";
-      if (!byWing[w]) byWing[w] = [];
-      byWing[w].push(r);
-    }
-
-    const coreMode = byWing.main.length > 14;
-    const expanded = st.mode === this.MODE_EXPANDED;
-    const panelW = coreMode ? (expanded ? 360 : 146) : (expanded ? 280 : 126);
-    const panelH = coreMode ? (expanded ? 126 : 54) : (expanded ? 104 : 44);
-    if (expanded) {
-      g.setPosition(vp.x + (vp.w - panelW) / 2, vp.y + (vp.h - panelH) / 2);
-    } else {
-      g.setPosition(vp.x + vp.w - panelW - 8, vp.y + 8);
-    }
-
-    // Diegetic dark panel frame
-    g.fillStyle(0x0b120e, expanded ? 0.92 : 0.78);
-    g.fillRect(0, 0, panelW, panelH);
-    g.lineStyle(1, 0x586956, 0.95);
-    g.strokeRect(0, 0, panelW, panelH);
-
-    const cellW = coreMode ? (expanded ? 14 : 5) : (expanded ? 18 : 8);
-    const cellH = coreMode ? (expanded ? 11 : 6) : (expanded ? 12 : 6);
-    const gapX = coreMode ? (expanded ? 3 : 2) : (expanded ? 4 : 2);
-    const startX = expanded ? 10 : 5;
-    const rowY = coreMode
-      ? (expanded
-          ? { ramparts: 14, main: 42, crypts: 70, side: 98 }
-          : { ramparts: 5, main: 17, crypts: 29, side: 41 })
-      : (expanded
-          ? { ramparts: 14, main: 46, crypts: 78, side: 92 }
-          : { ramparts: 5, main: 19, crypts: 33, side: 39 });
-
-    const coords = {};
-    // Plot Main Causeway
-    byWing.main.forEach((r, idx) => {
-      coords[r.roomId] = { x: startX + idx * (cellW + gapX), y: rowY.main, r };
-    });
-    const findMainIdx = (tpl, fallback) => {
-      const i = byWing.main.findIndex((r) => r.template === tpl);
-      return i >= 0 ? i : fallback;
-    };
-    // 7-room map: the roofwalk sits above the market.
-    const rampStartIdx = coreMode ? findMainIdx("Famine_GallowsOverlook", 3)
-      : findMainIdx("Famine_StarvationMarket", byWing.main.length >= 10 ? 3 : 1);
-    byWing.ramparts.forEach((r, idx) => {
-      coords[r.roomId] = { x: startX + (rampStartIdx + idx) * (cellW + gapX), y: rowY.ramparts, r };
-    });
-    const cryptStartIdx = coreMode ? findMainIdx("Famine_StarvationMarket", 7) : (byWing.main.length >= 10 ? 5 : 2);
-    byWing.crypts.forEach((r, idx) => {
-      coords[r.roomId] = { x: startX + (cryptStartIdx + idx) * (cellW + gapX), y: rowY.crypts, r };
-    });
-    const sideStartIdx = cryptStartIdx + 1;
-    (byWing.side || []).forEach((r, idx) => {
-      coords[r.roomId] = { x: startX + (sideStartIdx + idx) * (cellW + gapX), y: rowY.side, r };
-    });
-
-    // Draw horizontal adjacent edges within wings + vertical branch portal links
-    g.lineStyle(1, 0x465846, 0.9);
-    for (const list of [byWing.ramparts, byWing.main, byWing.crypts, byWing.side || []]) {
-      for (let i = 0; i + 1 < list.length; i++) {
-        const a = coords[list[i].roomId];
-        const b = coords[list[i + 1].roomId];
-        if (a && b) {
-          g.lineBetween(a.x + cellW, a.y + cellH / 2, b.x, b.y + cellH / 2);
-        }
-      }
-    }
-
-    if (scene.branchPortals && scene.branchPortals.length) {
-      g.lineStyle(1, 0x76b8a6, 0.88);
-      for (const bp of scene.branchPortals) {
-        if (!bp.target) continue;
-        const a = coords[bp.roomId];
-        const b = coords[bp.target.roomId];
-        if (a && b && a.r.roomIndex < b.r.roomIndex) {
-          g.lineBetween(a.x + cellW / 2, a.y + cellH / 2, b.x + cellW / 2, b.y + cellH / 2);
-        }
-      }
-    }
-
-    const curId = scene.currentRoomEntry ? scene.currentRoomEntry.roomId : null;
-    for (const c of Object.values(coords)) {
-      const r = c.r;
-      const isCur = r.roomId === curId;
-      const isVisited = st.visited.has(r.roomId) || isCur;
-      let fill = isVisited ? 0x455843 : 0x162019;
-      let stroke = isVisited ? 0x9fb39a : 0x344436;
-      if (r.isBoss) {
-        fill = isVisited ? 0x6c2824 : 0x2e1716;
-        stroke = 0xd46a5a;
-      } else if (r.role === "miniboss") {
-        fill = isVisited ? 0x6b4726 : 0x2a2016;
-        stroke = 0xc99658;
-      } else if (r.outdoor && isVisited) {
-        fill = 0x3b544d; // moonlight teal slate marks outdoor zones
-      }
-      if (isCur) {
-        fill = 0xd8c37a;
-        stroke = 0xffffff;
-      }
-      g.fillStyle(fill, isVisited || r.isBoss ? 0.95 : 0.72);
-      g.fillRect(c.x, c.y, cellW, cellH);
-      g.lineStyle(1, stroke, 1);
-      g.strokeRect(c.x, c.y, cellW, cellH);
-
-      if (r.hasShrine && !isCur) {
-        g.fillStyle(0x98f2d8, 1);
-        g.fillRect(Math.round(c.x + cellW / 2 - 1), Math.round(c.y + cellH / 2 - 1), 2, 2);
-      }
-    }
   },
 };

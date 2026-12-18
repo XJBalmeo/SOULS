@@ -11,7 +11,7 @@
 </head>
 <body>
     <div id="fullscreen-overlay">
-        <img src="SPRITES/PAUSE.png" style="width: 100%; height: 100%; object-fit: contain; pointer-events: none;" alt="Click to play in fullscreen">
+        <img src="SPRITES/UI/PAUSE_SCREEN.png?v=2" style="width: 100%; height: 100%; object-fit: contain; pointer-events: none;" alt="Click to play in fullscreen">
     </div>
 
     <div id="game-container"></div>
@@ -23,8 +23,8 @@
     <script>
       (function () {
         var v = Date.now();
-        ["SaveManager", "Sfx", "AudioDirector", "HollowArcher", "Starved", "CarrionCrow", "RotCarrier", "GutCrawler", "ParryDeath", "Guard", "Spawn",
-         "RoomBlueprints", "WorldGraph", "WorldMapHUD", "EnvReviewMode", "BiomeAtmosphere", "ActivitySystem", "MinibossSystem", "HollowKingBoss", "AreaArt", "FamineRedesign", "GameScene", "UIScenes", "main"].forEach(function (name) {
+        ["SaveManager", "Sfx", "UITheme", "AudioDirector", "HollowArcher", "Starved", "CarrionCrow", "RotCarrier", "GutCrawler", "ParryDeath", "Guard", "Spawn",
+         "RoomBlueprints", "WorldGraph", "WorldMapHUD", "EnvReviewMode", "BiomeAtmosphere", "ActivitySystem", "ArenaWall", "MinibossSystem", "HollowKingBoss", "AreaArt", "FamineRedesign", "RoomZoom", "GameScene", "UIScenes", "main"].forEach(function (name) {
           var s = document.createElement("script");
           s.src = "js/" + name + ".js?v=" + v;
           s.async = false;

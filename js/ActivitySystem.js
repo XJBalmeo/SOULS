@@ -48,6 +48,15 @@ const ActivitySystem = {
           .image(raw.x, raw.floorY, prefix + "fixed")
           .setOrigin(canvas.originX, canvas.originY)
           .setDepth(depths.fixed);
+        let rim = null;
+        if (gateSpec.rimRight) {
+          rim = scene.add
+            .image(raw.x, raw.floorY, prefix + "fixed")
+            .setOrigin(canvas.originX, canvas.originY)
+            .setDepth(depths.rim)
+            .setCrop(0, 0, gateSpec.rimRight, canvas.height);
+          frame.setCrop(gateSpec.rimRight, 0, canvas.width - gateSpec.rimRight, canvas.height);
+        }
         const left = raw.x - canvas.width * canvas.originX;
         const top = raw.floorY - canvas.height * canvas.originY;
         const geometry = scene.make.graphics({ x: 0, y: 0, add: false });
@@ -59,10 +68,41 @@ const ActivitySystem = {
           .setDepth(depths.leaf)
           .setMask(mask)
           .setVisible(false);
+        // FRONT stands on the floor like the gate canvas, but is taller: the east wall goes up to the top of the room.
+        const addFront = (depth) => scene.add.image(left, raw.floorY, prefix + "front").setOrigin(0, 1).setDepth(depth);
+        const hasFront = gateSpec.layers.front && scene.textures.exists(prefix + "front");
+        // The same picture twice: the gate canvas's part behind the actors, and the wall east of the opening over
+        // them and the fog, open or closed.
+        const frontUpper = hasFront ? addFront(depths.frontUpper) : null;
+        if (frontUpper) frontUpper.setCrop(0, frontUpper.height - canvas.height, frontUpper.width, canvas.height);
+        const front = hasFront ? addFront(depths.front) : null;
+        if (front) front.setCrop(gateSpec.frontLeft, 0, front.width - gateSpec.frontLeft, front.height);
+        for (const dx of [0, ...(gateSpec.ceilingTwins || [])]) {
+          for (const [x0, x1, bottom] of gateSpec.ceiling || []) {
+            const h = bottom - gateSpec.ceilingTop;
+            const block = scene.add.rectangle(left + dx + (x0 + x1) / 2, top + gateSpec.ceilingTop + h / 2, x1 - x0, h, 0x000000, 0);
+            scene.physics.add.existing(block, true);
+            block.isPlatform = false;
+            scene.ground.add(block);
+          }
+        }
+        // The west half of the same picture belongs to the room's other arch and stays as it is.
+        let wall = null;
+        const painted = gateSpec.wall && scene.children.list.find((o) => o.texture && o.texture.key === gateSpec.wall);
+        if (painted) {
+          const half = painted.width / 2;
+          wall = scene.add.image(painted.x, painted.y, gateSpec.wall).setOrigin(0, 0).setDepth(depths.wall)
+            .setCrop(half, 0, half, painted.height);
+          painted.setCrop(0, 0, half, painted.height);
+        }
         item.gateArt = {
+          wall,
+          front,
+          frontUpper,
           spec: gateSpec,
           rear,
           frame,
+          rim,
           moving,
           mask,
           geometry,
@@ -132,6 +172,10 @@ const ActivitySystem = {
         art.motion = null;
       }
       if (art.moving && art.moving.scene) art.moving.setVisible(false);
+      if (art.frontUpper && art.frontUpper.scene) art.frontUpper.setVisible(isOpen);
+      // Opening after a trap, it stays over him until the lift is done.
+      const lifting = isOpen && wasClosed && playFeedback && scene;
+      if (!lifting) ActivitySystem.setTrapLayers(item, false);
       if (item.sprite && item.sprite.scene) {
         item.sprite
           .setTexture(art.spec.prefix + (isOpen ? "open" : "closed"))
@@ -147,21 +191,35 @@ const ActivitySystem = {
         }
         if (item.sprite && item.sprite.scene) item.sprite.setVisible(false);
         if (art.moving && art.moving.scene) art.moving.setY(art.closedY).setVisible(true);
-        art.motion = scene.tweens.add({
-          targets: art.moving,
-          y: art.closedY - art.spec.animation.travel,
-          duration: 460,
-          ease: "Sine.InOut",
-          onComplete: () => {
-            art.motion = null;
-            if (art.moving && art.moving.scene) art.moving.setVisible(false);
-            if (item.sprite && item.sprite.scene) item.sprite.setVisible(true);
-            if (item.collider && item.collider.body) {
-              item.collider.body.enable = false;
-              item.collider.setActive(false);
-            }
-          },
-        });
+        const anim = art.spec.animation;
+        const done = () => {
+          art.motion = null;
+          ActivitySystem.setTrapLayers(item, false);
+          if (art.moving && art.moving.scene) art.moving.setVisible(false);
+          if (item.sprite && item.sprite.scene) item.sprite.setVisible(true);
+          if (item.collider && item.collider.body) {
+            item.collider.body.enable = false;
+            item.collider.setActive(false);
+          }
+        };
+        if (anim.shake && typeof ArenaWall !== "undefined") {
+          const restX = art.moving.x;
+          art.motion = ArenaWall.lift(scene, item.id.split(":")[0], item.x + 4, item.floorY, anim.delay || 0, anim.duration,
+            (f, jitter) => art.moving.setPosition(restX + jitter, art.closedY - Math.round(anim.travel * f)),
+            () => { art.moving.setX(restX); done(); });
+        } else {
+          if (anim.dust && typeof ArenaWall !== "undefined") {
+            ArenaWall.dustFall(scene, anim.dust, item.x, item.floorY, anim.duration, anim.travel, art.raised ? art.spec.trap.dust : undefined);
+          }
+          art.motion = scene.tweens.add({
+            targets: art.moving,
+            y: art.closedY - anim.travel,
+            delay: anim.delay || 0,
+            duration: anim.duration || 460,
+            ease: "Sine.InOut",
+            onComplete: done,
+          });
+        }
       } else if (item.collider && item.collider.body) {
         item.collider.body.enable = !isOpen;
         item.collider.setActive(!isOpen);
@@ -184,11 +242,70 @@ const ActivitySystem = {
       if (typeof BiomeAtmosphere !== "undefined") {
         BiomeAtmosphere.burstSparks(scene, item.x, item.floorY - 26, 0x98f2d8, 10);
       }
-      if (scene.shakeCamera) scene.shakeCamera(110, 0.0022);
+      // A shaking gate brings its own small shakes, one per jolt.
+      if (scene.shakeCamera && !(art && (art.spec.animation.shake || art.spec.trap))) scene.shakeCamera(110, 0.0022);
     }
   },
 
+  // While it holds him the gate's pieces are over the actors and its blocker ends at the trap face.
+  setTrapLayers(item, raised) {
+    const art = item.gateArt;
+    if (!art || !art.spec.trap || !!art.raised === raised) return;
+    art.raised = raised;
+    const { depths, trap } = art.spec;
+    for (const [img, part] of [[item.sprite, "leaf"], [art.moving, "leaf"], [art.frame, "fixed"], [art.wall, "wall"]]) {
+      if (img && img.scene) img.setDepth(raised ? trap[part] : depths[part]);
+    }
+    const block = item.collider;
+    if (!block || !block.body) return;
+    const half = (item.blockWidth || 24) / 2;
+    const right = raised ? trap.faceX : half;
+    block.setSize(half + right, block.height);
+    block.setPosition(item.x + (right - half) / 2, block.y);
+    block.body.updateFromGameObject();
+  },
+
+  // A gate with a trapRoom drops shut once the hero is wholly inside that room, and opens again when the boss is
+  // dead. Nothing is saved: a death or a reload builds the gate afresh from its flags, so it is open again.
+  updateTrap(scene, item) {
+    const p = scene.player.body;
+    // No living boss (dead, or combat switched off) means no trap: nothing could ever let him out.
+    const fight = !!scene.hollowKing && !scene.hollowKing.defeated;
+    if (item.state === "trapped") {
+      // West of it while shut can only be a warp: open it at once.
+      if (!fight || p.center.x < item.x) ActivitySystem.applyGateVisual(item, true, !fight, scene);
+      return;
+    }
+    if (!fight || item.state !== "solved" || scene.isDead || scene.isSpawning || scene.isPortalTransitioning) return;
+    const room = (scene.roomEntries || []).find((e) => e.template === item.trapRoom);
+    if (!room || p.left < Math.max(room.minX, item.collider.body.right + 8, item.x + ((item.gateArt && item.gateArt.spec.trap && item.gateArt.spec.trap.faceX) || 0) + 2) || p.right > room.maxX ||
+      p.bottom < room.minY || p.bottom > room.maxY) return;
+
+    ActivitySystem.applyGateVisual(item, false, false, scene); // solid from this frame on
+    item.state = "trapped";
+    Sfx.play(scene, "arena_lock", 0.78);
+    const art = item.gateArt;
+    if (!art) return;
+    const anim = art.spec.animation;
+    ActivitySystem.setTrapLayers(item, true);
+    item.sprite.setVisible(false);
+    art.moving.setY(art.closedY - anim.travel).setVisible(true);
+    art.motion = scene.tweens.add({
+      targets: art.moving,
+      y: art.closedY,
+      duration: 170,
+      ease: "Quad.In",
+      onComplete: () => {
+        art.motion = null;
+        art.moving.setVisible(false);
+        item.sprite.setVisible(true);
+        if (typeof ArenaWall !== "undefined") ArenaWall.slam(scene, anim.dust, item.x + 4, item.floorY, art.spec.trap && art.spec.trap.dust);
+      },
+    });
+  },
+
   isGateOpen(item) {
+    if (item.state === "trapped") return false;
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.shouldBypassCombatGates()) {
       return true;
     }
@@ -239,55 +356,26 @@ const ActivitySystem = {
   getOrCreatePromptTexture(scene, text, borderHex = "#a8d672") {
     const key = "act_prompt_" + borderHex + "_" + text;
     if (scene.textures.exists(key)) return key;
-    const width = Math.min(360, Math.max(160, text.length * 7 + 26));
-    const tex = scene.textures.createCanvas(key, width, 24);
-    const ctx = tex.getContext();
-    ctx.fillStyle = "rgba(10, 16, 12, 0.90)";
-    ctx.fillRect(0, 0, width, 24);
-    ctx.strokeStyle = borderHex;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, width - 1, 23);
-    ctx.font = "bold 10px monospace";
-    ctx.fillStyle = "#e6f2de";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, width / 2, 12);
-    tex.refresh();
-    return key;
+    return UITheme.cardKey(scene, key, { title: text, minWidth: 60, maxWidth: 420 });
   },
 
-  showBanner(scene, title, lines, accent = "#a8d672") {
+  showBanner(scene, title, lines) {
     const st = scene._activityState;
     if (!st) return;
     ActivitySystem.hideBanner(scene);
     const vp = scene.viewport || { x: 0, y: 0, w: 512, h: 288 };
     const safeLines = (Array.isArray(lines) ? lines : [String(lines || "")]).slice(0, 3);
     const key = "act_panel_" + title + "_" + safeLines.join("|");
-    if (!scene.textures.exists(key)) {
-      const w = 420;
-      const h = 34 + safeLines.length * 14;
-      const tex = scene.textures.createCanvas(key, w, h);
-      const ctx = tex.getContext();
-      ctx.fillStyle = "rgba(9, 14, 10, 0.93)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(1, 1, w - 2, h - 2);
-      ctx.font = "bold 11px monospace";
-      ctx.fillStyle = accent;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(title, 12, 10);
-      ctx.font = "10px monospace";
-      ctx.fillStyle = "#e6f2de";
-      safeLines.forEach((ln, idx) => ctx.fillText(ln, 12, 28 + idx * 14));
-      tex.refresh();
-    }
+    UITheme.cardKey(scene, key, { title, lines: safeLines, minWidth: 200 });
+    // A boss bar holds the bottom of the screen; the panel then sits above it.
+    const barUp = [scene._hkHud, scene._minibossHud].some((hud) => hud && hud.container.visible);
     st.panel = scene.add
-      .image(vp.x + vp.w / 2, vp.y + vp.h - 14, key)
+      .image(vp.x + vp.w / 2, vp.y + vp.h - (barUp ? 48 : 14), key)
       .setOrigin(0.5, 1)
+      .setScale(0.8)
       .setScrollFactor(0)
       .setDepth(60);
+    st.panel.steady = true;
   },
 
   hideBanner(scene) {
@@ -301,31 +389,23 @@ const ActivitySystem = {
   showToast(scene, title, subtitle, durationMs = 2400) {
     const st = scene._activityState;
     if (!st) return;
-    ActivitySystem.showBanner(scene, title, [subtitle], "#8ac4b2");
+    ActivitySystem.showBanner(scene, title, subtitle ? [subtitle] : []);
     st.toastUntil = scene.time.now + durationMs;
   },
 
+  // In-world labels are just the name (owner 2026-12-18): no verbs. Only a locked thing says so.
+  // A gate with no key (it rises when its miniboss dies) has no label at all.
   promptForItem(item) {
-    if (item.kind === "npc") return `[E] Talk: ${item.name || "Traveler"}`;
-    if (item.kind === "lore") return `[E] Read: ${item.name || "Inscription"}`;
-    if (item.kind === "secret") {
-      if (item.state === "claimed") return `${item.name || "Cache"} (Empty)`;
-      if (item.requiredFlag && !SaveManager.getFlag(item.requiredFlag)) {
-        return `Sealed: ${item.lockHint || "Defeat the guardian to unseal"}`;
-      }
-      return `[E] Open: ${item.name || "Supply Cache"}`;
-    }
-    if (item.kind === "puzzle" || item.kind === "lever") {
-      return item.state === "solved" ? `${item.name || "Lever"} (Pulled)` : `[E] Pull: ${item.name || "Lever"}`;
-    }
-    if (item.kind === "key") return `[E] Take: ${item.name}`;
-    if (item.kind === "gate" && item.keyFlag && item.state === "idle" && SaveManager.getFlag(item.keyFlag)) {
-      return `[E] Unlock: ${item.name}`;
-    }
     if (item.kind === "gate" || item.kind === "shortcut") {
-      return item.state === "solved" ? `${item.name || "Gate"} (Open)` : `Locked: ${(!item.keyFlag && item.lockHint) || item.name || "Sealed Gate"}`;
+      if (!item.keyFlag) return "";
+      const locked = item.state !== "solved" && !SaveManager.getFlag(item.keyFlag);
+      return locked ? `Locked: ${item.name}` : item.name;
     }
-    return `[E] ${item.name || "Interact"}`;
+    if (item.kind === "secret" && item.state !== "claimed" && item.requiredFlag && !SaveManager.getFlag(item.requiredFlag)) {
+      return `Locked: ${item.name || "Supply Cache"}`;
+    }
+    const names = { npc: "Traveler", lore: "Inscription", secret: "Supply Cache", puzzle: "Lever", lever: "Lever" };
+    return item.name || names[item.kind] || "";
   },
 
   interact(scene, item) {
@@ -338,7 +418,7 @@ const ActivitySystem = {
         return true;
       }
       const lines = item.lines || [item.detail || "..."];
-      ActivitySystem.showBanner(scene, item.name || "Inscription", lines, item.kind === "npc" ? "#e4d29a" : "#8ac4b2");
+      ActivitySystem.showBanner(scene, item.name || "Inscription", lines);
       st.dialogueOpenFor = item.id;
       st.toastUntil = 0;
       Sfx.play(scene, "ui_confirm", 0.55);
@@ -378,7 +458,7 @@ const ActivitySystem = {
       if (typeof BiomeAtmosphere !== "undefined") {
         BiomeAtmosphere.burstSparks(scene, item.x, item.floorY - 18, 0x98f2d8, 12);
       }
-      ActivitySystem.showToast(scene, "Secret Found: " + (item.name || "Cache"), item.rewardText || "Supplies recovered — Health & Stamina restored.", 2600);
+      ActivitySystem.showToast(scene, item.name || "Supply Cache", item.rewardText || "Supplies recovered — Health & Stamina restored.", 2600);
       return true;
     }
 
@@ -410,21 +490,21 @@ const ActivitySystem = {
       if (item.sprite) item.sprite.destroy();
       if (item.halo) item.halo.destroy();
       Sfx.play(scene, "cache_open", 0.78);
-      ActivitySystem.showToast(scene, item.name + " taken", "It opens the cathedral gate, east of the market.", 3200);
+      ActivitySystem.showToast(scene, item.name, "", 2200);
       return true;
     }
 
     if (item.kind === "gate" && item.keyFlag && item.state === "idle" && SaveManager.getFlag(item.keyFlag)) {
       SaveManager.setFlag(item.requiredFlag, true);
       ActivitySystem.syncGates(scene, true);
-      ActivitySystem.showToast(scene, item.name + " unlocked", "The way into the cathedral is open.", 2600);
+      ActivitySystem.showToast(scene, item.name, "", 2200);
       return true;
     }
 
     if (item.kind === "gate" || item.kind === "shortcut") {
-      if (item.state === "idle") {
+      if (item.state === "idle" && item.keyFlag) {
         Sfx.play(scene, "parry_fail", 0.45, { cooldownMs: 180 });
-        ActivitySystem.showToast(scene, item.name || "Sealed Gate", item.lockHint || "Defeat the guardian to unseal.", item.keyFlag ? 3200 : 2000);
+        ActivitySystem.showToast(scene, ActivitySystem.promptForItem(item), "", 2200);
       }
       return true;
     }
@@ -434,6 +514,7 @@ const ActivitySystem = {
   update(scene, time, wantsInteract = false) {
     const st = scene && scene._activityState;
     if (!st || !scene.activities || !scene.player || !scene.player.body) return false;
+    for (const item of scene.activities) if (item.trapRoom) ActivitySystem.updateTrap(scene, item);
 
     if (st.toastUntil > 0 && time >= st.toastUntil) {
       st.toastUntil = 0;
@@ -465,16 +546,16 @@ const ActivitySystem = {
 
     if (nearest) {
       const label = ActivitySystem.promptForItem(nearest);
-      const border = nearest.state === "idle" && (nearest.kind === "gate" || nearest.kind === "shortcut" || (nearest.requiredFlag && !SaveManager.getFlag(nearest.requiredFlag)))
+      const border = (nearest.state === "idle" || nearest.state === "trapped") && (nearest.kind === "gate" || nearest.kind === "shortcut" || (nearest.requiredFlag && !SaveManager.getFlag(nearest.requiredFlag)))
         ? "#c97a63"
         : "#a8d672";
       const texKey = ActivitySystem.getOrCreatePromptTexture(scene, label, border);
       if (!st.prompt || !st.prompt.scene) {
-        st.prompt = scene.add.image(0, 0, texKey).setDepth(36).setScale(0.54);
+        st.prompt = scene.add.image(0, 0, texKey).setDepth(36).setScale(0.8);
       } else if (st.prompt.texture.key !== texKey) {
         st.prompt.setTexture(texKey);
       }
-      st.prompt.setPosition(nearest.x, nearest.floorY - 56).setVisible(st.dialogueOpenFor !== nearest.id);
+      st.prompt.setPosition(nearest.x, nearest.floorY - 56).setVisible(!!label && st.dialogueOpenFor !== nearest.id);
 
       if (wantsInteract) {
         return ActivitySystem.interact(scene, nearest);
@@ -504,6 +585,9 @@ const ActivitySystem = {
           if (it.gateArt.geometry) it.gateArt.geometry.destroy();
           if (it.gateArt.rear && it.gateArt.rear.scene) it.gateArt.rear.destroy();
           if (it.gateArt.frame && it.gateArt.frame.scene) it.gateArt.frame.destroy();
+          if (it.gateArt.rim && it.gateArt.rim.scene) it.gateArt.rim.destroy();
+          if (it.gateArt.wall && it.gateArt.wall.scene) it.gateArt.wall.destroy();
+          for (const img of [it.gateArt.front, it.gateArt.frontUpper]) if (img && img.scene) img.destroy();
           it.gateArt = null;
         }
         if (it.sprite && it.sprite.scene) it.sprite.destroy();

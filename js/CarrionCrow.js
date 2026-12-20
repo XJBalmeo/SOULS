@@ -164,7 +164,6 @@ const CarrionCrow = {
   },
 
   onDamaged(scene, crow, hp, hitDir) {
-    BiomeAtmosphere.burstSparks(scene, crow.x, crow.y - 4, 0x504e39, hp <= 0 ? 10 : 5);
     if (hp <= 0) {
       crow.setAngle(0);
       return;

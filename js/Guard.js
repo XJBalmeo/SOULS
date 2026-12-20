@@ -3,16 +3,21 @@
 //   frames), starting at the release. During the parry window a melee hit from
 //   the front is cancelled and the attacker is stunned; an arrow is deflected.
 // - Hold: block only (frame 1 of FACELESS_PARRY.png held), from the press. Hits
-//   from the front deal 20 % damage. Letting go of a long hold does not parry.
+//   from the front hurt HP for 15 % of the damage (at least 1); stamina pays all of it. Letting go of a long hold does not parry.
 // - Parries have a cooldown; a click during the cooldown does nothing.
 // The same press parries Death's scythe (see ParryDeath.js).
+// Bosses and minibosses (owner 2026-12-19) cannot be parried: a parry press
+// against them only blocks. A blocked hit also costs stamina (100 % of the incoming
+// damage); at zero stamina the guard breaks and he cannot block for a while.
 const GUARD_CONFIG = {
   parryFrameMs: [13, 13, 13, 13, 20, 13, 12, 11, 12, 11, 12, 11, 29, 52, 12, 10, 10, 29, 29], // FACELESS_PARRY 19 frames (11 owner frames + 8 in-betweens), 325 ms
   tapMs: 200,                  // a right button released this soon is a click: parry
   parryWindowMs: 200,          // from the parry start: hits in this time are parried
   parryCooldownMs: 400,        // from one parry to the next
-  blockDamageTaken: 0.2,       // 80 % less damage while blocking
+  blockHpDamageTaken: 0.15,    // blocking: HP takes only 15 % of the hit (owner 2026-12-19)
+  blockStaminaCost: 1,       // stamina pays the FULL incoming damage
   blockInvulnerableMs: 400,    // after a blocked hit, so one attack only counts once
+  guardBreakMs: 1500,          // no blocking this long after the stamina runs out
   stunMs: 1500,                // a parried enemy is helpless this long
   stunPushX: 140,              // px/s, the parried enemy is shoved back
   stunPushUp: 120,
@@ -35,7 +40,7 @@ const Guard = {
   // Called once per GameScene.create.
   setup(scene) {
     Guard.createAnims(scene);
-    scene.guard = { state: "none", windowUntil: 0, lastParryAt: -Infinity, deflects: 0 };
+    scene.guard = { state: "none", windowUntil: 0, lastParryAt: -Infinity, deflects: 0, brokenUntil: 0, cue: null };
     let pressedAt = -Infinity;
     const onDown = (pointer) => {
       if (pointer.button === 2) pressedAt = scene.time.now;
@@ -45,6 +50,17 @@ const Guard = {
       if (scene.time.now - pressedAt <= GUARD_CONFIG.tapMs) Guard.press(scene);
       pressedAt = -Infinity;
     };
+    // J works like the right mouse button: a tap parries, holding blocks (owner 2026-12-20).
+    let keyPressedAt = -Infinity;
+    const onKeyDown = (ev) => {
+      if (!ev.repeat) keyPressedAt = scene.time.now;
+    };
+    const onKeyUp = () => {
+      if (keyPressedAt > -Infinity && scene.time.now - keyPressedAt <= GUARD_CONFIG.tapMs) Guard.press(scene);
+      keyPressedAt = -Infinity;
+    };
+    scene.input.keyboard.on("keydown-J", onKeyDown);
+    scene.input.keyboard.on("keyup-J", onKeyUp);
     // The cursor is hidden in play, so a click on the black bars beside the
     // game (Phaser's "pointerdownoutside") must count too.
     scene.input.on("pointerdown", onDown);
@@ -52,6 +68,8 @@ const Guard = {
     scene.input.on("pointerup", onUp);
     scene.input.on("pointerupoutside", onUp);
     scene.events.once("shutdown", () => {
+      scene.input.keyboard.off("keydown-J", onKeyDown);
+      scene.input.keyboard.off("keyup-J", onKeyUp);
       scene.input.off("pointerdown", onDown);
       scene.input.off("pointerdownoutside", onDown);
       scene.input.off("pointerup", onUp);
@@ -83,7 +101,8 @@ const Guard = {
   update(scene) {
     const g = scene.guard;
     const p = scene.player;
-    const held = scene.input.activePointer.rightButtonDown();
+    Guard.updateBreakCue(scene);
+    const held = (scene.input.activePointer.rightButtonDown() || scene.keys.guardAlt.isDown) && !Guard.isBroken(scene);
     const can = Guard.canGuard(scene);
     if (g.state === "parry") {
       const swinging = p.anims.isPlaying && p.anims.currentAnim?.key === "parry";
@@ -112,23 +131,74 @@ const Guard = {
     return !!g && g.state === "parry" && scene.time.now < g.windowUntil;
   },
 
-  // From hurtPlayer: "parry" (no damage, attacker stunned), "block" (reduced
-  // damage) or null (a normal hit).
+  // Famine ("boss") and every miniboss.
+  isBoss(source) {
+    const kind = source && source.getData ? source.getData("kind") : null;
+    return kind === "boss" || kind === "miniboss";
+  },
+
+  // From hurtPlayer: "parry" (no damage, attacker stunned; never a boss), "block"
+  // (reduced damage) or null (a normal hit).
   intercept(scene, dir, source) {
     if (!Guard.isGuarding(scene) || !Guard.facesAttacker(scene, dir)) return null;
-    if (Guard.inParryWindow(scene)) {
+    if (!Guard.isBoss(source) && Guard.inParryWindow(scene)) {
       if (source && source.getData && source.body && source.getData("hp") > 0) Guard.stun(scene, source);
       Guard.parryFeedback(scene);
       return "parry";
     }
-    return "block";
+    return Guard.isBroken(scene) ? null : "block";
+  },
+
+  // HP lost to a blocked hit: 15 % of it, but never less than 1 for a hit of 1 or more (owner 2026-12-19).
+  blockedHpDamage(damage) {
+    return damage >= 1 ? Math.max(1, Math.round(damage * GUARD_CONFIG.blockHpDamageTaken)) : 0;
+  },
+
+  // A blocked hit, from the incoming damage: running out of stamina breaks the guard.
+  payBlock(scene, damage) {
+    scene.consumeStamina(Math.max(1, Math.round(damage * GUARD_CONFIG.blockStaminaCost)));
+    if (scene.player.getData("stamina") <= 0) Guard.breakGuard(scene);
+  },
+
+  isBroken(scene) {
+    return !!scene.guard && scene.time.now < scene.guard.brokenUntil;
+  },
+
+  // Cue: "GUARD BROKEN" over the knight and a red stamina bar until it ends.
+  breakGuard(scene) {
+    const g = scene.guard;
+    g.brokenUntil = scene.time.now + GUARD_CONFIG.guardBreakMs;
+    g.state = "none";
+    g.windowUntil = 0;
+    Sfx.play(scene, "parry_fail", 0.8);
+    if (!g.cue) g.cue = scene.add.image(0, 0, UITheme.textKey(scene, "GUARD BROKEN", "#ff6a5a")).setDepth(45);
+    // An empty bar has no width, so the track under it turns red as well.
+    if (scene.hudStamina) scene.hudStamina.setTint(0xff4040);
+    if (scene.hudStamDelay) scene.hudStamDelay.setTint(0xff4040);
+    Guard.updateBreakCue(scene);
+  },
+
+  updateBreakCue(scene) {
+    const g = scene.guard;
+    if (!g.cue) return;
+    if (Guard.isBroken(scene)) {
+      g.cue.setPosition(Math.round(scene.player.x), Math.round(scene.player.y - 14));
+      if (scene.hudStamDelay) scene.hudStamDelay.displayWidth = scene.HUD_MAX_WIDTH;
+      return;
+    }
+    g.cue.destroy();
+    g.cue = null;
+    if (scene.hudStamina) scene.hudStamina.clearTint();
+    if (scene.hudStamDelay) {
+      scene.hudStamDelay.clearTint();
+      scene.hudStamDelay.displayWidth = scene.hudStamina.displayWidth;
+    }
   },
 
   parryFeedback(scene) {
     Sfx.play(scene, "parry_clang", 0.9);
     const p = scene.player;
     const hitX = p.x + (p.flipX ? -12 : 12);
-    if (typeof BiomeAtmosphere !== "undefined") BiomeAtmosphere.spawnParryRing(scene, hitX, p.y + 4);
     if (scene.triggerHitstop && typeof FEEL_CONFIG !== "undefined") {
       scene.triggerHitstop(FEEL_CONFIG.hitstopParryMs);
     }

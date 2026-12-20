@@ -1,7 +1,7 @@
 // Famine atmospheric layers (Option A): mid-ground ruined Gothic skyline parallax,
 // RenderTexture-batched stratified stone interior walls, moonlit lancet windows with
 // diagonal pixel light shafts, architectural reliefs/props, flickering braziers & torches,
-// drifting ash/mist, and combat slash/parry/dust VFX.
+// drifting ash/mist, and no combat VFX (owner, 2026-12-19).
 const BiomeAtmosphere = {
   preload(scene) {
     const v = "?v=" + Date.now();
@@ -41,12 +41,6 @@ const BiomeAtmosphere = {
       frames: [0, 1, 2, 3].map((i) => ({ key: "famine_props", frame: "lamp_post_" + i })),
       frameRate: 8,
       repeat: -1,
-    });
-    scene.createAnimOnce({
-      key: "hero_slash_arc",
-      frames: [0, 1, 2].map((i) => ({ key: "famine_props", frame: "slash_arc_" + i })),
-      frameRate: 24,
-      repeat: 0,
     });
 
     const vp = scene.viewport;
@@ -466,106 +460,6 @@ const BiomeAtmosphere = {
         basin.drained = shouldDrain;
         basin.gfx.setVisible(!shouldDrain);
       }
-    }
-  },
-
-  spawnSlashArc(scene, player) {
-    if (!scene.textures.exists("famine_props")) return;
-    const dir = player.flipX ? -1 : 1;
-    const arc = scene.add
-      .sprite(player.x + dir * 24, player.y + 4, "famine_props", "slash_arc_0")
-      .setDepth(player.depth + 2)
-      .setFlipX(player.flipX)
-      .setAlpha(0.95);
-    arc.play("hero_slash_arc");
-    arc.once("animationcomplete", () => arc.destroy());
-  },
-
-  spawnParryRing(scene, x, y) {
-    if (!scene.textures.exists("famine_props")) return;
-    const ring = scene.add
-      .image(x, y, "famine_props", "parry_ring")
-      .setDepth(18)
-      .setScale(0.45)
-      .setAlpha(0.95)
-      .setBlendMode(Phaser.BlendModes.ADD);
-    scene.tweens.add({
-      targets: ring,
-      scale: 1.35,
-      alpha: 0,
-      duration: 210,
-      ease: "Quad.easeOut",
-      onComplete: () => ring.destroy(),
-    });
-    BiomeAtmosphere.burstSparks(scene, x, y, 0xffe48a, 10);
-  },
-
-  spawnDustPuff(scene, x, y, count = 4) {
-    if (!scene.textures.exists("famine_props")) return;
-    for (let i = 0; i < count; i++) {
-      const vx = (Math.random() - 0.5) * 26;
-      const dot = scene.add
-        .image(x + (Math.random() - 0.5) * 8, y - 2, "famine_props", "particle_dot")
-        .setDepth(12)
-        .setTint(0x9ab299)
-        .setScale(0.85)
-        .setAlpha(0.65);
-      scene.tweens.add({
-        targets: dot,
-        x: dot.x + vx,
-        y: dot.y - (5 + Math.random() * 8),
-        alpha: 0,
-        scale: 0.25,
-        duration: 280,
-        onComplete: () => dot.destroy(),
-      });
-    }
-  },
-
-  burstSparks(scene, x, y, tint = 0xffe4a0, count = 6) {
-    if (!scene.textures.exists("famine_props")) return;
-    for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-      const dist = 14 + Math.random() * 20;
-      const dot = scene.add
-        .image(x, y, "famine_props", "particle_dot")
-        .setDepth(16)
-        .setTint(tint)
-        .setScale(0.95)
-        .setBlendMode(Phaser.BlendModes.ADD);
-      scene.tweens.add({
-        targets: dot,
-        x: x + Math.cos(ang) * dist,
-        y: y + Math.sin(ang) * dist - 4,
-        alpha: 0,
-        scale: 0.2,
-        duration: 240,
-        onComplete: () => dot.destroy(),
-      });
-    }
-  },
-
-  burstDirectionalSparks(scene, x, y, dir = 1, tint = 0xffe4a0, count = 8) {
-    if (!scene.textures.exists("famine_props")) return;
-    const baseAngle = dir >= 0 ? 0 : Math.PI;
-    for (let i = 0; i < count; i++) {
-      const ang = baseAngle + (Math.random() - 0.5) * 1.15;
-      const dist = 16 + Math.random() * 24;
-      const dot = scene.add
-        .image(x + dir * 4, y, "famine_props", "particle_dot")
-        .setDepth(16)
-        .setTint(i % 3 === 0 ? 0xffffff : tint)
-        .setScale(1.0)
-        .setBlendMode(Phaser.BlendModes.ADD);
-      scene.tweens.add({
-        targets: dot,
-        x: dot.x + Math.cos(ang) * dist,
-        y: dot.y + Math.sin(ang) * dist - 5,
-        alpha: 0,
-        scale: 0.18,
-        duration: 210,
-        onComplete: () => dot.destroy(),
-      });
     }
   },
 

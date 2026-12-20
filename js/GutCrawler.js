@@ -121,7 +121,6 @@ const GutCrawler = {
     crawler.setDragX(0);
     crawler.setVelocityX(dir * C.rushSpeed);
     crawler.anims.play("crawler_rush", true);
-    BiomeAtmosphere.burstSparks(scene, crawler.x - dir * 8, crawler.body.bottom - 2, 0x878467, 6);
     Sfx.play(scene, "lunge_whoosh", 0.72);
   },
 
@@ -187,7 +186,6 @@ const GutCrawler = {
           crawler.setDragX(920);
           crawler.setVelocityX(crawler.body.velocity.x * 0.35);
           crawler.setData("state", "cooldown");
-          BiomeAtmosphere.burstSparks(scene, crawler.x, crawler.body.bottom - 2, 0x6c694e, 5);
           crawler.anims.play("crawler_idle", true);
         }
         return;

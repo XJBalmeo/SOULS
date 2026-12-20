@@ -93,7 +93,6 @@ const Starved = {
     s.setDragX(0);
     s.setVelocityX(s.getData("dir") * C.lungeSpeed);
     s.anims.play("starved_lunge");
-    BiomeAtmosphere.burstSparks(scene, s.x, s.body.bottom - 4, 0x878467, 6);
     Sfx.play(scene, "lunge_whoosh", 0.8);
   },
 
@@ -146,7 +145,6 @@ const Starved = {
           s.setVelocityX(s.body.velocity.x * 0.25);
           s.setData("state", "ground");
           s.anims.play("starved_ground");
-          BiomeAtmosphere.burstSparks(scene, s.x, s.body.bottom - 3, 0x6c694e, 8);
           Sfx.play(scene, "body_thud", 0.7);
         }
         return;

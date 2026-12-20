@@ -153,8 +153,14 @@ const ActivitySystem = {
       ctx.clearRect(3, 3, 1, 2); // hole in the bow
       tex.refresh();
     }
-    const sprite = scene.add.image(raw.x, raw.floorY - 14, "cathedral_key").setDepth(9.8);
-    const halo = scene.textures.exists("famine_props")
+    // Room 4: the owner's painted 16x7 key lies on the kneeling statue's hands (statue art px (12,26) = room px (1407,150) before the 2026-12-20 nudge of 3 px left, 4 px down, then 5 px right (net 2 px right of the original, 4 px down);
+    // the pickup column is room px x 1480, floor 272), just above DRESSING (-2). Everywhere else: the placeholder.
+    const statueKey = "famine_redesign_" + (raw.template || raw.roomId) + "_key_statue_key";
+    const onStatue = scene.textures.exists(statueKey);
+    const sprite = onStatue
+      ? scene.add.image(raw.x - 71, raw.floorY - 118, statueKey).setOrigin(0, 0).setDepth(-1.9)
+      : scene.add.image(raw.x, raw.floorY - 14, "cathedral_key").setDepth(9.8);
+    const halo = !onStatue && scene.textures.exists("famine_props")
       ? scene.add.image(raw.x, raw.floorY - 14, "famine_props", "glow_warm")
           .setDepth(9.6).setScale(0.6).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD)
       : null;
@@ -239,9 +245,6 @@ const ActivitySystem = {
     }
     if (playFeedback && isOpen && scene) {
       Sfx.play(scene, "gate_release", 0.78);
-      if (typeof BiomeAtmosphere !== "undefined") {
-        BiomeAtmosphere.burstSparks(scene, item.x, item.floorY - 26, 0x98f2d8, 10);
-      }
       // A shaking gate brings its own small shakes, one per jolt.
       if (scene.shakeCamera && !(art && (art.spec.animation.shake || art.spec.trap))) scene.shakeCamera(110, 0.0022);
     }
@@ -455,9 +458,6 @@ const ActivitySystem = {
       }
       Sfx.play(scene, "cache_open", 0.78);
       Sfx.play(scene, "secret_reveal", 0.72);
-      if (typeof BiomeAtmosphere !== "undefined") {
-        BiomeAtmosphere.burstSparks(scene, item.x, item.floorY - 18, 0x98f2d8, 12);
-      }
       ActivitySystem.showToast(scene, item.name || "Supply Cache", item.rewardText || "Supplies recovered — Health & Stamina restored.", 2600);
       return true;
     }
@@ -475,9 +475,6 @@ const ActivitySystem = {
       }
       Sfx.play(scene, "mechanism_click", 0.8);
       Sfx.play(scene, "puzzle_solved", 0.7);
-      if (typeof BiomeAtmosphere !== "undefined") {
-        BiomeAtmosphere.burstSparks(scene, item.x, item.floorY - 22, 0xffe48a, 10);
-      }
       ActivitySystem.syncGates(scene, true);
       ActivitySystem.showToast(scene, item.name || "Mechanism", item.solvedText || "Stone mechanism shifted. Gate unsealed.", 2400);
       return true;

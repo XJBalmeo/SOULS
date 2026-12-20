@@ -322,6 +322,27 @@ class BootScene extends Phaser.Scene {
       this.scene.start("GameScene");
       return;
     }
+    if (HollowKingBoss.testMode()) { // ?boss=1: straight to the boss, real save untouched
+      HollowKingBoss.bootTestSession();
+      this.scene.start("GameScene");
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get("knight") === "1") {
+      // ?knight=1: playtest link, straight to the Chained Knight's bridge (room 2). A throwaway campaign, the real save is untouched.
+      SaveManager.write = () => true;
+      SaveManager.inspect = () => ({ status: "none" });
+      SaveManager.startNewCampaign();
+      SaveManager.inspect = () => ({ status: "ok", data: SaveManager.campaign });
+      this.scene.start("GameScene");
+      const goto = () => {
+        const gs = typeof game !== "undefined" ? game.scene.getScene("GameScene") : null;
+        const mb = gs && gs.minibosses && gs.minibosses[0];
+        if (mb && gs.player && gs.player.body && !gs.isSpawning) { gs.devGodMode = true; gs.player.body.reset(mb.homeX - 330, mb.floorY - 50); }
+        else window.setTimeout(goto, 400);
+      };
+      window.setTimeout(goto, 1200);
+      return;
+    }
     this.scene.start("MenuScene");
   }
 }

@@ -12,6 +12,7 @@ const WorldMapHUD = {
     };
     scene.areaBanner = null;
     scene.areaBannerTween = null;
+    scene.announcementQueue = [];
     scene.mapPanel = null;
 
     const tab = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
@@ -51,6 +52,7 @@ const WorldMapHUD = {
 
   onRoomChanged(scene, entry) {
     if (!scene.mapHudState || !entry) return;
+    if (this.offMap(entry)) return; // the winch shaft is not an area: no name card, and leaving it repeats none
     const wasNewRoom = scene.mapHudState.lastBannerRoomId !== entry.roomId;
     scene.mapHudState.lastBannerRoomId = entry.roomId;
     const sameArea = scene.mapHudState.areaName === entry.displayName;
@@ -58,6 +60,9 @@ const WorldMapHUD = {
     this.recordVisit(scene, entry);
     if (wasNewRoom && !sameArea && entry.roomIndex > 0) this.showAreaBanner(scene, entry);
   },
+
+  // Owner 2026-12-19: the winch shaft is on no map and has no area name.
+  offMap: (entry) => !!entry && entry.template === "Famine_ElevatorShaft",
 
   // Rooms the map may draw: the ones he has been in.
   explored(scene) {
@@ -96,7 +101,7 @@ const WorldMapHUD = {
   // The current room is at the middle of the frame; the cell is the same wherever he is, and fits from either end.
   layout(rooms, W, H, currentId) {
     const roof = rooms.find((r) => r.template === "Famine_MarketRoofwalk");
-    const row = rooms.filter((r) => r !== roof).sort((a, b) => a.minX - b.minX);
+    const row = rooms.filter((r) => r !== roof && !this.offMap(r)).sort((a, b) => a.minX - b.minX);
     const mean = row.reduce((sum, r) => sum + r.maxX - r.minX, 0) / row.length;
     const units = row.map((r) => (r.maxX - r.minX > mean ? 1.5 : 1)); // wide: rectangle, else square
     const total = units.reduce((a, b) => a + b, 0);
@@ -132,12 +137,12 @@ const WorldMapHUD = {
     return boxes;
   },
 
-  // A flame on a shrine plinth, 7 x 10 cells of 2 texels.
+  // Owner 2026-12-18: small and plain, two colours: the green shrine and its yellow light.
   shrineIcon(ctx, x, y) {
-    const rows = ["..g..", ".ggg.", "..g..", ".sss.", "..s..", "..s..", ".sss.", "sssss"];
+    const rows = [".ggg.", "g.y.g", "g.y.g", "ggggg", ".ggg.", ".ggg.", "ggggg"];
     rows.forEach((row, j) => [...row].forEach((cell, i) => {
       if (cell === ".") return;
-      ctx.fillStyle = cell === "g" ? UITheme.C.giltBright : UITheme.C.sage;
+      ctx.fillStyle = cell === "y" ? UITheme.C.giltBright : UITheme.C.sage;
       ctx.fillRect(x + i * 2, y + j * 2, 2, 2);
     }));
   },
@@ -153,9 +158,13 @@ const WorldMapHUD = {
     UITheme.centred(ctx, "MAP OF FAMINE", W / 2, 12, C.text, 3);
     UITheme.divider(ctx, W / 2, 27, 240);
     if (!rooms.length) return texture.refresh();
+    if (this.offMap(scene.currentRoomEntry)) {
+      UITheme.centred(ctx, "MAP UNAVAILABLE", W / 2, Math.round(H / 2) - 4, C.text, 2);
+      return texture.refresh();
+    }
     const boxes = this.layout(rooms, W, H, scene.currentRoomEntry && scene.currentRoomEntry.roomId); // sized from all rooms
 
-    const seen = this.explored(scene);
+    const seen = this.explored(scene).filter((r) => !this.offMap(r));
     const current = scene.currentRoomEntry;
     for (const r of seen) {
       const { x, y, w, h } = boxes[r.roomId];
@@ -165,7 +174,7 @@ const WorldMapHUD = {
       ctx.fillStyle = r.isBoss ? C.bloodDark : here ? C.stoneLight : C.stone;
       ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
       // Says only that the room has a shrine, so it sits at the room's centre, not at the shrine's own place.
-      if (r.hasShrine) this.shrineIcon(ctx, x + Math.floor((w - 10) / 2), y + Math.floor((h - 16) / 2));
+      if (r.hasShrine) this.shrineIcon(ctx, x + Math.floor((w - 10) / 2), y + Math.floor((h - 14) / 2));
       if (r.isBoss) UITheme.diamond(ctx, x + Math.round(w / 2), y + Math.round(h / 2), 3, C.blood);
     }
 
@@ -186,36 +195,58 @@ const WorldMapHUD = {
       [rule(C.text), rule(C.void), 14, 1.2],
     ];
     const place = (key, x, y, scale) => this.wholeTexels(scene.add.image(x, y, key).setScale(scale));
-    this.rise(scene, vp.y + 64, rows.flatMap(([key, shadow, y, k]) => [place(shadow, k, y + k, k), place(key, 0, y, k)]));
+    this.announce(scene, {
+      id: title,
+      y: vp.y + 64,
+      items: () => rows.flatMap(([key, shadow, y, k]) => [place(shadow, k, y + k, k), place(key, 0, y, k)]),
+    });
   },
 
   // KNIGHT CONQUERED / LORD CONQUERED (SPRITES/UI, the owner's KNIGHT_WARRIOR lettering).
-  showConquered(scene, key) {
+  // done() runs once it has faded out again, however long it had to wait its turn.
+  showConquered(scene, key, done) {
     const vp = scene.viewport;
-    if (!vp) return;
-    const img = this.wholeTexels(scene.add.image(0, 0, key));
-    img.setScale(img.width * 1.6 <= vp.w - 8 ? 1.6 : 1.2); // 4 or 3 screen px per texel
-    this.rise(scene, vp.y + vp.h / 2, [img], 5000); // the very middle, over everything
+    if (!vp) return done && done();
+    const items = () => {
+      const img = this.wholeTexels(scene.add.image(0, 0, key));
+      return [img.setScale(img.width * 1.6 <= vp.w - 8 ? 1.6 : 1.2)]; // 4 or 3 screen px per texel
+    };
+    this.announce(scene, { id: key, y: vp.y + vp.h / 2, items, depth: 5000, done }); // the very middle, over everything
   },
 
   wholeTexels(img) {
     return img.setDisplayOrigin(Math.floor(img.width / 2), Math.floor(img.height / 2));
   },
 
-  // One announcement at a time: it eases in, holds, eases out, and camera shake leaves it still.
-  rise(scene, y, items, depth = 990) {
-    if (scene.areaBannerTween) scene.areaBannerTween.stop();
-    if (scene.areaBanner) scene.areaBanner.destroy();
-    scene.areaBanner = scene.add.container(scene.viewport.x + scene.viewport.w / 2, y, items)
+  // One announcement at a time (owner 2026-12-18): a new one waits until the current one has faded out.
+  // One already showing or waiting is not queued twice, so walking to and fro cannot pile up names.
+  announce(scene, next) {
+    if (!scene.areaBanner) return this.rise(scene, next);
+    const pending = [scene.areaBanner.announcementId, ...scene.announcementQueue.map((a) => a.id)];
+    if (!pending.includes(next.id)) scene.announcementQueue.push(next);
+  },
+
+  // It eases in, holds, eases out, and camera shake leaves it still.
+  rise(scene, { id, y, items, depth = 990, done }) {
+    const banner = scene.add.container(scene.viewport.x + scene.viewport.w / 2, y, items())
       .setScrollFactor(0).setDepth(depth).setAlpha(0);
-    scene.areaBanner.steady = true;
+    banner.steady = true;
+    banner.announcementId = id;
+    scene.areaBanner = banner;
     scene.areaBannerTween = scene.tweens.add({
-      targets: scene.areaBanner,
+      targets: banner,
       alpha: 1,
       duration: 700,
       ease: "Sine.easeInOut",
       hold: 1500,
       yoyo: true,
+      onComplete: () => {
+        banner.destroy();
+        scene.areaBanner = null;
+        const next = scene.announcementQueue.shift();
+        if (next) this.rise(scene, next);
+        if (done) done();
+      },
     });
   },
 };

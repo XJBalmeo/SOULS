@@ -7,9 +7,10 @@ const WorldGraph = {
     ramparts: -2800,
     crypts: 2800,
     side: 5400,
+    shaft: -5600,
   },
 
-  // The Famine map (owner, 2026-12-16; docs/MAP_PLAN.md): rooms 0-6 in order.
+  // The Famine map (owner, 2026-12-16; docs/MAP_PLAN.md): rooms 0-6 in order, then room 3.5.
   // The other rooms stay in the data but are not part of the map.
   MAP7: [
     ["Level_0", "main"], // 0 start, shrine
@@ -19,6 +20,8 @@ const WorldGraph = {
     ["Famine_MarketRoofwalk", "ramparts"], // 4 above room 3, Cathedral Key
     ["Famine_PilgrimsRefuge", "main"], // 5 shrine, locked cathedral gate
     ["Level_4", "main"], // 6 cathedral, final boss
+    // Room 3.5, the elevator from 3 up to 4 (js/Elevator.js). Last, so the other room ids stay as saved.
+    ["Famine_ElevatorShaft", "shaft"],
   ],
 
   isMap7(entries) {
@@ -73,11 +76,12 @@ const WorldGraph = {
     const layers = level.layerInstances.map((ly) =>
       ly.__identifier === "Spawns" ? { ...ly, entityInstances: ly.entityInstances.map((e) => ({ ...e })) } : ly);
     const spawns = layers.find((ly) => ly.__identifier === "Spawns");
-    const setPortal = (portalId, label, col, floorRow) => {
+    const setPortal = (portalId, label, col, floorRow, targetPortal) => {
       const portal = spawns.entityInstances.find((e) => e.__identifier === "BranchPortal" &&
         e.fieldInstances.some((f) => f.__identifier === "portalId" && f.__value === portalId));
       if (!portal) return;
-      portal.fieldInstances = portal.fieldInstances.map((f) => (f.__identifier === "label" ? { ...f, __value: label } : f));
+      const values = { label, targetPortal };
+      portal.fieldInstances = portal.fieldInstances.map((f) => (values[f.__identifier] !== undefined ? { ...f, __value: values[f.__identifier] } : f));
       if (col !== undefined) portal.px = [col * 16, floorRow * 16 - portal.height];
     };
     const addActivity = (act) => { decor.activities = [...(decor.activities || []), act]; };
@@ -97,18 +101,13 @@ const WorldGraph = {
       meta.displayName = "The Withered Gate"; // one area with Level_0 (owner 2026-12-18)
     } else if (id === "Famine_StarvationMarket") {
       meta.displayName = "Blightward"; // owner 2026-12-18
-      setPortal("market_return_dest", "Roofwalk");
+      setPortal("market_return_dest", "The High Walls", undefined, undefined, "shaft_bottom");
     } else if (id === "Famine_MarketRoofwalk") {
-      // Arrive at the west end, so the key at the far east end has to be reached. The stair the
-      // room came with (col 82) stays as a second way down, beside the key.
-      const east = spawns.entityInstances.find((e) => e.__identifier === "BranchPortal");
-      spawns.entityInstances.push({
-        ...east,
-        fieldInstances: east.fieldInstances.map((f) =>
-          f.__identifier === "portalId" ? { ...f, __value: "roof_east_down" }
-            : f.__identifier === "label" ? { ...f, __value: "Blightward" } : f),
-      });
-      setPortal("market_return_src", "Blightward", 6, 31);
+      // Arrive at the west end, so the key at the far east end has to be reached. The room's old east stair
+      // (col 82, straight down to Blightward) is gone (owner 2026-12-19): the only way out is the Winch Shaft.
+      // Its portal becomes the shaft arch below; nothing is added beside the key.
+      meta.displayName = "The High Walls"; // owner 2026-12-19
+      setPortal("market_return_src", "Blightward", 6, 31, "shaft_top");
       addActivity({ id: "Famine_MarketRoofwalk:key", kind: "key", name: "Cathedral Key", col: 92, row: 17, flag: "cathedral_key" });
     } else if (id === "Famine_PilgrimsRefuge") {
       // Mirrored about the room's centre (owner, 2026-12-16; tools/art/room5.py): the shrine on the axis, the dais and

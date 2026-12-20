@@ -1,0 +1,18 @@
+{
+ "room": "FAMINE_MARKET_ROOFWALK",
+ "coords": "room px (origin = room top-left)",
+ "blend": "NORMAL",
+ "fastForeground": 1.18,
+ "note": "LIGHT.png holds the wall's shade, the low sun's warmth under the edges and the pools of the two torches at the winch door.",
+ "torches": [
+  [
+   60,
+   446
+  ],
+  [
+   166,
+   446
+  ]
+ ],
+ "lights": []
+}

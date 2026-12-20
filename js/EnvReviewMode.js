@@ -140,8 +140,6 @@ const EnvReviewMode = {
         e.setVisible(this._state.enemiesEnabled);
         e.setActive(this._state.enemiesEnabled);
         if (e.body) e.body.enable = this._state.enemiesEnabled;
-        const hb = e.getData && e.getData("healthBar");
-        if (hb && hb.container && hb.container.setVisible) hb.container.setVisible(this._state.enemiesEnabled);
         if (e.hpBar && e.hpBar.setVisible) e.hpBar.setVisible(this._state.enemiesEnabled);
         const bar = e.getData && e.getData("hpBar");
         if (bar && bar.setVisible) bar.setVisible(this._state.enemiesEnabled);
@@ -396,7 +394,8 @@ const EnvReviewMode = {
         scene.player.body.allowGravity = false;
       }
     } else if (scene.player && scene.player.body) {
-      if (!scene.player.getData("isClimbing")) {
+      // The rope-to-platform ledge climb switches gravity off itself: forcing it on here dropped him back through the platform (it ignores him while he vaults).
+      if (!scene.player.getData("isClimbing") && !scene.player.getData("isVaulting")) {
         scene.player.body.allowGravity = true;
       }
       // Recover cleanly to safe room entry if the explorer falls out of a room/pit
@@ -425,7 +424,7 @@ const EnvReviewMode = {
       scene.player.setVelocity(0, 0);
       scene.player.body.allowGravity = false;
     } else {
-      scene.player.body.allowGravity = !scene.player.getData("isClimbing");
+      scene.player.body.allowGravity = !scene.player.getData("isClimbing") && !scene.player.getData("isVaulting");
       cam.startFollow(scene.player, true, 0.14, 0.14);
       cam.centerOn(scene.player.x, scene.player.y);
     }

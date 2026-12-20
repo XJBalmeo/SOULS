@@ -8,7 +8,7 @@
 //   frame 18      350 ms   the strike: the only parryable frame SINGLE_STRIKE
 //   frame 19              the kill, drawn above the knight     NORMAL_DEATH
 // Frames 1-18 are drawn below the knight, frame 19 above him. A parry
-// (right click) during frame 18 revives with full HP and stamina in the same
+// (right click) during frame 18 revives with 25% HP and full stamina in the same
 // fight; a click before it, or none, is a normal death.
 // Contract: docs/PARRY_DEATH_CONTRACT.md.
 const PARRY_DEATH_CONFIG = {
@@ -66,6 +66,7 @@ class ParryDeathEncounter {
     this.outcome = null;
     this.sounds = [];
     this.onPointer = (pointer) => pointer.rightButtonDown() && this.handleParryPress();
+    this.onKeyParry = (ev) => { if (!ev.repeat) this.handleParryPress(); };
     this.onPause = () => this.sounds.forEach((s) => s.isPlaying && s.pause());
     this.onResume = () => this.sounds.forEach((s) => s.isPaused && s.resume());
     scene.events.on("pause", this.onPause);
@@ -144,6 +145,7 @@ class ParryDeathEncounter {
 
     scene.input.on("pointerdown", this.onPointer);
     scene.input.on("pointerdownoutside", this.onPointer); // clicks on the black bars count too
+    scene.input.keyboard.on("keydown-J", this.onKeyParry); // J parries like the right mouse button
     scene.cameras.main.shake(180, 0.004);
     Sfx.play(scene, "player_hurt");
   }
@@ -258,6 +260,7 @@ class ParryDeathEncounter {
     const scene = this.scene;
     scene.input.off("pointerdown", this.onPointer);
     scene.input.off("pointerdownoutside", this.onPointer);
+    scene.input.keyboard.off("keydown-J", this.onKeyParry);
     if (outcome === "success") {
       // Owner 2026-11-14: the dim becomes the crack screen at once, the parry
       // plays and freezes on its last frame; the flash comes in endSuccessFreeze.
@@ -332,12 +335,13 @@ class ParryDeathEncounter {
   restoreResources() {
     const scene = this.scene;
     const p = scene.player;
-    p.setData("hp", p.getData("maxHp"));
+    // Owner: a parried Death gives back 25% health (full was too strong); stamina is full.
+    p.setData("hp", Math.round(p.getData("maxHp") * 0.25));
     p.setData("stamina", p.getData("maxStamina"));
     p.setData("staminaRegenDelayUntil", 0);
     if (scene.hpDelayTween) scene.hpDelayTween.stop();
     if (scene.stamDelayTween) scene.stamDelayTween.stop();
-    scene.hudDelay.displayWidth = scene.HUD_MAX_WIDTH;
+    scene.hudDelay.displayWidth = scene.HUD_MAX_WIDTH * 0.25;
     scene.hudStamDelay.displayWidth = scene.HUD_MAX_WIDTH;
   }
 
@@ -388,6 +392,11 @@ class ParryDeathEncounter {
       }
       if (e.anims) e.anims.resume();
     });
+    // Famine is not in getEnemySprites: calm him like the rest, or he strikes the moment the protection ends.
+    const famine = scene.hollowKing;
+    if (famine && famine.engaged && !famine.defeated && typeof HollowKingBoss !== "undefined") {
+      HollowKingBoss.rest(famine, now, C.reviveInvulnerableMs + C.calmExtraMs);
+    }
     p.setVelocity(0, 0);
     p.setAlpha(1);
     p.setAngle(0);
@@ -431,6 +440,7 @@ class ParryDeathEncounter {
     const scene = this.scene;
     scene.input.off("pointerdown", this.onPointer);
     scene.input.off("pointerdownoutside", this.onPointer);
+    scene.input.keyboard.off("keydown-J", this.onKeyParry);
     scene.events.off("pause", this.onPause);
     scene.events.off("resume", this.onResume);
     this.sounds.forEach((s) => {

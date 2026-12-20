@@ -32,6 +32,9 @@ const AreaArt = (() => {
       // Room 6: the cathedral, final boss room (tools/art/room6.py). Its template is Level_4; see FOLDERS.
       FAMINE_CATHEDRAL_BOSS: ["ENTRANCE_FRONT.png", "DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png", "LIGHT_BEAMS.png", "LIGHT_SOURCES.json", "FOREGROUND_FAST.png",
         "TORCH_FLAME.png"],
+      // Room 4: the castle wall top; KEY_STATUE_KEY.png is the owner's 16x7 key, a code-placed sprite on the statue's hands.
+      FAMINE_MARKET_ROOFWALK: ["BG_FAR.png", "BG_MID1.png", "BG_MID2.png", "BG_NEAR.png", "DECK.png", "DRESSING.png", "FOREGROUND.png", "LIGHT.png",
+        "LIGHT_SOURCES.json", "FOREGROUND_FAST.png", "TORCH_FLAME.png", "KEY_STATUE_KEY.png"],
     },
   };
 
@@ -66,6 +69,24 @@ const AreaArt = (() => {
       split: { template: "Famine_StarvationMarket", dx: -40, side: "east" },
       alsoIn: ["Famine_ThreshingBarn", "Famine_PilgrimsRefuge"], // seen past the gatehouse (room 2) and west of the cathedral (room 5)
       noFog: true,
+    },
+    // Room 4: the top of the castle wall, a ruined city and a beautiful sky past it (tools/art/room4.py).
+    FAMINE_MARKET_ROOFWALK: {
+      rooms: ["Famine_MarketRoofwalk"],
+      strips: [
+        { name: "BG_FAR", depth: -9, sx: 0.08, sy: 0.02, fillAbove: true, dy: -10 },
+        { name: "BG_MID1", depth: -8, sx: 0.22, sy: 0.06 },
+        { name: "BG_MID2", depth: -7, sx: 0.42, sy: 0.12 },
+        { name: "BG_NEAR", depth: -6, sx: 0.65, sy: 0.25 },
+      ],
+      refRoom: "Famine_MarketRoofwalk",
+      refLocal: { x: 112, y: 496 },
+      noFog: true,
+      // The wall's two ends are painted (DECK/DRESSING): GameScene.extendMasonry must not tile dark brick past the room edge.
+      openEnds: true,
+      // Owner 2026-12-20: standing on top of the castle wall must feel like the highest point: the whole backdrop sits lower,
+      // so the clear dark blue at the top of BG_FAR (and its fill above) shows over the city.
+      dropY: 64,
     },
   };
 
@@ -129,7 +150,7 @@ const AreaArt = (() => {
         scene.load.spritesheet(key, url(folder, plane.toUpperCase() + ".png"), { frameWidth, frameHeight });
       }
     }
-    for (const plane of ["foreground", "light", "light_beams", "foreground_fast", "edge_west", "trap_wall", "trap_rubble", "entrance_front"]) {
+    for (const plane of ["foreground", "light", "light_beams", "foreground_fast", "edge_west", "trap_wall", "trap_rubble", "entrance_front", "key_statue_key"]) {
       const key = roomKey(roomId, plane);
       if (has(folder, plane.toUpperCase() + ".png") && !scene.textures.exists(key)) {
         scene.load.image(key, url(folder, plane.toUpperCase() + ".png"));
@@ -278,6 +299,12 @@ const AreaArt = (() => {
   // Candidate EDGE_FILL.png (512x512; frames wall = x 0..255, deep = x 256..511) for GameScene.extendMasonry, or null.
   function edgeFillTexture(scene) {
     return scene.textures.exists("famine_edge_fill_src") ? scene.textures.get("famine_edge_fill_src") : null;
+  }
+
+  // True for a room whose side ends are painted open air (room 4): extendMasonry adds no brick margin past its edges.
+  function openEnds(template) {
+    const area = areaOfTemplate(template);
+    return !!(area && AREAS[area].openEnds);
   }
 
   // Optional painted west end of a wing (EDGE_WEST.png): replaces the tiled fill left of and above the room's first wall.
@@ -611,6 +638,8 @@ const AreaArt = (() => {
     const p = scene.player;
     const entries = scene.roomEntries || [];
     if (!p) return null;
+    // Rooms may be stacked (same x range, different height): match on y first, then fall back to x alone.
+    for (const e of entries) if (p.x >= e.minX && p.x < e.maxX && p.y >= e.minY && p.y <= e.maxY) return e.template;
     for (const e of entries) if (p.x >= e.minX && p.x < e.maxX) return e.template;
     return scene.currentRoomEntry ? scene.currentRoomEntry.template : null;
   }
@@ -745,7 +774,7 @@ const AreaArt = (() => {
       for (const s of area.strips) {
         const tx = (cam.scrollX * s.st.sx) % s.W;
         s.sprite.tilePositionX = tx < 0 ? tx + s.W : tx;
-        const y = vp.y - (s.H - VIEW_H) / 2 - (scrollY - refScrollY) * s.st.sy;
+        const y = vp.y - (s.H - VIEW_H) / 2 - (scrollY - refScrollY) * s.st.sy + (area.spec.dropY || 0) + (s.st.dy || 0); // dropY: the whole backdrop sits lower
         s.sprite.y = y;
         s.fillBelow.y = y + s.H;
         if (s.fillAbove) s.fillAbove.y = y - VIEW_H;
@@ -763,7 +792,9 @@ const AreaArt = (() => {
         const tx = (time * f.drift + cam.scrollX * f.sx) % f.W;
         f.spr.tilePositionX = tx < 0 ? tx + f.W : tx;
         f.spr.y = vp.y + f.baseY - dy * f.sy;
-        f.spr.setAlpha(area.alpha * f.alphaMul);
+        // No market fog inside the winch shaft (owner 2026-12-19).
+        const inShaft = scene.currentRoomEntry && scene.currentRoomEntry.template === "Famine_ElevatorShaft";
+        f.spr.setAlpha(inShaft ? 0 : area.alpha * f.alphaMul);
         if (area.split) clipToSplit(area.split, cam, vp, f.spr, true);
       }
     }
@@ -848,5 +879,5 @@ const AreaArt = (() => {
     }
   }
 
-  return { preload, addAcid, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, resolveSource, has, folderOf };
+  return { preload, addAcid, openEnds, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, resolveSource, has, folderOf };
 })();

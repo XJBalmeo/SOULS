@@ -166,7 +166,6 @@ const RotCarrier = {
     rot.setVelocityX(0);
     rot.setData({ state: "rupture", nextRuptureAt: scene.time.now + C.cooldownMs });
     rot.anims.play("rot_rupture");
-    BiomeAtmosphere.burstSparks(scene, rot.x, rot.y - 10, 0xd8b454, 10);
     Sfx.play(scene, "starved_rasp", 0.65);
     RotCarrier.spawnSporeCloud(scene, rot.x, rot.body.bottom);
   },

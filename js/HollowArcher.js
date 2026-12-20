@@ -1,26 +1,27 @@
 // Hollow Archer (Famine): a ranged enemy using the owner's HOLLOW_ARCHER_*
 // sheets. Takes a moment to reach for an arrow, nock, draw (with an amber
 // full-draw glint) and shoot straight at chest height, reloads, and runs away
-// to make distance when the knight gets close. Has a floating Souls-styled
-// healthbar above its head. Placed in LDtk as "HollowArcher"; resets on retry.
+// to make distance when the knight gets close. Placed in LDtk as "HollowArcher"; resets on retry.
 const ARCHER_CONFIG = {
   hp: 3,
   visionRange: 420,     // px, needs a clear line of sight
   visionHeight: 56,     // px: only shoots at a knight roughly level with it (arrows fly flat)
   loseSightMs: 600,     // a draw is cancelled after this long without sight
-  // Draw (grab -> nock -> draw -> hold) frame durations across frames 0..5 of
+  // Draw (grab -> nock -> draw -> hold) frame durations across frames 0..10 of
   // HOLLOW_ARCHER_ATTACK.png (1300 ms total before firing).
-  drawFrameMs: [120, 220, 220, 200, 240, 300],
-  // Release follow-through durations across frames 6..7 of HOLLOW_ARCHER_ATTACK.png.
-  releaseFrameMs: [130, 170],
+  drawFrameMs: [120, 110, 110, 110, 110, 100, 100, 90, 150, 150, 150],
+  // Release follow-through durations across frames 11..16 of HOLLOW_ARCHER_ATTACK.png.
+  releaseFrameMs: [55, 55, 60, 60, 35, 35],
+  // Run: per-frame ms for the 12 frames of HOLLOW_ARCHER_RUN.png.
+  runFrameMs: [91, 91, 46, 45, 46, 45, 91, 91, 46, 45, 46, 45],
   reloadMs: 1500,       // from release until it can start grabbing the next arrow
-  hurtFrameMs: [50, 45, 55, 65, 65, 55, 45, 40],
-  deathFrameMs: [70, 75, 80, 80, 75, 70, 90, 400],
+  hurtFrameMs: [50, 45, 35, 20, 35, 30, 65, 55, 45, 40],
+  deathFrameMs: [35, 35, 40, 35, 40, 40, 40, 40, 40, 35, 25, 25, 20, 45, 45, 400],
   arrowSpeed: 320,      // px/s, straight, no drop
   arrowRange: 600,      // px before the arrow disappears
   arrowDamage: 15,
   arrowHeight: 7,       // px below sprite centre (y=57 in 100x100 frame: 43 px above floor)
-  arrowMuzzle: 22,      // px in front of sprite centre where arrows appear
+  arrowMuzzle: 11,      // px in front of sprite centre where arrows appear
   retreatTriggerRange: 130,   // knight closer than this triggers retreat run
   retreatInterruptRange: 85,  // knight this close during early grab/nock aborts draw to flee
   retreatSafeRange: 210,      // stops retreating once this far from the knight
@@ -28,12 +29,6 @@ const ARCHER_CONFIG = {
   retreatMaxMs: 1400,         // max single retreat run duration
   retreatCooldownMs: 1200,    // cooldown after ending a retreat so cornered archers still fight
   body: { w: 20, h: 52, x: 40, y: 48 }, // inside the 100x100 frame, feet at y=100
-  healthBar: {
-    width: 28,
-    height: 3,
-    offsetY: 12,
-    depth: 12,
-  },
 };
 
 const HollowArcher = {
@@ -54,9 +49,9 @@ const HollowArcher = {
     const timed = (key, durations, start = 0) =>
       durations.map((duration, i) => ({ key, frame: start + i, duration }));
     scene.createAnimOnce({ key: "archer_idle", frames: scene.anims.generateFrameNumbers("archer_idle"), frameRate: 8, repeat: -1 });
-    scene.createAnimOnce({ key: "archer_run", frames: scene.anims.generateFrameNumbers("archer_run"), frameRate: 11, repeat: -1 });
+    scene.createAnimOnce({ key: "archer_run", frames: timed("archer_run", C.runFrameMs, 0), repeat: -1 });
     scene.createAnimOnce({ key: "archer_draw", frames: timed("archer_attack", C.drawFrameMs, 0), repeat: 0 });
-    scene.createAnimOnce({ key: "archer_release", frames: timed("archer_attack", C.releaseFrameMs, 6), repeat: 0 });
+    scene.createAnimOnce({ key: "archer_release", frames: timed("archer_attack", C.releaseFrameMs, 11), repeat: 0 });
     scene.createAnimOnce({ key: "archer_hurt", frames: timed("archer_hurt", C.hurtFrameMs, 0), repeat: 0 });
     scene.createAnimOnce({ key: "archer_death", frames: timed("archer_death", C.deathFrameMs, 0), repeat: 0 });
   },
@@ -106,11 +101,9 @@ const HollowArcher = {
     });
     HollowArcher.face(archer, -1); // watches toward the room entrance until it sees the knight
     archer.anims.play("archer_idle");
-    const hb = HollowArcher.createHealthBar(scene, archer);
     const glint = HollowArcher.createGlint(scene, archer);
     archer.once("destroy", () => {
       HollowArcher.stopDrawSound(archer);
-      HollowArcher.destroyHealthBar(archer, hb);
       HollowArcher.destroyGlint(archer, glint);
     });
     archer.on("animationcomplete", (anim) => {
@@ -133,129 +126,6 @@ const HollowArcher = {
     });
     scene.archers.add(archer);
     return archer;
-  },
-
-  createHealthBar(scene, archer) {
-    const C = ARCHER_CONFIG;
-    const HB = C.healthBar;
-    const w = HB.width;
-    const h = HB.height;
-    const initX = Math.round(archer.x);
-    const initY = Math.round(archer.y - 50 + C.body.y - HB.offsetY);
-    const container = scene.add.container(initX, initY).setDepth(HB.depth);
-    const outline = scene.add.rectangle(0, 0, w + 4, h + 4, 0x11100d);
-    const frame = scene.add.rectangle(0, 0, w + 2, h + 2, 0x332212);
-    const trough = scene.add.rectangle(0, 0, w, h, 0x1a0d0d);
-    const delay = scene.add.rectangle(-w / 2, 0, w, h, 0xb18232).setOrigin(0, 0.5);
-    const fill = scene.add.rectangle(-w / 2, 0, w, h, 0xa04445).setOrigin(0, 0.5);
-    const highlight = scene.add.rectangle(-w / 2, -1, w, 1, 0xc46b6c).setOrigin(0, 0.5);
-    container.add([outline, frame, trough, delay, fill, highlight]);
-
-    const maxHp = Math.max(1, archer.getData("maxHp") || C.hp);
-    const ticks = [];
-    for (let i = 1; i < maxHp; i++) {
-      const tx = Math.round(-w / 2 + (w * i) / maxHp);
-      const tick = scene.add.rectangle(tx, 0, 1, h, 0x1a0d0d, 0.65);
-      container.add(tick);
-      ticks.push(tick);
-    }
-
-    const hb = {
-      container,
-      delay,
-      fill,
-      highlight,
-      ticks,
-      width: w,
-      tween: null,
-      fadeTween: null,
-      flashEvent: null,
-      lastSyncedHp: maxHp,
-    };
-    archer.setData("healthBar", hb);
-    return hb;
-  },
-
-  syncHealthBar(scene, archer) {
-    const hb = archer.getData("healthBar");
-    if (!hb || !hb.container || !hb.container.scene) return;
-    const C = ARCHER_CONFIG;
-    const hp = Math.max(0, archer.getData("hp") ?? 0);
-    const maxHp = Math.max(1, archer.getData("maxHp") || C.hp);
-    const ratio = Phaser.Math.Clamp(hp / maxHp, 0, 1);
-    const targetW = hb.width * ratio;
-
-    hb.container.setVisible(archer.visible && archer.active && (hp > 0 || hb.fading));
-    if (archer.body) {
-      hb.container.setPosition(
-        Math.round(archer.body.center.x),
-        Math.round(archer.body.top - C.healthBar.offsetY),
-      );
-    }
-
-    if (hb.lastSyncedHp !== hp) {
-      hb.fill.displayWidth = targetW;
-      hb.highlight.displayWidth = targetW;
-      if (hp > (hb.lastSyncedHp ?? hp)) {
-        if (hb.tween) {
-          hb.tween.stop();
-          hb.tween = null;
-        }
-        hb.delay.displayWidth = targetW;
-      }
-      hb.lastSyncedHp = hp;
-    }
-  },
-
-  updateHealthBarOnDamage(scene, archer, hp) {
-    const hb = archer.getData("healthBar");
-    if (!hb || !hb.container || !hb.container.scene) return;
-    const maxHp = Math.max(1, archer.getData("maxHp") || ARCHER_CONFIG.hp);
-    const ratio = Phaser.Math.Clamp(hp / maxHp, 0, 1);
-    const targetW = hb.width * ratio;
-
-    hb.lastSyncedHp = hp;
-    hb.fill.displayWidth = targetW;
-    hb.highlight.displayWidth = targetW;
-
-    if (hb.flashEvent) hb.flashEvent.remove(false);
-    hb.fill.setFillStyle(0xffffff);
-    hb.highlight.setFillStyle(0xffffff);
-    hb.flashEvent = scene.time.delayedCall(60, () => {
-      if (!hb.fill || !hb.fill.scene) return;
-      hb.fill.setFillStyle(0xa04445);
-      hb.highlight.setFillStyle(0xc46b6c);
-    });
-
-    if (hb.tween) hb.tween.stop();
-    hb.tween = scene.tweens.add({
-      targets: hb.delay,
-      displayWidth: targetW,
-      delay: 220,
-      duration: 300,
-      ease: "Sine.easeInOut",
-    });
-
-    if (hp <= 0) {
-      hb.fading = true;
-      if (hb.fadeTween) hb.fadeTween.stop();
-      hb.fadeTween = scene.tweens.add({
-        targets: hb.container,
-        alpha: 0,
-        duration: 250,
-        onComplete: () => HollowArcher.destroyHealthBar(archer, hb),
-      });
-    }
-  },
-
-  destroyHealthBar(archer, hbRef = null) {
-    const hb = hbRef || (archer.data ? archer.getData("healthBar") : null);
-    if (!hb) return;
-    if (archer.data) archer.setData("healthBar", null);
-    if (hb.tween) hb.tween.stop();
-    if (hb.fadeTween) hb.fadeTween.stop();
-    if (hb.flashEvent) hb.flashEvent.remove(false);
-    if (hb.container && hb.container.scene) hb.container.destroy();
   },
 
   createGlint(scene, archer) {
@@ -363,7 +233,6 @@ const HollowArcher = {
 
   onDamaged(scene, archer, hp) {
     HollowArcher.stopDrawSound(archer);
-    HollowArcher.updateHealthBarOnDamage(scene, archer, hp);
     if (hp <= 0) {
       archer.setData("state", "dead");
       archer.setVelocityX(0);
@@ -405,7 +274,8 @@ const HollowArcher = {
     const arrow = scene.arrows.create(spawnX, spawnY, "archer_arrow");
     arrow.setDepth(11);
     arrow.setFlipX(dir < 0);
-    arrow.body.setSize(14, 3);
+    arrow.body.setSize(28, 4);
+    arrow.body.setOffset(2, 1); // hitbox on the shaft of the 32x7 arrow
     arrow.body.allowGravity = false;
     arrow.setVelocityX(dir * C.arrowSpeed);
     arrow.setData({ startX: arrow.x, dir });
@@ -429,7 +299,6 @@ const HollowArcher = {
       if (archer.getData("state") === "idle" && scene.player && (Math.abs(archer.y - scene.player.y) > 960 || Math.abs(archer.x - scene.player.x) > 1100)) {
         return;
       }
-      HollowArcher.syncHealthBar(scene, archer);
       HollowArcher.syncGlint(archer);
       if (archer.getData("hp") <= 0) return;
 

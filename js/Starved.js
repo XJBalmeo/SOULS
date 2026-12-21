@@ -30,8 +30,8 @@ const Starved = {
   createAnims(scene) {
     const C = STARVED_CONFIG;
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
-    scene.createAnimOnce({ key: "starved_idle", frames: scene.anims.generateFrameNumbers("starved_idle"), frameRate: 8, repeat: -1 });
-    scene.createAnimOnce({ key: "starved_walk", frames: scene.anims.generateFrameNumbers("starved_walk"), frameRate: 6, repeat: -1 });
+    scene.createAnimOnce({ key: "starved_idle", frames: scene.anims.generateFrameNumbers("starved_idle"), frameRate: 16, repeat: -1 });
+    scene.createAnimOnce({ key: "starved_walk", frames: scene.anims.generateFrameNumbers("starved_walk"), frameRate: 12, repeat: -1 });
     scene.createAnimOnce({ key: "starved_windup", frames: timed("starved_windup", [C.windupFrameMs, C.windupFrameMs, C.windupFrameMs, C.windupFrameMs]), repeat: 0 });
     scene.createAnimOnce({ key: "starved_lunge", frames: timed("starved_lunge", [60, C.lungeMs - 60, 200]), repeat: 0 });
     scene.createAnimOnce({ key: "starved_ground", frames: timed("starved_ground", C.groundFrameMs), repeat: 0 });

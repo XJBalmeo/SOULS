@@ -337,7 +337,7 @@ class BootScene extends Phaser.Scene {
       const goto = () => {
         const gs = typeof game !== "undefined" ? game.scene.getScene("GameScene") : null;
         const mb = gs && gs.minibosses && gs.minibosses[0];
-        if (mb && gs.player && gs.player.body && !gs.isSpawning) { gs.devGodMode = true; gs.player.body.reset(mb.homeX - 330, mb.floorY - 50); }
+        if (mb && gs.player && gs.player.body && !gs.isSpawning) { gs.player.body.reset(mb.homeX - 330, mb.floorY - 50); }
         else window.setTimeout(goto, 400);
       };
       window.setTimeout(goto, 1200);

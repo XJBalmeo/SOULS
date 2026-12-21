@@ -490,25 +490,25 @@ class GameScene extends Phaser.Scene {
     this.createAnimOnce({
       key: "rat_walk",
       frames: this.anims.generateFrameNumbers("rat_walk"),
-      frameRate: 10,
+      frameRate: 20,
       repeat: -1,
     });
     this.createAnimOnce({
       key: "rat_run",
       frames: this.anims.generateFrameNumbers("rat_run"),
-      frameRate: 15,
+      frameRate: 30,
       repeat: -1,
     });
     this.createAnimOnce({
       key: "rat_attack",
       frames: this.anims.generateFrameNumbers("rat_attack"),
-      frameRate: 12,
+      frameRate: 36,
       repeat: 0,
     });
     this.createAnimOnce({
       key: "rat_death",
       frames: this.anims.generateFrameNumbers("rat_death"),
-      frameRate: 10,
+      frameRate: 40,
       repeat: 0,
     });
     if (!this.rats) this.rats = this.add.group();
@@ -538,7 +538,8 @@ class GameScene extends Phaser.Scene {
     Guard.setup(this);
     // Never drawn in play. Developers: game.scene.getScene("GameScene").setHitboxDebug(true) in the console,
     // or the Collisions box of the exploration tools.
-    this.setHitboxDebug(false);
+    this.setHitboxDebug(new URLSearchParams(window.location.search).get("hitbox") === "1");
+    this.input.keyboard.on("keydown-F3", (e) => { e.preventDefault && e.preventDefault(); this.setHitboxDebug(!this.hitboxDebugOn); });
     const openPause = (event) => {
       if (!event.repeat) this.requestPause();
     };
@@ -1730,6 +1731,7 @@ class GameScene extends Phaser.Scene {
     if (!this.anims.exists(config.key)) this.anims.create(config);
   }
   setHitboxDebug(on) {
+    this.hitboxDebugOn = on;
     this.physics.world.drawDebug = on;
     if (!on) this.physics.world.debugGraphic.clear();
     if (this.attackHitbox) this.attackHitbox.setVisible(on);
@@ -1841,6 +1843,10 @@ class GameScene extends Phaser.Scene {
       });
       return;
     }
+    // The Chained Knight plays and fades his own death (ChainedKnight.tick): no generic death anim, tween or destroy,
+    // or the sprite is destroyed mid-fade and he pops out.
+    const mbRef = enemy.getData("mbRef");
+    if (kind === "miniboss" && mbRef && mbRef.rig === "knight") return;
     enemy.setVelocityX(0);
     if (enemy.setAngle) enemy.setAngle(0);
     const deathAnim = enemy.getData("deathAnim");
@@ -2129,6 +2135,8 @@ class GameScene extends Phaser.Scene {
       const block = blocks[i];
       if (block.isPlatform || block.isRope) continue;
       const b = block.body;
+      // An opened gate or a sunk wall keeps its blocker but switches the body off: it is not solid any more.
+      if (!b || !b.enable || !block.active) continue;
       if (
         rect.right - EPS > b.x &&
         rect.x + EPS < b.x + b.width &&
@@ -2147,6 +2155,7 @@ class GameScene extends Phaser.Scene {
       const block = blocks[i];
       if (block.isPlatform || block.isRope) continue;
       const b = block.body;
+      if (!b || !b.enable || !block.active) continue;
       const rect = new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height);
       if (Phaser.Geom.Intersects.LineToRectangle(line, rect)) return true;
     }

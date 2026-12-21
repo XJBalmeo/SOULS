@@ -64,7 +64,7 @@ const MinibossSystem = {
       const rig = sp.rig || preset.rig || "starved";
       const isKnight = rig === "knight";
       const idleKey = rig === "rot" ? "rot_idle" : "starved_idle";
-      const deathAnim = rig === "rot" ? "rot_death" : "starved_death";
+      const deathAnim = isKnight ? null : rig === "rot" ? "rot_death" : "starved_death"; // the knight fades himself
       const scale = sp.scale || preset.scale || 1.38;
       const tint = isKnight ? null : sp.tint || preset.tint || 0xb4c48a;
       const maxHp = sp.maxHp || preset.maxHp || 10;

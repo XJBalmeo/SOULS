@@ -386,8 +386,13 @@ const HollowKingBoss = {
       const floorY = boss.sprite.y;
       // Behind the light beams (room LIGHT, 9.5) and behind the hero (10): owner 2026-12-19.
       const image = (key, depth) => (x) => scene.add.image(x, floorY, key, 0).setOrigin(0.5, 1).setDepth(depth).setVisible(false);
-      boss.weigh = { spots, floorY, marks: spots.map(image("fb_weigh_mark", 9.3)), roots: spots.map(image("fb_weigh_roots", 9.35)) };
-      Sfx.play(scene, "reaper_telegraph", 0.72);
+      boss.weigh = { spots, floorY, marks: spots.map(image("fb_weigh_mark", 9.3)), roots: spots.map(image("fb_weigh_roots", 9.35)), erupted: false };
+      Sfx.play(scene, "hk_judge_charge", 0.85);
+    }
+    if (!boss.weigh.erupted && t >= W.damageAt) {
+      boss.weigh.erupted = true;
+      Sfx.play(scene, "hk_judge_erupt", 0.92);
+      if (scene.shakeCamera) scene.shakeCamera(160, 0.004);
     }
     // Mark: frame 0 opens (70 ms), then 1-4 flicker.
     const mark = t < W.warnAt + 70 ? 0 : 1 + (Math.floor((t - W.warnAt - 70) / 90) % 4);
@@ -441,7 +446,8 @@ const HollowKingBoss = {
     boss.sprite.setData({ state: type, strike: boss.strike });
     boss.sprite.setVelocityX(0);
     HollowKingBoss.play(boss, type);
-    if (type === "grasp") Sfx.play(scene, "reaper_telegraph", 0.72);
+    if (type === "grasp") Sfx.enemy(scene, boss.sprite, "hk_thrust_telegraph", 0.85);
+    if (type === "combo") Sfx.enemy(scene, boss.sprite, "hk_cleave_slash", 0.86);
   },
 
   // A random attack among those that fit the distance, or null (walk closer).
@@ -529,6 +535,10 @@ const HollowKingBoss = {
       HollowKingBoss.onDefeated(scene, boss);
       return;
     }
+    if (!boss.musicPhase2 && hp <= boss.maxHp / 2) {
+      boss.musicPhase2 = true;
+      if (typeof AudioDirector !== "undefined") AudioDirector.phase2(scene);
+    }
     // A flash, and the hurt if he is idle or walking. His attacks keep their rhythm.
     if ((boss.clip === "idle" || boss.clip === "walk") &&
         (boss.hurtMs === null || HollowKingBoss.hurtStage(boss) >= FAMINE_HURT_REHIT_STAGE)) {
@@ -568,7 +578,8 @@ const HollowKingBoss = {
       scene.tweens.add({ targets: boss.aura, alpha: 0, duration: 400, onComplete: () => boss.aura.destroy() });
     }
 
-    if (typeof AudioDirector !== "undefined") AudioDirector.stopMusic();
+    if (typeof AudioDirector !== "undefined") AudioDirector.defeat(scene);
+    Sfx.play(scene, "hk_death_collapse", 0.92);
     Sfx.play(scene, "chapter_clear", 0.88);
 
     const canPersist = typeof EnvReviewMode === "undefined" || EnvReviewMode.canPersistProgress();
@@ -586,7 +597,10 @@ const HollowKingBoss = {
     });
     // The banner waits until the cloth has landed (everything but the held last frame).
     const fallMs = FAMINE_DEATH_MS.slice(0, -1).reduce((sum, ms) => sum + ms, 0);
-    scene.time.delayedCall(fallMs, () => WorldMapHUD.showConquered(scene, "lord_conquered", canPersist ? conclude : undefined));
+    scene.time.delayedCall(fallMs, () => {
+      if (typeof AudioDirector !== "undefined") AudioDirector.sting(scene, "lord_conquered", 0.84);
+      WorldMapHUD.showConquered(scene, "lord_conquered", canPersist ? conclude : undefined);
+    });
   },
 
   update(scene, time) {
@@ -613,7 +627,7 @@ const HollowKingBoss = {
         boss.engaged = true;
         HollowKingBoss.rest(boss, time, HOLLOW_KING_CONFIG.firstAttackMs);
         if (typeof AudioDirector !== "undefined") {
-          AudioDirector.playMusic(scene, "music_famine_boss");
+          AudioDirector.boss(scene);
         }
       } else {
         HollowKingBoss.advance(boss, dt);

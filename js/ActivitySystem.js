@@ -244,7 +244,7 @@ const ActivitySystem = {
       }
     }
     if (playFeedback && isOpen && scene) {
-      Sfx.play(scene, "gate_release", 0.78);
+      Sfx.play(scene, item.keyFlag ? "gate_cathedral_unseal" : "gate_release", 0.82);
       // A shaking gate brings its own small shakes, one per jolt.
       if (scene.shakeCamera && !(art && (art.spec.animation.shake || art.spec.trap))) scene.shakeCamera(110, 0.0022);
     }
@@ -302,6 +302,7 @@ const ActivitySystem = {
         art.motion = null;
         art.moving.setVisible(false);
         item.sprite.setVisible(true);
+        Sfx.play(scene, "gate_cathedral_slam", 0.92);
         if (typeof ArenaWall !== "undefined") ArenaWall.slam(scene, anim.dust, item.x + 4, item.floorY, art.spec.trap && art.spec.trap.dust);
       },
     });
@@ -486,7 +487,7 @@ const ActivitySystem = {
       item.state = "solved";
       if (item.sprite) item.sprite.destroy();
       if (item.halo) item.halo.destroy();
-      Sfx.play(scene, "cache_open", 0.78);
+      Sfx.play(scene, "key_pickup", 0.96);
       ActivitySystem.showToast(scene, item.name, "", 2200);
       return true;
     }
@@ -500,7 +501,7 @@ const ActivitySystem = {
 
     if (item.kind === "gate" || item.kind === "shortcut") {
       if (item.state === "idle" && item.keyFlag) {
-        Sfx.play(scene, "parry_fail", 0.45, { cooldownMs: 180 });
+        Sfx.play(scene, "gate_locked_rattle", 0.82, { cooldownMs: 220 });
         ActivitySystem.showToast(scene, ActivitySystem.promptForItem(item), "", 2200);
       }
       return true;

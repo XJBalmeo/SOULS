@@ -219,8 +219,9 @@ const UI = {
     const texts = items.map((item, i) => {
       const t = UI.text(scene, x, y + i * spacing, "", size).setInteractive({ useHandCursor: true });
       t.on("pointerover", () => {
-        if (!pointerMoved) return;
+        if (!pointerMoved || i === index) return;
         index = i;
+        Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
         render();
       });
       t.on("pointerdown", () => activate(i));
@@ -249,7 +250,8 @@ const UI = {
         t.x = x;
         scene.tweens.add({ targets: t, x: x + 6, duration: 40, yoyo: true, repeat: 2 });
       } else if (item.onSelect) {
-        Sfx.play(scene, "ui_confirm", 0.55, { cooldownMs: 80 });
+        const sfxKey = item.sfx !== undefined ? item.sfx : "ui_confirm";
+        if (sfxKey) Sfx.play(scene, sfxKey, 0.58, { cooldownMs: 80 });
         item.onSelect();
       }
       if (scene.sys.isActive()) render();
@@ -293,7 +295,10 @@ const UI = {
         case "Escape":
         case "Backspace":
         case "KeyP":
-          if (!event.repeat && onBack) onBack();
+          if (!event.repeat && onBack) {
+            Sfx.play(scene, "ui_back", 0.55, { cooldownMs: 80 });
+            onBack();
+          }
           break;
       }
     });
@@ -315,6 +320,7 @@ class BootScene extends Phaser.Scene {
   }
   preload() {
     if (typeof Sfx !== "undefined") Sfx.preload(this);
+    if (!this.cache.audio.exists("music_menu")) this.load.audio("music_menu", "SPRITES/AUDIO/MENU_THEME.ogg");
   }
   create() {
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
@@ -362,6 +368,7 @@ class MenuScene extends Phaser.Scene {
     this.input.enabled = true;
     this.input.keyboard.enabled = true;
     this.sound.volume = SoulsSettings.load().masterVolume;
+    if (typeof AudioDirector !== "undefined") AudioDirector.playMenu(this);
 
     // 640x360, built from the cathedral of room 6 (tools/art/ui_theme_art.py).
     this.add.image(0, 0, "menu_bg").setOrigin(0).setScale(2);
@@ -399,8 +406,8 @@ class MenuScene extends Phaser.Scene {
       unavailable: "Saving is unavailable in this browser.",
     }[save.status];
     this.menu = UI.menu(this, width / 2, 360, [
-      { label: "New Game", onSelect: () => this.newGame(save.status) },
-      { label: "Continue", disabled: save.status !== "ok", hint: continueHint, onSelect: () => this.enterGame("continue") },
+      { label: "New Game", sfx: save.status === "ok" || save.status === "corrupt" ? "ui_confirm" : null, onSelect: () => this.newGame(save.status) },
+      { label: "Continue", disabled: save.status !== "ok", sfx: null, hint: continueHint, onSelect: () => this.enterGame("continue") },
       { label: "Settings", onSelect: () => UI.openSettings(this) },
       { label: "Credits", onSelect: () => this.scene.start("CreditsScene") },
     ]);
@@ -439,6 +446,8 @@ class MenuScene extends Phaser.Scene {
     // Lock the menu so no other item can be chosen mid-transition.
     this.input.enabled = false;
     this.input.keyboard.enabled = false;
+    Sfx.play(this, "ui_start", 0.85);
+    if (typeof AudioDirector !== "undefined") AudioDirector.fadeOutMenu(this, 1600);
     // Requested now, while the key press/click still counts as a user gesture.
     UI.enterFullscreen();
     const { width, height } = this.scale;
@@ -448,6 +457,7 @@ class MenuScene extends Phaser.Scene {
         .setScale(width / 512, height / 288).setDepth(100).play("menu_beam");
       this.menuBeam.once("animationcomplete", () => {
         this.menuBeam.setVisible(false);
+        Sfx.play(this, "ui_title_slice", 0.9);
         this.title.play("title_start");
         this.title.once("animationcomplete", () => {
           this.time.delayedCall(TITLE_CONFIG.lastFrameHoldMs, () => this.scene.start("GameScene"));
@@ -481,9 +491,10 @@ class ConfirmScene extends Phaser.Scene {
       width / 2,
       380,
       [
-        { label: "Cancel", onSelect: close },
+        { label: "Cancel", sfx: "ui_back", onSelect: close },
         {
           label: confirmLabel,
+          sfx: null,
           onSelect: () => {
             close();
             onConfirm();
@@ -591,7 +602,7 @@ class SettingsScene extends Phaser.Scene {
         volume("masterVolume", "Master Volume", "← → to adjust."),
         volume("musicVolume", "Music Volume", "Saved now; music is added in a later build."),
         volume("sfxVolume", "Effects Volume", "Enemy and Parry Death sounds. Menu sounds come later."),
-        { label: "Back", onSelect: () => this.back() },
+        { label: "Back", sfx: "ui_back", onSelect: () => this.back() },
       ],
       { spacing: 50, size: 28, onBack: () => this.back() },
     );
@@ -632,7 +643,7 @@ class CreditsScene extends Phaser.Scene {
         "Full credits roster to be confirmed by the owner.",
       22,
     );
-    UI.menu(this, width / 2, 520, [{ label: "Back", onSelect: () => this.back() }], {
+    UI.menu(this, width / 2, 520, [{ label: "Back", sfx: "ui_back", onSelect: () => this.back() }], {
       onBack: () => this.back(),
     });
   }

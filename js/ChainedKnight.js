@@ -260,6 +260,7 @@ const ChainedKnight = {
     spr.setData("state", "spawn");
     ChainedKnight.face(mb, scene.player.x < spr.x ? -1 : 1);
     ChainedKnight.setClip(mb, "spawn", 0);
+    Sfx.play(scene, "ck_fall_whoosh", 0.88);
   },
 
   // MinibossSystem.startWindup (tests, dev tools): begin the throw now.
@@ -276,7 +277,7 @@ const ChainedKnight = {
     mb.sprite.setData("state", "windup");
     mb.sprite.setVelocityX(0);
     ChainedKnight.log(mb, "throwStart", time);
-    Sfx.play(scene, "reaper_telegraph", 0.7);
+    Sfx.enemy(scene, mb.sprite, "ck_throw_windup", 0.88);
   },
 
   release(scene, mb, time) {
@@ -313,7 +314,7 @@ const ChainedKnight = {
     k.pullAt = time + B.pullGapMs;
     k.dashAt = k.pullAt + B.pullTelegraphMs;
     ChainedKnight.log(mb, "release", time);
-    Sfx.play(scene, "sword_whoosh", 1);
+    Sfx.enemy(scene, mb.sprite, "ck_sword_throw", 0.96);
   },
 
   hurt(scene, mb, damage, dir) {
@@ -356,7 +357,7 @@ const ChainedKnight = {
         k.swordStuck = true;
         k.stuckAt = time;
         ChainedKnight.log(mb, "stick", time);
-        Sfx.play(scene, "body_thud", 0.9);
+        Sfx.play(scene, "ck_sword_impact", 0.95);
         sw.setVisible(false);
         k.stuck.setFlipX(d < 0).setOrigin(d < 0 ? 1 - 22 / 132 : 22 / 132, 30 / 61).setVisible(true).setAlpha(1);
         k.stuckT0 = time;
@@ -675,8 +676,7 @@ const ChainedKnight = {
         spr.body.enable = true;
         ChainedKnight.placeBody(spr, spr.x, mb.floorY);
         scene.shakeCamera(260, 0.006);
-        Sfx.play(scene, "body_thud", 1);
-        Sfx.play(scene, "land_stone", 0.9);
+        Sfx.play(scene, "ck_land_slam", 1);
         ChainedKnight.log(mb, "land", time);
       }
       // frames 2..15 play once; the sprite is NOT moved during frames 11-14 (the sheet steps the feet itself)
@@ -708,9 +708,13 @@ const ChainedKnight = {
       }
       const room = k.dir < 0 ? spr.x - mb.minX : mb.maxX - spr.x;
       if (Math.abs(dx) > B.stopDistance && room > B.endMargin) {
-        if (!k.walking) { k.walking = true; k.clipT0 = time; }
+        if (!k.walking) { k.walking = true; k.clipT0 = time; k.lastStepFrame = -1; }
         spr.setVelocityX(k.dir * B.walkSpeed * spr.scaleX);
-        ChainedKnight.setClip(mb, "walk", time - k.clipT0);
+        const wf = ChainedKnight.setClip(mb, "walk", time - k.clipT0);
+        if ((wf === 3 || wf === 9) && k.lastStepFrame !== wf) {
+          k.lastStepFrame = wf;
+          Sfx.enemy(scene, spr, "ck_chain_step", 0.68);
+        }
       } else {
         if (k.walking) { k.walking = false; k.clipT0 = time; }
         spr.setVelocityX(0);
@@ -752,7 +756,7 @@ const ChainedKnight = {
         k.tautDone = true;
         k.chainMode = "pull";
         k.chainT0 = k.t1 + B.pullTelegraphMs - B.chainTautMs;
-        Sfx.play(scene, "mechanism_click", 0.9);
+        Sfx.enemy(scene, spr, "ck_chain_taut", 0.92);
       }
       if (!k.dashed && e >= B.pullTelegraphMs) {
         k.dashed = true;
@@ -765,7 +769,7 @@ const ChainedKnight = {
         k.trailT0 = time;
         k.trailLast = time;
         k.trailTail = spr.x + k.dir * B.trailHeadX * spr.scaleX;
-        Sfx.play(scene, "lunge_whoosh", 1);
+        Sfx.enemy(scene, spr, "ck_chain_dash", 0.96);
       }
       if (k.dashed && !k.caught) {
         const de = time - k.dashAt;
@@ -789,7 +793,7 @@ const ChainedKnight = {
         k.trailT0 = k.trailT0 || time;
         k.trailLast = time;
         ChainedKnight.log(mb, "catch", time);
-        Sfx.play(scene, "land_stone", 0.8);
+        Sfx.enemy(scene, spr, "ck_sword_catch", 0.92);
       }
       if (e >= B.pullTotalMs) {
         k.phase = "recover";
@@ -840,7 +844,7 @@ const ChainedKnight = {
     spr.setData("state", "attack");
     spr.setVelocityX(0);
     ChainedKnight.log(mb, "jumpStart", time);
-    Sfx.play(scene, "reaper_telegraph", 0.7);
+    Sfx.enemy(scene, mb.sprite, "ck_throw_windup", 0.85);
   },
 
   // JUMP sheet frame for an elapsed time. Frames 0-4 telegraph, 5-7 rise, 8 apex, 9-10 start of the fall, 11 fast fall,
@@ -874,7 +878,7 @@ const ChainedKnight = {
       spr.body.enable = true;
       spr.body.allowGravity = false;
       ChainedKnight.log(mb, "jumpLaunch", time);
-      Sfx.play(scene, "lunge_whoosh", 1);
+      Sfx.enemy(scene, spr, "ck_fall_whoosh", 0.92);
     }
     if (k.jumpLaunched && !k.jumpLanded) {
       // The camera keeps following the hero during the flight, so the apex is read from the live view every tick.
@@ -893,8 +897,7 @@ const ChainedKnight = {
         ChainedKnight.placeBody(spr, k.jumpToX, mb.floorY);
         spr.body.allowGravity = true;
         scene.shakeCamera(260, 0.006);
-        Sfx.play(scene, "body_thud", 1);
-        Sfx.play(scene, "land_stone", 0.9);
+        Sfx.play(scene, "ck_land_slam", 1);
         ChainedKnight.log(mb, "jumpLand", time);
         ChainedKnight.spawnWaves(scene, mb, spr.x, time);
       }
@@ -931,5 +934,6 @@ const ChainedKnight = {
     spr.setTexture("ck_death", 0);
     spr.setVisible(true);
     if (spr.y > mb.floorY) spr.y = mb.floorY;
+    Sfx.play(scene, "ck_defeat_collapse", 0.94);
   },
 };

@@ -203,6 +203,8 @@ const AreaArt = (() => {
       if (!seen.length) return wait(3000, 8000);
       last = Phaser.Utils.Array.GetRandom(kinds.filter((key) => key !== last || kinds.length === 1));
       spew.setX(x + Phaser.Utils.Array.GetRandom(seen)).setFlipX(Math.random() < 0.5).setVisible(true).play(last);
+      const sfxKey = SPEW_KINDS.find(([plane]) => last === roomKey(roomId, plane))?.[0];
+      if (sfxKey && typeof Sfx !== "undefined") Sfx.play(scene, sfxKey, 0.52);
     });
     spew.on("animationcomplete", () => {
       spew.setVisible(false);

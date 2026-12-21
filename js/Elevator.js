@@ -220,6 +220,10 @@ const ElevatorShaft = {
           // Dust where the ride starts, after the dip hold; it stays there.
           scene.add.sprite(x0 + w / 2, this.y + 24, "elev_dust").setOrigin(0.5, 1).setDepth(8)
             .play("elev_dust").once("animationcomplete", (_a, _f, spr) => spr.destroy());
+          if (this.inside) {
+            Sfx.play(scene, "elev_start_clunk", 0.88);
+            Sfx.loop(scene, "elev_winch_loop", 0.78);
+          }
           scene.events.emit("elevatorstart", this);
         }
       },
@@ -281,6 +285,8 @@ const ElevatorShaft = {
       lift.place(lift.y + Math.sign(lift.target - lift.y) * move);
       if (move >= left) {
         lift.moving = false;
+        Sfx.stop(scene, "elev_winch_loop");
+        Sfx.play(scene, "elev_arrive_thud", 0.88);
         rememberRest(lift.target);
       }
       if (riding) carry();
@@ -321,7 +327,11 @@ const ElevatorShaft = {
       }
       lift.inside = inside;
       chains.forEach((c) => c.sprite.setVisible(inside));
-      if (!inside) return;
+      if (!inside) {
+        Sfx.stop(scene, "elev_winch_loop");
+        return;
+      }
+      if (lift.moving) Sfx.loop(scene, "elev_winch_loop", 0.78);
       layChains();
       swing(delta);
       serveCalls();
@@ -331,7 +341,7 @@ const ElevatorShaft = {
         lift.armed = false;
         lift.dipTo = lift.y === bottom ? top : bottom;
         lift.dipT = 0;
-        Sfx.play(scene, "gate_locked", 0.72);
+        Sfx.play(scene, "elev_plate_dip", 0.85);
       }
       // Never stranded: each landing's lever calls it to that floor.
       const hit = scene.attackHitbox;
@@ -342,7 +352,7 @@ const ElevatorShaft = {
       if (lever.called || here(lever)) return;
       lever.called = true;
       drawLever(lever);
-      Sfx.play(scene, "gate_locked", 0.72);
+      Sfx.play(scene, "elev_lever_clang", 0.88);
       serveCalls();
     };
     const world = scene.physics.world; // gone from scene.physics by shutdown
@@ -350,6 +360,7 @@ const ElevatorShaft = {
     scene.events.on("postupdate", update);
     camera.on("followupdate", layChains); // after the camera has moved, so the chains do not lag it
     scene.events.once("shutdown", () => {
+      Sfx.stop(scene, "elev_winch_loop");
       world.off("worldstep", step);
       scene.events.off("postupdate", update);
       camera.off("followupdate", layChains);

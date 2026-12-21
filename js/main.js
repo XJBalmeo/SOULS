@@ -47,6 +47,7 @@ const setupFullscreenOverlay = () => {
   };
 
   overlay.addEventListener("click", () => {
+    if (game.sound && game.sound.locked) game.sound.unlock();
     UI.enterFullscreen().then((ok) => {
       if (ok && game.scene.isPaused("GameScene") && !pauseMenuOpen()) game.scene.resume("GameScene");
     });

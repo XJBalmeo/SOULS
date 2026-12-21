@@ -592,10 +592,7 @@ class GameScene extends Phaser.Scene {
     this.interactQueued = false;
     this.lastFootstepAt = 0;
     this.footstepToggle = 0;
-    if (typeof AudioDirector !== "undefined") {
-      AudioDirector.unduck();
-      AudioDirector.playMusic(this, "music_famine_explore");
-    }
+    if (typeof AudioDirector !== "undefined") AudioDirector.start(this);
     const onPause = () => {
       this.clearHitstop();
       this.clearInputBuffers();
@@ -1465,6 +1462,7 @@ class GameScene extends Phaser.Scene {
     this.applyWingCameraBounds(this.currentWing);
     this.cameras.main.centerOn(dst.x, dst.floorY - 40);
     this.updateRoomEntryCheckpoint();
+    if (typeof Sfx !== "undefined") Sfx.play(this, "portal_enter", 0.78);
     this.isPortalTransitioning = true;
     this.time.delayedCall(180, () => { this.isPortalTransitioning = false; });
   }
@@ -1503,8 +1501,9 @@ class GameScene extends Phaser.Scene {
     }
     const prevRoomId = this.currentRoomEntry ? this.currentRoomEntry.roomId : null;
     this.currentRoomEntry = activeEntry;
-    if (typeof WorldMapHUD !== "undefined" && prevRoomId !== activeEntry.roomId) {
-      WorldMapHUD.onRoomChanged(this, activeEntry);
+    if (prevRoomId !== activeEntry.roomId) {
+      if (typeof WorldMapHUD !== "undefined") WorldMapHUD.onRoomChanged(this, activeEntry);
+      if (typeof AudioDirector !== "undefined") AudioDirector.enter(this);
     }
     // On the 7-room map only the shrines (rooms 0 and 5) are respawn points.
     if (activeEntry.roomIndex === 0 || this.isMap7) return;

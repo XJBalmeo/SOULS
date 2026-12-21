@@ -318,6 +318,13 @@ const MinibossSystem = {
       }
     }
     if (mb.wall) ArenaWall.lower(scene, mb.wall);
+    if (typeof AudioDirector !== "undefined") {
+      AudioDirector.score(scene, null, 1100, "exp");
+      if (mb.arenaId === "threshing_barn") AudioDirector.sting(scene, "knight_conquered", 0.78);
+      scene.time.delayedCall(2600, () => {
+        if (scene.sys?.isActive() && AudioDirector.room === 2) AudioDirector.score(scene, "explore", 1800, "power");
+      });
+    }
     if (mb.arenaId === "threshing_barn") WorldMapHUD.showConquered(scene, "knight_conquered");
     if (typeof ActivitySystem !== "undefined") {
       ActivitySystem.unlockArena(scene, mb.arenaId);
@@ -360,6 +367,9 @@ const MinibossSystem = {
           mb.nextAttackAt = time + 650;
           if (typeof ActivitySystem !== "undefined") {
             ActivitySystem.lockArena(scene, mb.arenaId, mb.lockBounds);
+          }
+          if (typeof AudioDirector !== "undefined") {
+            AudioDirector.score(scene, "miniboss", 1100, "power");
           }
         } else {
           continue;

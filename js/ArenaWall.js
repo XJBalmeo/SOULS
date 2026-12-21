@@ -109,7 +109,8 @@ const ArenaWall = (() => {
     wall.state = state;
     wall.ms = 0;
     wall.next = 1;
-    Sfx.play(scene, state === "rising" ? "arena_lock" : "gate_release", 0.75);
+    Sfx.play(scene, state === "rising" ? "arena_lock" : "gate_release", 0.82);
+    Sfx.loop(scene, "trap_wall_grind", 0.74);
     burst(scene, wall, false);
   }
 
@@ -120,6 +121,7 @@ const ArenaWall = (() => {
   }
 
   function remove(scene, wall) {
+    Sfx.stop(scene, "trap_wall_grind");
     if (wall.block) scene.ground.remove(wall.block, true, true);
     for (const obj of [wall.sprite, wall.rubble, ...(wall.particles || [])]) if (obj) obj.destroy();
     wall.block = wall.sprite = wall.rubble = null;
@@ -149,7 +151,10 @@ const ArenaWall = (() => {
     const keys = wall.state === "rising" ? RISE : SINK;
     wall.ms += delta;
     while (wall.next < keys.length && wall.ms >= keys[wall.next][0]) {
-      if (Math.abs(keys[wall.next][1] - keys[wall.next - 1][1]) >= JOLT) burst(scene, wall, false);
+      if (Math.abs(keys[wall.next][1] - keys[wall.next - 1][1]) >= JOLT) {
+        burst(scene, wall, false);
+        Sfx.play(scene, "trap_wall_jolt", 0.86);
+      }
       wall.next++;
     }
     const done = wall.ms >= keys[keys.length - 1][0];
@@ -165,6 +170,8 @@ const ArenaWall = (() => {
       if (p.velocity.x < 0) p.velocity.x = 0;
     }
     if (!done) return;
+    Sfx.stop(scene, "trap_wall_grind");
+    Sfx.play(scene, "trap_wall_settle", 0.92);
     if (wall.state === "sinking") {
       burst(scene, wall, false);
       scene.ground.remove(wall.block, true, true);

@@ -27,6 +27,7 @@ const animMs = (scene, key) => scene.anims.get(key).frames.reduce((a, f) => a + 
 const framesAt = (frames, duration) => frames.map((f) => ({ ...f, duration }));
 
 const CULL_MARGIN_PX = 128;
+const SHRINE_COOLDOWN_MS = 3000;
 
 function cullOffscreen(scene) {
   const cam = scene.cameras.main;
@@ -174,6 +175,7 @@ class GameScene extends Phaser.Scene {
     this.load.image("knight_conquered", "SPRITES/UI/KNIGHT_CONQUERED.png");
     this.load.image("lord_conquered", "SPRITES/UI/LORD_CONQUERED.png");
     this.load.image("shrine_lit", "SPRITES/UI_TEXT/SHRINE_LIT.png");
+    Controls.preload(this);
     UITheme.loadingScreen(this);
   }
   create(data = {}) {
@@ -206,6 +208,7 @@ class GameScene extends Phaser.Scene {
     this.vaultEnd = null;
     this.vaultGraceUntil = 0;
     this.isDead = false;
+    this.shrineCooldown = 0;
     this.devGodMode = false;
     this.devInfiniteStamina = false;
     this.deathDim = null;
@@ -498,15 +501,14 @@ class GameScene extends Phaser.Scene {
     this.spawnCommonEnemies();
     if (typeof MinibossSystem !== "undefined") MinibossSystem.setup(this);
     if (typeof HollowKingBoss !== "undefined") HollowKingBoss.setup(this);
+    this.keys = Controls.attach(this);
     this.parryDeath = new ParryDeathEncounter(this);
     Guard.setup(this);
     this.setHitboxDebug(new URLSearchParams(window.location.search).get("hitbox") === "1");
     this.input.keyboard.on("keydown-F3", (e) => { e.preventDefault && e.preventDefault(); this.setHitboxDebug(!this.hitboxDebugOn); });
-    const openPause = (event) => {
+    this.keys.pause.on("down", (key, event) => {
       if (!event.repeat) this.requestPause();
-    };
-    this.input.keyboard.on("keydown-P", openPause);
-    this.input.keyboard.on("keydown-ESC", openPause);
+    });
     if (DEBUG_CONFIG.instantDeathKey) {
       this.input.keyboard.on("keydown-O", (event) => {
         if (!event.repeat) this.debugInstantDeath();
@@ -529,14 +531,11 @@ class GameScene extends Phaser.Scene {
       if (typeof HollowKingBoss !== "undefined") HollowKingBoss.cleanup(this);
       if (typeof FamineRedesign !== "undefined") FamineRedesign.cleanup(this);
     });
-    this.ignorePointerUntilUp = true;
-    this.mousePressed = false;
+    this.attackQueued = false;
     this.comboQueued = false;
-    const onAttackClick = (pointer) => {
-      if (pointer.leftButtonDown() && !this.ignorePointerUntilUp) this.mousePressed = true;
-    };
-    this.input.on("pointerdown", onAttackClick);
-    this.events.once("shutdown", () => this.input.off("pointerdown", onAttackClick));
+    this.keys.attack.on("down", (key, event) => {
+      if (!event.repeat) this.attackQueued = true;
+    });
     this.pauseRequested = false;
     this.hitstopRemaining = 0;
     this.isInHitstop = false;
@@ -558,7 +557,6 @@ class GameScene extends Phaser.Scene {
       this.pauseRequested = false;
       this.interactQueued = false;
       this.input.keyboard.resetKeys();
-      this.ignorePointerUntilUp = true;
       this.clearInputBuffers();
       if (typeof AudioDirector !== "undefined") AudioDirector.resumeMusic();
     };
@@ -568,30 +566,8 @@ class GameScene extends Phaser.Scene {
       this.events.off("pause", onPause);
       this.events.off("resume", onResume);
     });
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys({
-      w: Phaser.Input.Keyboard.KeyCodes.W,
-      a: Phaser.Input.Keyboard.KeyCodes.A,
-      s: Phaser.Input.Keyboard.KeyCodes.S,
-      d: Phaser.Input.Keyboard.KeyCodes.D,
-      space: Phaser.Input.Keyboard.KeyCodes.SPACE,
-      attack: Phaser.Input.Keyboard.KeyCodes.Z,
-      attackAlt: Phaser.Input.Keyboard.KeyCodes.K,
-      guardAlt: Phaser.Input.Keyboard.KeyCodes.J,
-      roll: Phaser.Input.Keyboard.KeyCodes.X,
-      shift: Phaser.Input.Keyboard.KeyCodes.SHIFT,
-      interact: Phaser.Input.Keyboard.KeyCodes.E,
-    });
-    const onInteractKey = (ev) => {
-      if (ev.repeat) return;
-      this.interactQueued = true;
-      this.interactFromW = ev.keyCode === Phaser.Input.Keyboard.KeyCodes.W;
-    };
-    this.input.keyboard.on("keydown-E", onInteractKey);
-    this.input.keyboard.on("keydown-W", onInteractKey);
-    this.events.once("shutdown", () => {
-      this.input.keyboard.off("keydown-E", onInteractKey);
-      this.input.keyboard.off("keydown-W", onInteractKey);
+    this.keys.interact.on("down", (key, event) => {
+      if (!event.repeat) this.interactQueued = true;
     });
     this.isAttacking = false;
     this.isRolling = false;
@@ -1245,13 +1221,14 @@ class GameScene extends Phaser.Scene {
       };
     });
   }
-  updateShrines(wantsInteract) {
+  updateShrines(wantsInteract, delta) {
+    this.shrineCooldown = Math.max(0, this.shrineCooldown - delta);
     const body = this.player && this.player.body;
     const blocked = !body || this.isDead || this.isSpawning || this.isPortalTransitioning ||
       (this.parryDeath && this.parryDeath.isActive());
     const cp = !blocked && (this.checkpoints || []).find((c) =>
       Math.abs(body.center.x - c.x) <= 24 && body.bottom >= c.floorY - 40 && body.bottom <= c.floorY + 8);
-    if (!cp) {
+    if (!cp || this.shrineCooldown > 0) {
       if (this.shrinePrompt && this.shrinePrompt.scene) this.shrinePrompt.setVisible(false);
       return false;
     }
@@ -1264,6 +1241,7 @@ class GameScene extends Phaser.Scene {
     this.shrinePrompt.setPosition(cp.x, cp.floorY - 72).setVisible(true);
     if (!wantsInteract) return false;
     this.shrinePrompt.setVisible(false);
+    this.shrineCooldown = SHRINE_COOLDOWN_MS;
     if (cp.lit) this.activateCheckpoint(cp);
     else this.lightShrine(cp);
     return true;
@@ -1349,7 +1327,7 @@ class GameScene extends Phaser.Scene {
   }
   getPortalPromptTexture(text) {
     const key = "portal_prompt_" + text;
-    return UITheme.cardKey(this, key, { title: text, minWidth: 60, maxWidth: 420 });
+    return UITheme.promptKey(this, key, text);
   }
   updateBranchPortals(wantsActivate) {
     this.activePortal = null;
@@ -1393,6 +1371,7 @@ class GameScene extends Phaser.Scene {
     this.applyWingCameraBounds(this.currentWing);
     this.cameras.main.centerOn(dst.x, dst.floorY - 40);
     this.updateRoomEntryCheckpoint();
+    if (typeof AreaArt !== "undefined") AreaArt.snap(this);
     if (typeof Sfx !== "undefined") Sfx.play(this, "portal_enter", 0.78);
     this.isPortalTransitioning = true;
     this.time.delayedCall(180, () => { this.isPortalTransitioning = false; });
@@ -1561,15 +1540,14 @@ class GameScene extends Phaser.Scene {
     this.clearVaultAnimWait();
     if (this.player && this.player.anims && this.player.anims.isPaused) this.player.anims.resume();
   }
-  cancelVaultOnInput(time, mouseAttack) {
+  cancelVaultOnInput(time) {
     const k = this.keys;
-    const c = this.cursors;
     const now = {
-      left: k.a.isDown || c.left.isDown,
-      right: k.d.isDown || c.right.isDown,
-      up: k.w.isDown || c.up.isDown,
-      down: k.s.isDown || c.down.isDown,
-      guard: this.input.activePointer.rightButtonDown() || this.keys.guardAlt.isDown,
+      left: k.left.isDown,
+      right: k.right.isDown,
+      up: k.up.isDown,
+      down: k.down.isDown,
+      guard: k.guard.isDown,
     };
     const was = this.vaultKeys || now;
     this.vaultKeys = now;
@@ -1581,7 +1559,7 @@ class GameScene extends Phaser.Scene {
     const jump = time <= this.jumpBufferedUntil;
     const roll = time <= this.rollBufferedUntil && stamina >= this.STAMINA_COST_ROLL;
     const attack = stamina >= this.STAMINA_COST_ATTACK &&
-      (k.attack.isDown || (mouseAttack && !this.ignorePointerUntilUp) || time <= this.attackBufferedUntil);
+      (k.attack.isDown || time <= this.attackBufferedUntil);
     const reverse = pressed(goingDown ? "up" : "down");
     if (!(jump || roll || attack || reverse || pressed("left") || pressed("right") || pressed("guard"))) return;
 
@@ -1653,7 +1631,7 @@ class GameScene extends Phaser.Scene {
     this.jumpBufferedUntil = -Infinity;
     this.attackBufferedUntil = -Infinity;
     this.rollBufferedUntil = -Infinity;
-    this.mousePressed = false;
+    this.attackQueued = false;
     this.comboQueued = false;
   }
   startSwing(key) {
@@ -1777,6 +1755,7 @@ class GameScene extends Phaser.Scene {
     this.clearInputBuffers();
     if (typeof AudioDirector !== "undefined") AudioDirector.duck(0.2);
     this.isDead = true;
+    this.shrineCooldown = 0;
     SaveManager.clearSlain();
     this.isAttacking = false;
     this.isRolling = false;
@@ -2099,36 +2078,28 @@ class GameScene extends Phaser.Scene {
       else return;
     }
     const releaseInput = Guard.lockInput(this);
-    const mouseAttack = !releaseInput && this.input.activePointer.leftButtonDown();
-    if (!mouseAttack) this.ignorePointerUntilUp = false;
-    if (Phaser.Input.Keyboard.JustDown(this.keys.space)) {
+    if (Phaser.Input.Keyboard.JustDown(this.keys.jump)) {
       this.jumpBufferedUntil = time + FEEL_CONFIG.jumpBufferMs;
     }
-    const keyPressed = Phaser.Input.Keyboard.JustDown(this.keys.attack) || Phaser.Input.Keyboard.JustDown(this.keys.attackAlt);
-    const attackPressed = keyPressed || this.mousePressed;
-    this.mousePressed = false;
-    if (keyPressed || (mouseAttack && !this.ignorePointerUntilUp)) {
+    const attackPressed = this.attackQueued;
+    this.attackQueued = false;
+    if (attackPressed) {
       this.attackBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
     }
     if (attackPressed && this.isAttacking) this.comboQueued = true;
-    if (
-      Phaser.Input.Keyboard.JustDown(this.keys.roll) ||
-      Phaser.Input.Keyboard.JustDown(this.keys.shift)
-    ) {
+    if (Phaser.Input.Keyboard.JustDown(this.keys.roll)) {
       this.rollBufferedUntil = time + FEEL_CONFIG.actionBufferMs;
     }
-    this.cancelVaultOnInput(time, mouseAttack);
+    this.cancelVaultOnInput(time);
     if (
-      (this.keys.attack.isDown || this.keys.attackAlt.isDown ||
-        (mouseAttack && !this.ignorePointerUntilUp) ||
-        time <= this.attackBufferedUntil) &&
+      (this.keys.attack.isDown || time <= this.attackBufferedUntil) &&
       !Guard.isGuarding(this) &&
       !this.isAttacking &&
       !this.isRolling
     ) {
       this.startSwing("attack");
     }
-    const attackHeld = this.keys.attack.isDown || this.keys.attackAlt.isDown || (mouseAttack && !this.ignorePointerUntilUp);
+    const attackHeld = this.keys.attack.isDown;
     if (this.isAttacking && !this.player.anims.isPlaying && (this.comboQueued || attackHeld)) {
       const next = this.player.anims.currentAnim?.key === "attack" ? "attack2" : "attack";
       if (!this.startSwing(next)) this.comboQueued = false;
@@ -2157,10 +2128,8 @@ class GameScene extends Phaser.Scene {
     if (this.isRolling) {
       const rollCfg = this.heroConfig.roll;
       const isHoldingHorizontal =
-        this.keys.a.isDown ||
-        this.keys.d.isDown ||
-        this.cursors.left.isDown ||
-        this.cursors.right.isDown;
+        this.keys.left.isDown ||
+        this.keys.right.isDown;
       const currentAnim = this.player.anims.currentAnim;
       const currentFrame = this.player.anims.currentFrame;
 
@@ -2219,8 +2188,8 @@ class GameScene extends Phaser.Scene {
       this.lastOnGroundAt = time;
     }
     this.wasOnGround = onGround;
-    const isDown = this.cursors.down.isDown || this.keys.s.isDown;
-    const isUp = this.cursors.up.isDown || this.keys.w.isDown;
+    const isDown = this.keys.down.isDown;
+    const isUp = this.keys.up.isDown;
     const jumpPressed = time <= this.jumpBufferedUntil;
 
     let touchingRope = false;
@@ -2454,9 +2423,9 @@ class GameScene extends Phaser.Scene {
       this.player.body.allowGravity = false;
       this.player.setVelocityX(0);
 
-      if (this.cursors.left.isDown || this.keys.a.isDown) {
+      if (this.keys.left.isDown) {
         this.player.setFlipX(true);
-      } else if (this.cursors.right.isDown || this.keys.d.isDown) {
+      } else if (this.keys.right.isDown) {
         this.player.setFlipX(false);
       }
 
@@ -2491,18 +2460,18 @@ class GameScene extends Phaser.Scene {
       } else if (guardState !== "none") {
         if (onGround) this.player.setVelocityX(0);
         if (guardState === "block") {
-          if (this.cursors.left.isDown || this.keys.a.isDown) this.player.setFlipX(true);
-          else if (this.cursors.right.isDown || this.keys.d.isDown) this.player.setFlipX(false);
+          if (this.keys.left.isDown) this.player.setFlipX(true);
+          else if (this.keys.right.isDown) this.player.setFlipX(false);
         }
       } else if (isCrouching) {
         this.player.setVelocityX(0);
-      } else if (this.cursors.left.isDown || this.keys.a.isDown) {
+      } else if (this.keys.left.isDown) {
         if (!this.isRolling && !this.isAttacking) this.player.setFlipX(true);
         if (!this.isAttacking && !this.isRolling) {
           this.player.setVelocityX(-speed);
           isMoving = true;
         }
-      } else if (this.cursors.right.isDown || this.keys.d.isDown) {
+      } else if (this.keys.right.isDown) {
         if (!this.isRolling && !this.isAttacking) this.player.setFlipX(false);
         if (!this.isAttacking && !this.isRolling) {
           this.player.setVelocityX(speed);
@@ -2638,19 +2607,15 @@ class GameScene extends Phaser.Scene {
     }
     BiomeAtmosphere.update(this, time, delta);
     const wantsInteract = !!this.interactQueued;
-    const interactFromW = wantsInteract && !!this.interactFromW;
-    this.interactFromW = false;
     this.interactQueued = false;
     const activityConsumedInteract =
       typeof ActivitySystem !== "undefined" ? ActivitySystem.update(this, time, wantsInteract) : false;
-    const shrineConsumedInteract = this.updateShrines(wantsInteract && !activityConsumedInteract);
+    const shrineConsumedInteract = this.updateShrines(wantsInteract && !activityConsumedInteract, delta);
     const wantsPortal =
       !isClimbing &&
       !activityConsumedInteract && !shrineConsumedInteract &&
-      ((wantsInteract && !interactFromW) ||
-        (!touchingRope &&
-          (Phaser.Input.Keyboard.JustDown(this.keys.w) ||
-            Phaser.Input.Keyboard.JustDown(this.cursors.up))));
+      (wantsInteract ||
+        (!touchingRope && Phaser.Input.Keyboard.JustDown(this.keys.up)));
     this.updateBranchPortals(wantsPortal);
     if (releaseInput) releaseInput();
     this.updateRoomEntryCheckpoint();

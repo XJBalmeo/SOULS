@@ -286,6 +286,7 @@ const MinibossSystem = {
 
   onDefeated(scene, mb) {
     if (mb.defeated) return;
+    if (typeof ImpactFrame !== "undefined") ImpactFrame.start(scene, mb);
     mb.defeated = true;
     mb.engaged = false;
     mb.state = "dead";

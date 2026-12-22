@@ -1,0 +1,538 @@
+{
+ "A": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 0,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "B": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 19,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "C": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 38,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "D": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 57,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "E": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 76,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "F": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 95,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "G": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 114,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "H": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 133,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "I": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 152,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "J": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 171,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "K": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 190,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "L": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 209,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "M": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 228,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "N": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 247,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "O": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 266,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "P": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 285,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "Q": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 304,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "R": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 323,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "S": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 342,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "T": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 361,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "U": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 380,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "V": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 399,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "W": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 418,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "X": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 437,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "Y": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 456,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "Z": {
+  "sheet": "KEYS_LETTERS.png",
+  "x": 475,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "0": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 0,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "1": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 19,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "2": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 38,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "3": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 57,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "4": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 76,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "5": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 95,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "6": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 114,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "7": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 133,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "8": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 152,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "9": {
+  "sheet": "KEYS_DIGITS.png",
+  "x": 171,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "UP": {
+  "sheet": "KEYS_ARROWS.png",
+  "x": 0,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "DOWN": {
+  "sheet": "KEYS_ARROWS.png",
+  "x": 19,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "LEFT": {
+  "sheet": "KEYS_ARROWS.png",
+  "x": 38,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "RIGHT": {
+  "sheet": "KEYS_ARROWS.png",
+  "x": 57,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "BACKTICK": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 0,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "MINUS": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 19,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "EQUALS": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 38,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "BRACKET_LEFT": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 57,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "BRACKET_RIGHT": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 76,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "BACKSLASH": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 95,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "SEMICOLON": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 114,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "QUOTE": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 133,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "COMMA": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 152,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "PERIOD": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 171,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "SLASH": {
+  "sheet": "KEYS_PUNCT.png",
+  "x": 190,
+  "y": 0,
+  "w": 19,
+  "h": 19,
+  "frames": 4
+ },
+ "SPACE": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 0,
+  "y": 0,
+  "w": 57,
+  "h": 19,
+  "frames": 4
+ },
+ "SHIFT": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 57,
+  "y": 0,
+  "w": 37,
+  "h": 19,
+  "frames": 4
+ },
+ "CTRL": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 94,
+  "y": 0,
+  "w": 31,
+  "h": 19,
+  "frames": 4
+ },
+ "ALT": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 125,
+  "y": 0,
+  "w": 27,
+  "h": 19,
+  "frames": 4
+ },
+ "TAB": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 152,
+  "y": 0,
+  "w": 31,
+  "h": 19,
+  "frames": 4
+ },
+ "ENTER": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 183,
+  "y": 0,
+  "w": 39,
+  "h": 19,
+  "frames": 4
+ },
+ "ESC": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 222,
+  "y": 0,
+  "w": 28,
+  "h": 19,
+  "frames": 4
+ },
+ "CAPS": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 250,
+  "y": 0,
+  "w": 35,
+  "h": 19,
+  "frames": 4
+ },
+ "BACKSPACE": {
+  "sheet": "KEYS_WIDE.png",
+  "x": 285,
+  "y": 0,
+  "w": 64,
+  "h": 19,
+  "frames": 4
+ },
+ "MOUSE_LEFT": {
+  "sheet": "MOUSE.png",
+  "x": 0,
+  "y": 0,
+  "w": 15,
+  "h": 19,
+  "frames": 1
+ },
+ "MOUSE_RIGHT": {
+  "sheet": "MOUSE.png",
+  "x": 15,
+  "y": 0,
+  "w": 15,
+  "h": 19,
+  "frames": 1
+ },
+ "MOUSE_MIDDLE": {
+  "sheet": "MOUSE.png",
+  "x": 30,
+  "y": 0,
+  "w": 15,
+  "h": 19,
+  "frames": 1
+ },
+ "WHEEL_UP": {
+  "sheet": "MOUSE.png",
+  "x": 45,
+  "y": 0,
+  "w": 25,
+  "h": 19,
+  "frames": 1
+ },
+ "WHEEL_DOWN": {
+  "sheet": "MOUSE.png",
+  "x": 70,
+  "y": 0,
+  "w": 25,
+  "h": 19,
+  "frames": 1
+ },
+ "MOUSE_BACK": {
+  "sheet": "MOUSE.png",
+  "x": 95,
+  "y": 0,
+  "w": 25,
+  "h": 19,
+  "frames": 1
+ },
+ "MOUSE_FORWARD": {
+  "sheet": "MOUSE.png",
+  "x": 120,
+  "y": 0,
+  "w": 25,
+  "h": 19,
+  "frames": 1
+ }
+}

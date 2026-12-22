@@ -77,7 +77,7 @@ const CarrionCrow = {
           crow.setData("state", "recover");
         }
       },
-      (sprite, block) => !block.isPlatform && !block.isRope,
+      (sprite, block) => !block.isRope && (!block.isPlatform || crow.getData("hp") <= 0),
     );
 
     crow.setData({
@@ -159,6 +159,8 @@ const CarrionCrow = {
   onDamaged(scene, crow, hp, hitDir) {
     if (hp <= 0) {
       crow.setAngle(0);
+      crow.setVelocity(0, 0);
+      crow.body.allowGravity = true;
       return;
     }
     if (crow.getData("state") === "stunned") return;

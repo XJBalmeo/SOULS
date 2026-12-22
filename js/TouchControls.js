@@ -6,11 +6,7 @@ const TouchControls = (() => {
     stickUpDown: 0.55,
   };
   const ART = "SPRITES/UI_TOUCH/";
-  const KEYS = {
-    left: ["KeyA", 65], right: ["KeyD", 68], up: ["KeyW", 87], down: ["KeyS", 83],
-    jump: ["Space", 32], attack: ["KeyK", 75], parry: ["KeyJ", 74], roll: ["KeyX", 88],
-    interact: ["KeyE", 69], map: ["Tab", 9], menu: ["KeyP", 80],
-  };
+  const ACTION = { parry: "guard", menu: "pause" };
   const BUTTONS = [
     { key: "attack", art: "ATTACK", size: 44, right: 230, bottom: 150 },
     { key: "jump", art: "JUMP", size: 40, right: 90, bottom: 96 },
@@ -21,7 +17,7 @@ const TouchControls = (() => {
     { key: "map", art: "MAP", size: 28, right: 158, top: 62 },
   ];
   const STICK = { left: 144, bottom: 150, size: 64, knob: 30 };
-  const MENUS = ["PauseScene", "SettingsScene", "ConfirmScene", "DeathScene", "VictoryScene"];
+  const MENUS = ["PauseScene", "SettingsScene", "ControlsScene", "ConfirmScene", "DeathScene", "VictoryScene"];
 
   const down = new Map();
   const releasers = [];
@@ -32,7 +28,9 @@ const TouchControls = (() => {
   const reviewing = () => typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled();
 
   function send(type, name) {
-    const [code, keyCode] = KEYS[name];
+    const input = Controls.get()[ACTION[name] || name].key;
+    const code = Controls.domCode(input);
+    const keyCode = Controls.keyCode(input);
     const event = new KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true });
     Object.defineProperty(event, "keyCode", { get: () => keyCode });
     window.dispatchEvent(event);

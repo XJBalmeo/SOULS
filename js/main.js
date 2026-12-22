@@ -16,7 +16,7 @@ const config = {
       debug: true,
     },
   },
-  scene: [BootScene, MenuScene, GameScene, DeathScene, PauseScene, SettingsScene, ConfirmScene, CreditsScene, VictoryScene],
+  scene: [BootScene, MenuScene, GameScene, DeathScene, PauseScene, SettingsScene, ControlsScene, ConfirmScene, CreditsScene, VictoryScene],
 };
 const game = new Phaser.Game(config);
 TextureBudget.install(game);

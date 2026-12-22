@@ -87,7 +87,7 @@ const FAMINE_CUES = {
   ui_start: [0, 0, 0],
   ui_title_slice: [0, 0, 0],
   scythe_swing: [0, 0, 0],
-  parry_death_shatter: [0, 0, 0],
+  parry_death_shatter: [0, 0, 0], impact_boom: [0, 0, 0],
 };
 const ENEMY_TAKES = {
   rat_bite: 3, starved_rasp: 3, starved_lunge: 3, body_thud: 3,
@@ -109,7 +109,7 @@ const SFX_KEYS = [
   "enemy_hit", "footstep_0", "footstep_1",
   "player_hurt", "reaper_arrive", "parry_fail", "revive", "jump_whoosh", "roll_cloth", "block_thud",
   ...Object.entries(ENEMY_TAKES).flatMap(([k,n]) => Array.from({length:n-1}, (_,i) => k + "_" + (i+2))),
-  "crow_swoosh", "mechanism_click", "cache_open", "secret_reveal", "puzzle_solved",
+  "crow_swoosh", "impact_boom", "mechanism_click", "cache_open", "secret_reveal", "puzzle_solved",
   ...Object.keys(FAMINE_CUES).flatMap(k => k.startsWith("step_") ? [1,2,3].map(n => k + "_0" + n) : [k]),
 ];
 

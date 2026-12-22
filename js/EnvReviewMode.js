@@ -362,7 +362,7 @@ const EnvReviewMode = {
   },
 
   update(scene, delta) {
-    if (!this.isEnabled() || !scene.cursors) return;
+    if (!this.isEnabled() || !scene.keys) return;
     const template = (scene.reviewCameraRoom || scene.currentRoomEntry)?.template;
     if (template && template !== this._lastRoom) {
       const picker = document.getElementById("rev-room-select");
@@ -371,11 +371,11 @@ const EnvReviewMode = {
     }
     const cam = scene.cameras.main;
     if (this._state.freeCam && cam) {
-      const spd = ((scene.keys.shift.isDown ? 1240 : 550) / Math.max(0.5, cam.zoom)) * (delta / 1000);
-      if (scene.cursors.left.isDown || scene.keys.a.isDown) cam.scrollX -= spd;
-      if (scene.cursors.right.isDown || scene.keys.d.isDown) cam.scrollX += spd;
-      if (scene.cursors.up.isDown || scene.keys.w.isDown) cam.scrollY -= spd;
-      if (scene.cursors.down.isDown || scene.keys.s.isDown) cam.scrollY += spd;
+      const spd = ((scene.keys.roll.isDown ? 1240 : 550) / Math.max(0.5, cam.zoom)) * (delta / 1000);
+      if (scene.keys.left.isDown) cam.scrollX -= spd;
+      if (scene.keys.right.isDown) cam.scrollX += spd;
+      if (scene.keys.up.isDown) cam.scrollY -= spd;
+      if (scene.keys.down.isDown) cam.scrollY += spd;
       scene.reviewCameraRoom = this.cameraRoom(scene);
       if (scene.player && scene.player.body) {
         scene.player.setVelocity(0, 0);

@@ -11,12 +11,11 @@ const WorldMapHUD = {
     scene.announcementQueue = [];
     scene.mapPanel = null;
 
-    const tab = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     const update = () => {
       const busy = scene.isDead || scene.isSpawning || (scene.parryDeath && scene.parryDeath.isActive());
       if (!busy) this.recordVisit(scene, scene.currentRoomEntry);
       if (!busy && scene.currentRoomEntry) scene.mapHudState.areaName ??= scene.currentRoomEntry.displayName;
-      this.show(scene, tab.isDown && !busy);
+      this.show(scene, scene.keys.map.isDown && !busy);
     };
     const banner = (on) => scene.areaBanner && scene.areaBanner.scene && scene.areaBanner.setVisible(on);
     const hide = () => {

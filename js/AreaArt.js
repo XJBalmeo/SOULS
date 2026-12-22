@@ -665,6 +665,19 @@ const AreaArt = (() => {
     if (tiled) o.tilePositionX += x - vp.x;
   }
 
+  function snap(scene) {
+    const A = scene.areaArt;
+    if (!A) return;
+    const cam = scene.cameras.main;
+    if (cam.useBounds) {
+      cam.scrollX = cam.clampX(cam.scrollX);
+      cam.scrollY = cam.clampY(cam.scrollY);
+    }
+    cam.midPoint.set(cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2);
+    A.areas.forEach((area) => { area.started = false; });
+    update(scene, scene.time.now, 0);
+  }
+
   function update(scene, time, delta) {
     const A = scene.areaArt;
     if (!A) return;
@@ -805,5 +818,5 @@ const AreaArt = (() => {
     }
   }
 
-  return { preload, addAcid, openEnds, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, has };
+  return { preload, addAcid, openEnds, edgeFillTexture, edgeWestKey, queueRoom, planePath, coversRoom, areaOfTemplate, setup, update, snap, has };
 })();

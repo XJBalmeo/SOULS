@@ -251,6 +251,26 @@ const UITheme = {
     });
   },
 
+  KEY_MS: [600, 50, 220, 90],
+
+  promptKey(scene, key, title) {
+    if (TouchControls.active()) return this.cardKey(scene, key, { title, minWidth: 60, maxWidth: 420 });
+    const input = Controls.get().interact.key;
+    const cap = Controls.icon(scene, input, this.keyFrame(scene.time.now));
+    return this.texture(scene, key + "|" + cap.frame, this.lineWidth(title) + cap.w + 26, 14 + this.LINE, (ctx, w, h) => {
+      this.panel(ctx, 0, 0, w, h);
+      ctx.drawImage(scene.textures.get(cap.key).getSourceImage(), cap.x, cap.y, cap.w, cap.h, 8, 4, cap.w, cap.h);
+      this.line(ctx, title, cap.w + 14, 8);
+    });
+  },
+
+  keyFrame(now) {
+    let t = now % this.KEY_MS.reduce((a, b) => a + b);
+    let frame = 0;
+    while (t >= this.KEY_MS[frame]) t -= this.KEY_MS[frame++];
+    return frame;
+  },
+
   shadeKey(scene, w, h) {
     return this.texture(scene, "ui_shade_" + w + "x" + h, w, h, (ctx) => {
       ctx.fillStyle = this.C.void;

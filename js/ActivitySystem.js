@@ -340,8 +340,7 @@ const ActivitySystem = {
 
   getOrCreatePromptTexture(scene, text, borderHex = "#a8d672") {
     const key = "act_prompt_" + borderHex + "_" + text;
-    if (scene.textures.exists(key)) return key;
-    return UITheme.cardKey(scene, key, { title: text, minWidth: 60, maxWidth: 420 });
+    return UITheme.promptKey(scene, key, text);
   },
 
   showBanner(scene, title, lines) {

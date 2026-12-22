@@ -49,8 +49,7 @@ class ParryDeathEncounter {
     this.state = "IDLE";
     this.outcome = null;
     this.sounds = [];
-    this.onPointer = (pointer) => pointer.rightButtonDown() && this.handleParryPress();
-    this.onKeyParry = (ev) => { if (!ev.repeat) this.handleParryPress(); };
+    this.onKeyParry = (key, ev) => { if (!ev.repeat) this.handleParryPress(); };
     this.onPause = () => this.sounds.forEach((s) => s.isPlaying && s.pause());
     this.onResume = () => this.sounds.forEach((s) => s.isPaused && s.resume());
     scene.events.on("pause", this.onPause);
@@ -131,9 +130,7 @@ class ParryDeathEncounter {
     scene.playCollapse();
     this.snapToGround();
 
-    scene.input.on("pointerdown", this.onPointer);
-    scene.input.on("pointerdownoutside", this.onPointer);
-    scene.input.keyboard.on("keydown-J", this.onKeyParry);
+    scene.keys.guard.on("down", this.onKeyParry);
     scene.cameras.main.shake(180, 0.004);
     Sfx.play(scene, "player_hurt");
   }
@@ -241,9 +238,7 @@ class ParryDeathEncounter {
     this.outcome = outcome;
     this.failReason = reason || null;
     const scene = this.scene;
-    scene.input.off("pointerdown", this.onPointer);
-    scene.input.off("pointerdownoutside", this.onPointer);
-    scene.input.keyboard.off("keydown-J", this.onKeyParry);
+    scene.keys.guard.off("down", this.onKeyParry);
     if (outcome === "success") {
       this.track(Sfx.play(scene, "parry_clang", 0.95));
       this.track(Sfx.play(scene, "parry_death_shatter", 1.0));
@@ -375,7 +370,7 @@ class ParryDeathEncounter {
     p.setAlpha(1);
     p.setAngle(0);
     scene.input.keyboard.resetKeys();
-    scene.ignorePointerUntilUp = true;
+    scene.resetControls();
     scene.physics.resume();
     if (typeof AudioDirector !== "undefined") AudioDirector.unduck();
     this.cleanupVisuals();
@@ -410,9 +405,7 @@ class ParryDeathEncounter {
 
   destroy() {
     const scene = this.scene;
-    scene.input.off("pointerdown", this.onPointer);
-    scene.input.off("pointerdownoutside", this.onPointer);
-    scene.input.keyboard.off("keydown-J", this.onKeyParry);
+    scene.keys.guard.off("down", this.onKeyParry);
     scene.events.off("pause", this.onPause);
     scene.events.off("resume", this.onResume);
     this.sounds.forEach((s) => {

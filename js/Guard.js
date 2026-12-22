@@ -45,38 +45,21 @@ const Guard = {
     };
     scene.events.on("pause", onPause);
     scene.events.on("resume", onResume);
-    let pressedAt = -Infinity;
-    const onDown = (pointer) => {
-      if (pointer.button === 2) pressedAt = scene.time.now;
-    };
-    const onUp = (pointer) => {
-      if (pointer.button !== 2) return;
-      if (scene.time.now - pressedAt <= GUARD_CONFIG.tapMs) Guard.press(scene);
-      pressedAt = -Infinity;
-    };
     let keyPressedAt = -Infinity;
-    const onKeyDown = (ev) => {
+    const onKeyDown = (key, ev) => {
       if (!ev.repeat) keyPressedAt = scene.time.now;
     };
     const onKeyUp = () => {
       if (keyPressedAt > -Infinity && scene.time.now - keyPressedAt <= GUARD_CONFIG.tapMs) Guard.press(scene);
       keyPressedAt = -Infinity;
     };
-    scene.input.keyboard.on("keydown-J", onKeyDown);
-    scene.input.keyboard.on("keyup-J", onKeyUp);
-    scene.input.on("pointerdown", onDown);
-    scene.input.on("pointerdownoutside", onDown);
-    scene.input.on("pointerup", onUp);
-    scene.input.on("pointerupoutside", onUp);
+    scene.keys.guard.on("down", onKeyDown);
+    scene.keys.guard.on("up", onKeyUp);
     scene.events.once("shutdown", () => {
       scene.events.off("pause", onPause);
       scene.events.off("resume", onResume);
-      scene.input.keyboard.off("keydown-J", onKeyDown);
-      scene.input.keyboard.off("keyup-J", onKeyUp);
-      scene.input.off("pointerdown", onDown);
-      scene.input.off("pointerdownoutside", onDown);
-      scene.input.off("pointerup", onUp);
-      scene.input.off("pointerupoutside", onUp);
+      scene.keys.guard.off("down", onKeyDown);
+      scene.keys.guard.off("up", onKeyUp);
     });
   },
 
@@ -103,7 +86,7 @@ const Guard = {
   update(scene) {
     const g = scene.guard;
     const p = scene.player;
-    const held = scene.input.activePointer.rightButtonDown() || scene.keys.guardAlt.isDown;
+    const held = scene.keys.guard.isDown;
     const can = Guard.canGuard(scene);
     if (g.state === "parry") {
       const swinging = p.anims.isPlaying && p.anims.currentAnim?.key === "parry";
@@ -170,7 +153,7 @@ const Guard = {
     if (!Guard.isBroken(scene)) return null;
     scene.clearInputBuffers();
     scene.interactQueued = false;
-    const keys = [...new Set([...Object.values(scene.keys), ...Object.values(scene.cursors)])];
+    const keys = Object.values(scene.keys);
     const held = keys.filter((key) => key.isDown);
     keys.forEach((key) => {
       key.isDown = false;

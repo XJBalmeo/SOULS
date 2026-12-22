@@ -497,6 +497,7 @@ const HollowKingBoss = {
   onDefeated(scene, boss) {
     if (boss.defeated) return;
     boss.defeated = true;
+    ImpactFrame.start(scene, boss);
     HollowKingBoss.clearWeigh(boss);
     boss.engaged = false;
     boss.state = "dead";
@@ -617,7 +618,7 @@ const HollowKingBoss = {
     const g = scene.add.graphics().setDepth(40);
     let on = HOLLOW_KING_CONFIG.hitboxOverlay;
     const toggle = (event) => {
-      if (!event.repeat) on = !on;
+      if (!event.repeat && !Controls.boundTo("B")) on = !on;
     };
     const draw = () => {
       g.clear();

@@ -199,7 +199,7 @@ const UI = {
         Sfx.play(scene, "ui_move", 0.45, { cooldownMs: 50 });
         render();
       });
-      t.on("pointerdown", () => activate(i));
+      t.on("pointerdown", (pointer) => (items[i].onLeft ? arrow(i, pointer.x) : activate(i)));
       return t;
     });
     const hint = UI.text(scene, x, y + items.length * spacing + 8, "", 18, UI.COLORS.dim);
@@ -230,6 +230,15 @@ const UI = {
         item.onSelect();
       }
       if (scene.sys.isActive()) render();
+    }
+    function arrow(i, px) {
+      if (UI.overlayVisible()) return;
+      index = i;
+      const t = texts[i], label = labelOf(items[i]);
+      const at = (upTo) => t.x - t.displayWidth / 2 + t.displayWidth * UITheme.lineWidth(label.slice(0, upTo)) / UITheme.lineWidth(label);
+      const left = label.indexOf("\u25c2"), right = label.indexOf("\u25b8");
+      if (px >= at(left) - 16) adjust(px < (at(left + 1) + at(right)) / 2 ? items[i].onLeft : items[i].onRight);
+      render();
     }
     function adjust(fn) {
       if (fn && !items[index].disabled) {

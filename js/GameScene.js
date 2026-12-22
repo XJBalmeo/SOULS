@@ -11,7 +11,7 @@ const SHOWCASE_CONFIG = {
   hollowArcher: true,
   starved: true,
   carrionCrow: true,
-  rotCarrier: true,
+  rotCarrier: false,
   gutCrawler: true,
   audio: true,
 };
@@ -35,8 +35,8 @@ const animMs = (scene, key) => scene.anims.get(key).frames.reduce((a, f) => a + 
 const framesAt = (frames, duration) => frames.map((f) => ({ ...f, duration }));
 
 class GameScene extends Phaser.Scene {
-  constructor() {
-    super("GameScene");
+  constructor(key = "GameScene") {
+    super(key);
   }
   preload() {
     ElevatorShaft.preload(this);

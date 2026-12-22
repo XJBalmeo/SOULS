@@ -111,6 +111,8 @@ const UI = {
 
   overlayVisible() {
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) return false;
+    if (typeof TrailerScene !== "undefined" && TrailerScene.isEnabled()) return false;
+    if (typeof game !== "undefined" && game.scene && (game.scene.isActive("TrailerScene") || game.scene.isPaused("TrailerScene"))) return false;
     const overlay = document.getElementById("fullscreen-overlay");
     return !document.fullscreenElement || (!!overlay && overlay.style.display === "flex");
   },
@@ -323,6 +325,10 @@ class BootScene extends Phaser.Scene {
     if (!this.cache.audio.exists("music_menu")) this.load.audio("music_menu", "SPRITES/AUDIO/MENU_THEME.ogg");
   }
   create() {
+    if (typeof TrailerScene !== "undefined" && TrailerScene.isEnabled()) {
+      this.scene.start("TrailerScene");
+      return;
+    }
     if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
       EnvReviewMode.bootReviewSession();
       this.scene.start("GameScene");
@@ -417,6 +423,9 @@ class MenuScene extends Phaser.Scene {
       if (!UI.overlayVisible()) location.assign("?review=1");
     };
     this.input.keyboard.on("keydown-F2", explore);
+    this.input.keyboard.on("keydown-T", (ev) => {
+      if (!ev.repeat && !UI.overlayVisible()) this.scene.start("TrailerScene");
+    });
     this.cameras.main.fadeIn(250, 0, 0, 0);
   }
   // An existing (or unreadable) save is only replaced after confirmation.

@@ -17,7 +17,7 @@ const config = {
     },
   },
   // Order is render order: PauseScene and SettingsScene draw above the game.
-  scene: [BootScene, MenuScene, GameScene, DeathScene, PauseScene, SettingsScene, ConfirmScene, CreditsScene, VictoryScene],
+  scene: [BootScene, MenuScene, GameScene, TrailerScene, DeathScene, PauseScene, SettingsScene, ConfirmScene, CreditsScene, VictoryScene],
 };
 const game = new Phaser.Game(config);
 
@@ -39,7 +39,8 @@ const setupFullscreenOverlay = () => {
   const inRun = () => game.scene.isActive("GameScene") || game.scene.isPaused("GameScene");
   const pauseMenuOpen = () => game.scene.isActive("PauseScene") || game.scene.isSleeping("PauseScene");
   const syncOverlay = () => {
-    if (typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) {
+    if ((typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled()) ||
+        (typeof TrailerScene !== "undefined" && TrailerScene.isEnabled())) {
       overlay.style.display = "none";
       return;
     }

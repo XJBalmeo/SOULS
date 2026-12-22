@@ -14,3 +14,10 @@ SPRITES/FONTS/
 *.ase
 SPRITES/DIM.png
 SPRITES/ENEMIES/DEATHS_SHADOW/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

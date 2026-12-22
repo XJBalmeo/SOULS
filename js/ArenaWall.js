@@ -1,16 +1,13 @@
-// The stone wall that shoves up behind the hero and shuts the west way of a miniboss arena.
-// MinibossSystem owns one per boss whose preset has a riseWall room. Art: tools/art/room2.py.
 const ArenaWall = (() => {
-  const W = 40; // collision box, the same size as TRAP_WALL.png
-  const H = 160; // a double jump reaches about 112 px
-  const X = 12; // left edge, room px
-  const DEPTH = 8; // over the bridge, behind the actors
-  // [ms, fraction of H]. Uneven on purpose: jolts, stalls, small slips back, a hard stop.
+  const W = 40;
+  const H = 160;
+  const X = 12;
+  const DEPTH = 8;
   const RISE = [[0, 0], [70, 0.14], [230, 0.16], [300, 0.34], [390, 0.31], [610, 0.33], [680, 0.55], [880, 0.57],
     [950, 0.74], [1040, 0.71], [1190, 0.86], [1330, 0.87], [1400, 1], [1450, 0.965], [1530, 1]];
   const SINK = [[0, 1], [90, 0.93], [260, 0.92], [330, 0.74], [520, 0.73], [600, 0.5], [700, 0.52], [900, 0.27],
     [1000, 0.26], [1200, 0.06], [1300, 0]];
-  const JOLT = 0.1; // a key that climbs or drops this much is a jolt: shake and a burst
+  const JOLT = 0.1;
 
   const at = (keys, ms) => {
     for (let i = 1; i < keys.length; i++) {
@@ -34,7 +31,6 @@ const ArenaWall = (() => {
     const block = scene.add.rectangle(wall.x + W / 2, wall.floorY - H / 2, W, H, 0x000000, 0);
     scene.physics.add.existing(block, true);
     block.isPlatform = false;
-    block.isGateBlocker = true;
     block.body.enable = false;
     scene.ground.add(block);
     wall.block = block;
@@ -55,7 +51,6 @@ const ArenaWall = (() => {
     }
   }
 
-  // One dust puff: drifts out and up while its four frames thin away.
   function puff(scene, wall, x, y, vx, vy, ms) {
     const texture = key(wall.template, "trap_dust");
     if (!scene.textures.exists(texture)) return;
@@ -72,7 +67,6 @@ const ArenaWall = (() => {
     });
   }
 
-  // One chip of stone: thrown a little sideways, then falls to the deck.
   function grit(scene, wall, x, y, vx) {
     const texture = key(wall.template, "trap_grit");
     if (!scene.textures.exists(texture)) return;
@@ -114,7 +108,6 @@ const ArenaWall = (() => {
     burst(scene, wall, false);
   }
 
-  // The boss is dead: the wall shakes back down.
   function lower(scene, wall) {
     if (!wall || (wall.state !== "up" && wall.state !== "rising")) return;
     begin(scene, wall, "sinking");
@@ -130,21 +123,18 @@ const ArenaWall = (() => {
     wall.height = 0;
   }
 
-  // trap = true while the boss lives.
   function update(scene, wall, time, trap) {
     const delta = Math.min(50, wall.last ? time - wall.last : 16);
     wall.last = time;
     const p = scene.player && scene.player.body;
     if (!p || scene.isDead || scene.isSpawning || wall.state === "gone") return;
     if (wall.state === "hidden") {
-      // Only once his whole body is past the wall line, so it never comes up around him or shuts him out.
       const inside = p.left >= wall.x + W + 1 && p.right <= wall.roomX + wall.roomW && Math.abs(p.bottom - wall.floorY) < 200;
       if (!trap || !inside) return;
       show(scene, wall);
       begin(scene, wall, "rising");
     }
     if (wall.state === "up") {
-      // Somehow west of it (moved there by a respawn or a warp): take it down, it rises again on entry.
       if (p.center.x < wall.x + W / 2) remove(scene, wall);
       return;
     }
@@ -164,7 +154,6 @@ const ArenaWall = (() => {
       grit(scene, wall, wall.x + side * W, wall.floorY - Phaser.Math.Between(2, Math.max(3, wall.height)), (side ? 1 : -1) * Phaser.Math.Between(2, 9));
       puff(scene, wall, wall.x + Phaser.Math.Between(-4, W + 4), wall.floorY - 3, Phaser.Math.Between(-9, 9), -Phaser.Math.Between(3, 12), 420);
     }
-    // While it is still coming up he cannot slip back over it.
     if (wall.state === "rising" && p.left < wall.x + W) {
       scene.player.x += wall.x + W - p.left;
       if (p.velocity.x < 0) p.velocity.x = 0;
@@ -186,8 +175,6 @@ const ArenaWall = (() => {
     }
   }
 
-  // The same jolting rise for something else that opens (the castle portcullis): onMove(fraction, jitter)
-  // gets every frame, with the wall's dust, grit and small shakes around centre x. Returns the tween.
   function lift(scene, template, x, floorY, delay, duration, onMove, onDone) {
     const fx = { template, x: x - W / 2, floorY, height: 0, particles: new Set() };
     const clock = { ms: 0 };
@@ -218,14 +205,12 @@ const ArenaWall = (() => {
     });
   }
 
-  // Old grit and dust shaken loose while a heavy door lifts: chips dropping from the arch head, puffs at the
-  // sill and along the door's rising foot. Lasts ms, then settles by itself.
   function dustFall(scene, template, x, floorY, ms, travel, depth) {
     const fx = { template, floorY, depth, particles: new Set() };
     let n = 0;
     const tick = () => {
       const dx = Phaser.Math.Between(-18, 26);
-      const head = Math.round(136 - Math.pow((dx - 4) / 26, 2) * 44); // the arch's underside above the floor
+      const head = Math.round(136 - Math.pow((dx - 4) / 26, 2) * 44);
       grit(scene, fx, x + dx, floorY - head + Phaser.Math.Between(0, 6), Phaser.Math.Between(-3, 3));
       if (n % 2 === 0) puff(scene, fx, x + dx, floorY - head + 6, Phaser.Math.Between(-5, 5), Phaser.Math.Between(6, 18), 620);
       const side = n % 2 ? 1 : -1;
@@ -238,10 +223,9 @@ const ArenaWall = (() => {
     scene.time.addEvent({ delay: 55, repeat: Math.floor(ms / 55), callback: tick });
   }
 
-  // A door slammed down onto the floor at centre x: one big burst of dust and grit at its foot, with the big shake.
   function slam(scene, template, x, floorY, depth) {
     burst(scene, { template, depth, still: true, x: x - W / 2, floorY, height: 48, particles: new Set() }, true);
   }
 
-  return { create, update, lower, lift, dustFall, slam, X, W, H };
+  return { create, update, lower, lift, dustFall, slam };
 })();

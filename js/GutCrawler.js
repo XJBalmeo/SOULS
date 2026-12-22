@@ -1,14 +1,9 @@
-// Gut Crawler (Famine regular enemy #6):
-// Low-profile quadrupedal skeletal-feral hound that skitters close to the floor
-// (dodgeable by jumping cleanly over it), crouches in a telegraph,
-// and performs a fast horizontal rush (parryable & stunnable via right-click Guard).
 const CRAWLER_CONFIG = {
   hp: 2,
   patrolSpeed: 64,
   chaseSpeed: 122,
   visionRange: 255,
   rushRange: 132,
-  telegraphMs: 460,
   rushSpeed: 305,
   rushMs: 420,
   rushDamage: 18,
@@ -33,7 +28,6 @@ const GutCrawler = {
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
     scene.createAnimOnce({ key: "crawler_idle", frames: scene.anims.generateFrameNumbers("crawler_idle"), frameRate: 18, repeat: -1 });
     scene.createAnimOnce({ key: "crawler_skitter", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 25, repeat: -1 });
-    // Same frames, faster, so the paws do not slide at chase speed.
     scene.createAnimOnce({ key: "crawler_chase", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 48, repeat: -1 });
     scene.createAnimOnce({ key: "crawler_telegraph", frames: timed("crawler_telegraph", [45, 45, 30, 30, 40, 35, 50, 35, 35, 45, 70]), repeat: 0 });
     scene.createAnimOnce({ key: "crawler_rush", frames: timed("crawler_rush", [35, 35, 35, 35, 35, 35, 30, 30, 30, 30, 30, 30, 30, 30]), repeat: 0 });

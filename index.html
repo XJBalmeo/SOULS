@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SOULS</title>
+    <link rel="manifest" href="SPRITES/UI_TOUCH/APP_MANIFEST.json">
+    <link rel="apple-touch-icon" href="SPRITES/UI_TOUCH/APP_ICON_180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="icon" type="image/png" href="SPRITES/LOGO.png">
-    <link rel="stylesheet" href="style.css?v=61">
-    <!-- Load Phaser 3 locally so the game works fully offline -->
+    <link rel="stylesheet" href="style.css?v=62">
     <script src="js/phaser.min.js"></script>
 </head>
 <body>
@@ -16,15 +20,11 @@
 
     <div id="game-container"></div>
     
-    <!-- Load Game Scripts. Each page load asks for fresh copies (?v=time):
-         simple servers such as "python -m http.server" send no cache rules,
-         so the browser could otherwise keep running an old script.
-         async = false keeps them running in this order. -->
     <script>
       (function () {
         var v = Date.now();
         ["SaveManager", "Sfx", "UITheme", "AudioDirector", "HollowArcher", "Starved", "CarrionCrow", "RotCarrier", "GutCrawler", "ParryDeath", "Guard", "Spawn",
-         "RoomBlueprints", "WorldGraph", "WorldMapHUD", "EnvReviewMode", "BiomeAtmosphere", "ActivitySystem", "ArenaWall", "ChainedKnight", "MinibossSystem", "HollowKingBoss", "AreaArt", "FamineRedesign", "RoomZoom", "Elevator", "GameScene", "UIScenes", "main"].forEach(function (name) {
+         "RoomBlueprints", "WorldGraph", "WorldMapHUD", "EnvReviewMode", "BiomeAtmosphere", "ActivitySystem", "ArenaWall", "ChainedKnight", "MinibossSystem", "HollowKingBoss", "AreaArt", "FamineRedesign", "RoomZoom", "Elevator", "GameScene", "UIScenes", "TouchControls", "TextureBudget", "main"].forEach(function (name) {
           var s = document.createElement("script");
           s.src = "js/" + name + ".js?v=" + v;
           s.async = false;

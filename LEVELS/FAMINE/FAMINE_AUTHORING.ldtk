@@ -23747,8 +23747,8 @@
             {
               "__identifier": "Rat",
               "__grid": [
-                31,
-                22
+                39,
+                21
               ],
               "__pivot": [
                 0,
@@ -23764,12 +23764,12 @@
               "height": 32,
               "defUid": 1011,
               "px": [
-                496,
-                352
+                624,
+                336
               ],
               "fieldInstances": [],
-              "__worldX": 496,
-              "__worldY": 544
+              "__worldX": 624,
+              "__worldY": 528
             },
             {
               "__identifier": "Rat",

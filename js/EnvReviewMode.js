@@ -1,6 +1,3 @@
-// Development-only Enemy-Free Environmental Review Mode (?review=1[&room=<id>]).
-// Strictly isolated: never runs unless ?review=1 is present in window.location.search,
-// never reads or writes localStorage saves, and restores normal behavior cleanly when absent.
 const EnvReviewMode = {
   MIN_ZOOM: 0.7,
   _enabled: null,
@@ -32,7 +29,6 @@ const EnvReviewMode = {
     return qs.get("room") || null;
   },
 
-  // Isolated in-memory campaign that never reads or overwrites souls.save.v1
   isCombatEnabled() {
     return !this.isEnabled() || !!this._state.enemiesEnabled;
   },
@@ -114,7 +110,6 @@ const EnvReviewMode = {
       scene.reviewCameraRoom = null;
     });
 
-    // Jump to restarted room (e.g. after Enemies toggle) or ?room=<roomId> URL param
     const initRoom = this._pendingRoom || this.initialRoomParam();
     this._pendingRoom = null;
     if (initRoom) {
@@ -168,7 +163,6 @@ const EnvReviewMode = {
   teleportToRoom(scene, templateId, point = null) {
     const entry = this.findRoomEntry(scene, templateId);
     if (!entry || !scene.player || !scene.player.body) return false;
-    // Reattaching the camera moves its live midPoint. Save the landing point first.
     if (point) point = { x: point.x, y: point.y };
     this.setFreeCam(scene, false);
     const freeChk = document.getElementById("rev-freecam");
@@ -178,7 +172,6 @@ const EnvReviewMode = {
     scene.currentWing = entry.wing || "main";
     scene.applyWingCameraBounds(scene.currentWing);
 
-    // Ground the knight safely near entry floor, sweeping horizontally if entry is over a pit
     const blocks = (scene.ground ? scene.ground.getChildren() : []).filter((b) => b && b.body && !b.isRope && !b.isPlatform);
     const allWalkable = (scene.ground ? scene.ground.getChildren() : []).filter((b) => b && b.body && !b.isRope);
     const hitsSolid = (wx, wy) =>
@@ -251,16 +244,15 @@ const EnvReviewMode = {
 
     const g = this._colGfx;
     const colors = {
-      1: [0xe05a47, 0.24, 0.72], // Solid walls/floors
-      2: [0x4cc9f0, 0.28, 0.80], // One-way platform
-      3: [0x5ce67a, 0.28, 0.80], // Climbable rope/ladder
+      1: [0xe05a47, 0.24, 0.72],
+      2: [0x4cc9f0, 0.28, 0.80],
+      3: [0x5ce67a, 0.28, 0.80],
     };
     for (const entry of scene.roomEntries) {
       const cl = entry.collisionLayer;
       if (!cl || !Array.isArray(cl.intGridCsv) || !cl.__cWid) continue;
       const cw = cl.__cWid;
       const ch = Math.floor(cl.intGridCsv.length / cw);
-      // Draw merged 2D solid rectangles so adjacent wall bricks display as one singular collider
       const visSolid = new Uint8Array(cw * ch);
       for (let r = 0; r < ch; r++) {
         for (let c = 0; c < cw; c++) {
@@ -346,9 +338,6 @@ const EnvReviewMode = {
       g.strokeRect(ox, oy + pad * 16, entry.maxX - entry.minX, (entry.roomHeight || 24) * 16);
     }
 
-    // Show the actual trigger locations while laying out the background.
-    // These are review graphics only. Neither the clean exports nor gameplay
-    // need additional map sprites.
     for (const { x, floorY } of scene.checkpoints || []) {
       const y = floorY - 34;
       g.fillStyle(0x15201c, 1);
@@ -374,7 +363,6 @@ const EnvReviewMode = {
 
   update(scene, delta) {
     if (!this.isEnabled() || !scene.cursors) return;
-    // Walking across a seam or using a portal bypasses teleportToRoom.
     const template = (scene.reviewCameraRoom || scene.currentRoomEntry)?.template;
     if (template && template !== this._lastRoom) {
       const picker = document.getElementById("rev-room-select");
@@ -394,11 +382,9 @@ const EnvReviewMode = {
         scene.player.body.allowGravity = false;
       }
     } else if (scene.player && scene.player.body) {
-      // The rope-to-platform ledge climb switches gravity off itself: forcing it on here dropped him back through the platform (it ignores him while he vaults).
       if (!scene.player.getData("isClimbing") && !scene.player.getData("isVaulting")) {
         scene.player.body.allowGravity = true;
       }
-      // Recover cleanly to safe room entry if the explorer falls out of a room/pit
       const cur = scene.currentRoomEntry;
       if (cur && !scene.isPortalTransitioning && scene.player.y > cur.maxY + 48) {
         this.teleportToRoom(scene, cur.template);

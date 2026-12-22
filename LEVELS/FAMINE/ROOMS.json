@@ -131,8 +131,8 @@
       "enemies": [
         {
           "type": "Rat",
-          "col": 31,
-          "floorRow": 24
+          "col": 39,
+          "floorRow": 23
         },
         {
           "type": "Rat",

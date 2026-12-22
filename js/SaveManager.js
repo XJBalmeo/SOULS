@@ -1,17 +1,11 @@
-// Campaign save (Famine v0.2). Contract: docs/SAVE_CONTRACT.md.
-// One campaign per browser, in localStorage. Settings are stored separately
-// (SoulsSettings). If storage fails the campaign keeps running in memory.
 const SaveManager = {
   KEY: "souls.save.v1",
-  UNREADABLE_KEY: "souls.save.v1.unreadable", // copy of a save we could not read
+  UNREADABLE_KEY: "souls.save.v1.unreadable",
   VERSION: 1,
   CHAPTERS: ["famine"],
 
-  campaign: null, // the campaign being played, always in memory
-  persistent: true, // false once a write has failed
-
-  // Reads the stored save without changing anything.
-  // status: "none" | "ok" | "corrupt" | "unavailable"
+  campaign: null,
+  persistent: true,
   inspect() {
     let raw;
     try {
@@ -30,7 +24,6 @@ const SaveManager = {
     return problem ? { status: "corrupt", raw, error: new Error(problem) } : { status: "ok", data };
   },
 
-  // Returns a description of the first problem, or null if the save is usable.
   validate(data) {
     if (!data || typeof data !== "object") return "not an object";
     if (data.version !== this.VERSION) return "unsupported version " + data.version;
@@ -56,8 +49,6 @@ const SaveManager = {
     return null;
   },
 
-  // New Game. An unreadable save is copied aside first so it is never silently
-  // lost; if that copy fails, the new campaign is played without saving.
   startNewCampaign() {
     const existing = this.inspect();
     let canReplace = true;
@@ -78,10 +69,11 @@ const SaveManager = {
       chapter: "famine",
       completedChapters: [],
       parryDeathUsed: false,
+      rests: 0,
       chapters: {
         famine: {
           seed: Math.floor(Math.random() * 0xffffffff),
-          rooms: null, // filled in by GameScene on first build, then fixed
+          rooms: null,
           checkpointId: "famine-start",
           flags: {},
           claimedRewards: {},
@@ -93,7 +85,6 @@ const SaveManager = {
     return this.campaign;
   },
 
-  // Continue. Returns false (and changes nothing) if there is no usable save.
   continueCampaign() {
     const save = this.inspect();
     if (save.status !== "ok") return false;
@@ -106,9 +97,6 @@ const SaveManager = {
     return this.campaign.chapters[this.campaign.chapter];
   },
 
-  // Saves the in-memory campaign. Unless replacing (New Game), it never
-  // overwrites a different campaign (e.g. one started in another tab) or an
-  // unreadable save, and keeps parryDeathUsed monotonic across tabs.
   write({ replace = false } = {}) {
     if (!this.campaign || !this.persistent) return false;
     if (!replace) {
@@ -120,7 +108,14 @@ const SaveManager = {
         return this.stopSaving("The stored save is unreadable; it is left untouched and this journey is not saved.");
       }
       if (stored.status === "ok") {
-        this.campaign.parryDeathUsed = this.campaign.parryDeathUsed || stored.data.parryDeathUsed;
+        const mine = this.campaign.rests || 0;
+        const theirs = stored.data.rests || 0;
+        if (theirs > mine) {
+          this.campaign.rests = theirs;
+          this.campaign.parryDeathUsed = stored.data.parryDeathUsed;
+        } else if (theirs === mine) {
+          this.campaign.parryDeathUsed = this.campaign.parryDeathUsed || stored.data.parryDeathUsed;
+        }
       }
     }
     this.campaign.updatedAt = new Date().toISOString();
@@ -136,6 +131,33 @@ const SaveManager = {
     this.persistent = false;
     console.warn(reason, error || "");
     return false;
+  },
+
+  rest() {
+    if (!this.campaign) return false;
+    this.campaign.rests = (this.campaign.rests || 0) + 1;
+    this.campaign.parryDeathUsed = false;
+    this.chapterState().slain = [];
+    return this.write();
+  },
+
+  isSlain(id) {
+    const st = this.campaign && this.chapterState();
+    return !!(st && Array.isArray(st.slain) && st.slain.includes(id));
+  },
+
+  markSlain(id) {
+    if (!id || !this.campaign || this.isSlain(id)) return false;
+    const st = this.chapterState();
+    st.slain = Array.isArray(st.slain) ? st.slain.concat(id) : [id];
+    return this.write();
+  },
+
+  clearSlain() {
+    const st = this.campaign && this.chapterState();
+    if (!st || !Array.isArray(st.slain) || !st.slain.length) return false;
+    st.slain = [];
+    return this.write();
   },
 
   getFlag(flagKey) {

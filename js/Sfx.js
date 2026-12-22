@@ -1,4 +1,3 @@
-// [priority, minimum interval in ms, pitch variation in percent]. Lower numbers win.
 const FAMINE_CUES = {
   chapter_clear: [2, 0, 0],
   amb_creak_metal: [4, 9000, 5],
@@ -90,7 +89,6 @@ const FAMINE_CUES = {
   scythe_swing: [0, 0, 0],
   parry_death_shatter: [0, 0, 0],
 };
-// All takes share the event's cooldown, priority and cancellation key.
 const ENEMY_TAKES = {
   rat_bite: 3, starved_rasp: 3, starved_lunge: 3, body_thud: 3,
   crawler_rush: 3, rot_burst: 3, crow_shriek: 3,
@@ -134,7 +132,6 @@ const Sfx = {
     if (now - (scene.cueTimes[family] ?? -Infinity) < Math.max(cooldown,config.cooldownMs || 0)) return null;
     if (this.voices.size >= 14) {
       if (priority >= 3) return null;
-      // Set iteration is chronological. Evict the oldest of the least important tier.
       let victim;
       for (const v of this.voices) {
         if (v.priority > (victim?.priority || 0)) victim = v;
@@ -148,7 +145,6 @@ const Sfx = {
       scene.lastTake ??= {};
       const count = ENEMY_TAKES[key];
       const previous = scene.lastTake[key];
-      // Random first take, then choose uniformly among the remaining takes.
       const take = previous == null ? Math.floor(Math.random() * count)
         : (previous + 1 + Math.floor(Math.random() * (count - 1))) % count;
       scene.lastTake[key] = take;

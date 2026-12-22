@@ -1,8 +1,3 @@
-// Loads FAMINE_AUTHORING.ldtk (the authoritative 29-room construction source) and
-// merges non-geometry campaign metadata (checkpoints, activities, water basins,
-// wing/miniboss config) from LEVELS/FAMINE/ROOMS.json without overwriting LDtk
-// tiles, collision IntGrids, or entity spawns. Also handles optional per-room
-// background PNGs with clean fallback to the plain LDtk backdrop.
 const RoomBlueprints = {
   preload(scene) {
     const v = "?v=" + Date.now();
@@ -79,7 +74,6 @@ const RoomBlueprints = {
       for (let r = rTop; r <= rBot; r++) set(c, r, "|");
     }
 
-    // Standard or outdoor left/right doorway openings (supports closed wing ends)
     if (!room.closedLeft) {
       if (room.outdoor || room.openSky) {
         fillRect(0, 0, 2, room.floorL - 1, ".");
@@ -117,8 +111,6 @@ const RoomBlueprints = {
       r < 0 ? (isOpenSky ? "." : "#") : r >= fullH || c < 0 || c >= w ? "#" : full[r][c];
     const isSolid = (r, c) => at(r, c) === "#";
     const isAir = (r, c) => at(r, c) !== "#";
-    const hasAir4 = (r, c) =>
-      isAir(r - 1, c) || isAir(r + 1, c) || isAir(r, c - 1) || isAir(r, c + 1);
     const hasAir8 = (r, c) => {
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
@@ -279,7 +271,6 @@ const RoomBlueprints = {
         backdropStyle: room.backdropStyle || null,
         roomPalette: room.roomPalette || null,
         roomHeight: h,
-        roomWidth: w,
         floorSegments: room.floorSegments || null,
         ceilingCorbels: room.ceilingCorbels || [],
         archFeatures: room.archFeatures || [],
@@ -318,21 +309,16 @@ const RoomBlueprints = {
     const decorMap = (blueprintData && blueprintData.ldtkDecor) || {};
     const recordMap = Object.fromEntries(((blueprintData && blueprintData.records) || []).map((rec) => [rec.id, rec]));
 
-    // Primary path: FAMINE_AUTHORING.ldtk is the authoritative source of truth for
-    // all 29 Famine rooms (geometry, collision, tiles, spawns). Legacy ROOMS.json
-    // only contributes non-geometry metadata (activities, water basins, wing meta).
     if (authoredLdtk && Array.isArray(authoredLdtk.levels) && authoredLdtk.levels.length > 0) {
       const defaultBg = authoredLdtk.defaultLevelBgColor || "#282F2C";
       const authoredById = new Set(authoredLdtk.levels.map((l) => l.identifier));
 
       const authoredLevels = authoredLdtk.levels.map((lvl) => {
         const room = roomById[lvl.identifier] || {};
-        const w = Math.floor((lvl.pxWid || 0) / 16) || room.width || 24;
         const h = Math.floor((lvl.pxHei || 0) / 16) || room.height || 24;
         return {
           ...lvl,
           isLdtkAuthored: true,
-          plainBgColor: lvl.__bgColor || defaultBg,
           roomMeta: {
             role: room.role || "standard",
             difficulty: room.difficulty || 1,
@@ -351,7 +337,6 @@ const RoomBlueprints = {
             backdropStyle: room.backdropStyle || null,
             roomPalette: room.roomPalette || null,
             roomHeight: h,
-            roomWidth: w,
             traversalRoutes: room.traversalRoutes || null,
             waterRects: room.waterRects || (room.water ? [room.water] : []),
             activities: room.activities || [],
@@ -361,8 +346,6 @@ const RoomBlueprints = {
         };
       });
 
-      // Keep legacy FAMINE.ldtk templates absent from FamineAuthoring (e.g. Level_1..Level_3)
-      // so focused 5-room unit tests keep passing unchanged.
       const preservedLegacy = ((ldtkData && ldtkData.levels) || [])
         .filter((lvl) => !authoredById.has(lvl.identifier))
         .map((lvl) =>
@@ -377,7 +360,6 @@ const RoomBlueprints = {
       };
     }
 
-    // Legacy fallback when authoredLdtk is not passed
     const padTop = blueprintData.padTop ?? 12;
     const padBot = blueprintData.padBottom ?? 12;
     const compiled = roomsList.map((r) => {

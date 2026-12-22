@@ -1,18 +1,15 @@
-// Reusable Miniboss Arena Controller for Famine Stage 02/03 elite encounters:
-// handles arena lock/unlock via ActivitySystem, telegraphed boss attacks (blockable, never parried),
-// bottom-center HP bar HUD, persistent doneFlag + rewardId unlocking, and death retry resets.
 const MINIBOSS_PRESETS = {
   Famine_ThreshingBarn: {
     arenaId: "threshing_barn",
     title: "The Chained Knight",
-    rig: "knight", // js/ChainedKnight.js: own sprite sheets, fixed-rhythm attacks, thrown sword and chain
+    rig: "knight",
     maxHp: 14,
     scale: 1,
     walkSpeed: 63,
     rushSpeed: 0,
     damage: 30,
     engageRange: 300,
-    riseWall: true, // the west way is shut by a visible wall (ArenaWall.js); the castle gate shuts the east
+    riseWall: true,
   },
   Famine_GrainVault: {
     arenaId: "grain_vault",
@@ -64,12 +61,12 @@ const MinibossSystem = {
       const rig = sp.rig || preset.rig || "starved";
       const isKnight = rig === "knight";
       const idleKey = rig === "rot" ? "rot_idle" : "starved_idle";
-      const deathAnim = isKnight ? null : rig === "rot" ? "rot_death" : "starved_death"; // the knight fades himself
+      const deathAnim = isKnight ? null : rig === "rot" ? "rot_death" : "starved_death";
       const scale = sp.scale || preset.scale || 1.38;
       const tint = isKnight ? null : sp.tint || preset.tint || 0xb4c48a;
       const maxHp = sp.maxHp || preset.maxHp || 10;
 
-      const mbShell = {}; // the knight rig keeps its own state on the controller object below
+      const mbShell = {};
       let spr;
       if (isKnight) {
         spr = ChainedKnight.create(scene, mbShell, { x: sp.x, floorY: sp.floorY });
@@ -93,7 +90,6 @@ const MinibossSystem = {
 
       const arenaId = sp.arenaId || preset.arenaId || sp.template.toLowerCase();
       const lockBounds = [];
-      // A room with a rising wall has no invisible bounds: what stops the hero can always be seen.
       const wall = preset.riseWall && sp.offsetX !== undefined && sp.roomW
         ? ArenaWall.create(scene, sp.template, sp.offsetX, sp.roomW, sp.floorY)
         : null;
@@ -208,12 +204,12 @@ const MinibossSystem = {
     const vp = scene.viewport || { x: 0, y: 0, w: 512, h: 288 };
     const cx = vp.x + vp.w / 2;
     const cy = vp.y + vp.h - 24;
-    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(58).setScale(0.8); // one texel = 2 screen px
+    const container = scene.add.container(cx, cy).setScrollFactor(0).setDepth(58).setScale(0.8);
     container.steady = true;
     const barW = 300;
     const barH = 9;
 
-    const bg = scene.add.image(0, 0, UITheme.barKey(scene, barW, barH)); // iron and bronze, like the health bar
+    const bg = scene.add.image(0, 0, UITheme.barKey(scene, barW, barH));
     const track = scene.add.rectangle(0, 0, barW, barH, 0x1a1a14, 1);
     const fill = scene.add.rectangle(-barW / 2, 0, barW, barH, 0xa04445, 1).setOrigin(0, 0.5);
     const label = scene.add.image(0, -17, "__DEFAULT").setOrigin(0.5, 0.5).setVisible(false);
@@ -274,6 +270,7 @@ const MinibossSystem = {
     const spr = mb.sprite;
     if (!spr.active || spr.getData("hp") <= 0 || mb.defeated) return;
     if (mb.state !== "attack" || spr.getData("state") !== "attack") return;
+    if (mb.rig === "knight" && mb.k.phase === "jump" && !mb.k.jumpFalling) return;
     if (mb.hitStrike === mb.strike || scene.isPlayerInvulnerable()) return;
     mb.hitStrike = mb.strike;
     spr.setData("hitStrike", mb.strike);
@@ -281,7 +278,6 @@ const MinibossSystem = {
     scene.hurtPlayer(mb.damage, pushDir, spr);
   },
 
-  // Hits never stagger or interrupt a miniboss (the flash is GameScene's).
   onDamaged(scene, spr, hp) {
     const mb = spr.getData("mbRef");
     if (!mb || mb.defeated) return;
@@ -356,7 +352,6 @@ const MinibossSystem = {
         mb.halo.setPosition(spr.x, spr.y - 34 * mb.baseScale * 0.72);
       }
 
-      // Trigger encounter once hero steps cleanly inside arena
       const dx = Math.abs(scene.player.x - mb.homeX);
       const dy = Math.abs(scene.player.y - mb.floorY);
       if (!mb.engaged) {
@@ -376,10 +371,8 @@ const MinibossSystem = {
         }
       }
 
-      // Keep active HUD focused when inside or adjacent to this arena
       if (dx <= mb.engageRange + 220 && dy <= 160) activeHudMb = mb;
 
-      // Keep miniboss inside its arena corridor
       if (spr.x < mb.minX) {
         spr.x = mb.minX;
         if (spr.body.velocity.x < 0) spr.setVelocityX(0);
@@ -401,7 +394,6 @@ const MinibossSystem = {
       }
 
       if (mb.state === "attack") {
-        // Check overlap manually during active attack for crisp hitbox reliability
         if (Phaser.Geom.Intersects.RectangleToRectangle(scene.player.body, spr.body)) {
           MinibossSystem.checkAttackHit(scene, mb);
         }
@@ -425,7 +417,6 @@ const MinibossSystem = {
         continue;
       }
 
-      // Stalk toward player & telegraph attack
       const deltaX = scene.player.x - spr.x;
       const dir = deltaX < 0 ? -1 : 1;
       MinibossSystem.face(mb, dir);

@@ -1,14 +1,8 @@
-// Carrion Crow (Famine, 3D-to-2D Three.js sprite proof-of-concept):
-// Flying ambusher that hovers on patrol, shrieks with an amber eye flare when
-// spotting the knight, dives along a straight swoop vector, and recovers back
-// to its perch altitude. Can be parried mid-dive (stuns for 1.5 s) or slain
-// in 2 sword strikes.
 const CROW_CONFIG = {
   hp: 2,
   hoverSpeed: 42,
   patrolHalfSpan: 64,
   visionRange: 290,
-  telegraphMs: 550,
   diveSpeed: 285,
   diveMaxMs: 650,
   diveDamage: 15,
@@ -74,7 +68,6 @@ const CarrionCrow = {
     crow.body.setOffset(C.body.x, C.body.y);
     crow.setCollideWorldBounds(true);
 
-    // Solid walls/floors stop a dive cleanly without letting it clip out of bounds
     scene.physics.add.collider(
       crow,
       scene.ground,
@@ -175,15 +168,9 @@ const CarrionCrow = {
     crow.anims.play("crow_hurt", true);
   },
 
-  // White dive trail like the arrow's, but drawn along the path the crow has
-  // flown, so it follows any angle. It starts at a spot inside the bird that
-  // is solid in every dive frame (frame pixel 55,43, within 10.5 px), so its
-  // blunt end is never seen. No other pose covers that spot, so the trail goes
-  // as soon as the dive ends.
   drawTrail(scene, crow) {
     let pts = crow.getData("trailPts") || [];
     if (crow.getData("state") === "dive" && crow.getData("hp") > 0) {
-      // body.center is the frame centre (50,50), current even before the sprite syncs.
       const c = crow.body.center;
       const ox = crow.flipX ? -5 : 5;
       const cos = Math.cos(crow.rotation);
@@ -203,7 +190,6 @@ const CarrionCrow = {
       crow.once("destroy", () => trail.destroy());
     }
     trail.clear();
-    // Fading 8 px bands, 21 px wide across the flight line at any angle.
     let d = 0;
     for (let i = 1; i < pts.length && d < 72; i++) {
       const a = pts[i - 1];
@@ -211,7 +197,6 @@ const CarrionCrow = {
       if (!step) continue;
       const ux = (pts[i].x - a.x) / step;
       const uy = (pts[i].y - a.y) / step;
-      // Split the piece where it crosses into the next alpha band.
       for (let s = 0; s < step && d < 72; ) {
         const len = Math.min(step - s, 8 - (d % 8), 72 - d);
         const at = (t, side) => ({ x: a.x + ux * t - uy * side, y: a.y + uy * t + ux * side });
@@ -299,7 +284,6 @@ const CarrionCrow = {
         return;
       }
 
-      // Patrol hover
       crow.setAngle(crow.angle * 0.84);
       const hx = crow.getData("homeX");
       const hy = crow.getData("homeY");

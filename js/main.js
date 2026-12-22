@@ -16,24 +16,14 @@ const config = {
       debug: true,
     },
   },
-  // Order is render order: PauseScene and SettingsScene draw above the game.
   scene: [BootScene, MenuScene, GameScene, DeathScene, PauseScene, SettingsScene, ConfirmScene, CreditsScene, VictoryScene],
 };
 const game = new Phaser.Game(config);
-
-// Tab holds the map open (js/WorldMapHUD.js); it must never move the browser's focus. The exploration tools keep
-// it for their own panel.
+TextureBudget.install(game);
 window.addEventListener("keydown", (event) => {
   if (event.code === "Tab" && !(typeof EnvReviewMode !== "undefined" && EnvReviewMode.isEnabled())) event.preventDefault();
 });
 
-// The game is only played in fullscreen. Whenever the window is not
-// fullscreen (at load, on the menu, in a run, on the death screen) the
-// SPRITES/PAUSE.png overlay covers the page; clicking it enters fullscreen.
-// Leaving fullscreen mid-run opens the pause menu under the overlay (or just
-// pauses the game when the menu can't open, for example while dying); the
-// click then returns to the pause menu, or resumes if no menu was opened.
-// index.html loads this script after the page is parsed, so run at once then.
 const setupFullscreenOverlay = () => {
   const overlay = document.getElementById("fullscreen-overlay");
   const inRun = () => game.scene.isActive("GameScene") || game.scene.isPaused("GameScene");
@@ -63,5 +53,6 @@ const setupFullscreenOverlay = () => {
   });
   syncOverlay();
 };
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupFullscreenOverlay);
-else setupFullscreenOverlay();
+const startPageControls = () => (TouchControls.active() ? TouchControls.init(game) : setupFullscreenOverlay());
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startPageControls);
+else startPageControls();

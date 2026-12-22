@@ -1,13 +1,8 @@
-// Rot Carrier (Famine regular enemy #5):
-// Hunched plague-husk with a toxic spore sac. Patrols slowly, swells with an amber
-// telegraph when the knight closes in, and ruptures a clearly bounded pixel spore cloud
-// (area denial). Also drops a brief telegraphed death-spore puff when slain.
 const ROT_CONFIG = {
   hp: 3,
   walkSpeed: 34,
   visionRange: 240,
   ruptureRange: 92,
-  telegraphMs: 680,
   cooldownMs: 3200,
   cloudRadius: 34,
   cloudFuseMs: 360,
@@ -52,7 +47,6 @@ const RotCarrier = {
     ];
     for (let y = 2; y < size - 2; y++) {
       for (let x = 2; x < size - 2; x++) {
-        // Pseudo-noise jagged miasma boundary + multi-lobe volume
         const noise = ((Math.sin(x * 0.43 + y * 0.31) + Math.cos(x * 0.27 - y * 0.51)) * 1.4);
         let best = 999;
         for (const [lx, ly, lr] of lobes) {
@@ -110,7 +104,6 @@ const RotCarrier = {
       homeX: x,
       dir: -1,
       nextRuptureAt: 0,
-      lastCloudTick: 0,
     });
     RotCarrier.face(rot, -1);
     rot.anims.play("rot_walk", true);
@@ -173,7 +166,6 @@ const RotCarrier = {
   onDamaged(scene, rot, hp, hitDir = -1) {
     if (hp <= 0) {
       rot.setData("state", "dead");
-      // Brief telegraphed death-spore puff (can be stepped away from cleanly)
       RotCarrier.spawnSporeCloud(scene, rot.x, rot.body.bottom, 480, 1800);
       return;
     }
@@ -259,7 +251,6 @@ const RotCarrier = {
       });
     }
 
-    // Bounded Spore Cloud hazard tick + lifetime cleanup
     if (scene.sporeClouds) {
       scene.sporeClouds.getChildren().slice().forEach((cloud) => {
         if (!cloud.active) return;

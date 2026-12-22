@@ -1,5 +1,3 @@
-// Phaser owns decoding, master volume and gesture unlock. Submixes live on the
-// sound manager so a scene pause can still fade the score and filter the room.
 const AudioDirector = {
   beds: ["outskirts_wind", "acid_moat", "blightward_alley", "roofwalk_gale",
     "refuge_sanctuary", "cathedral_drone", "torch_crackle"],
@@ -34,7 +32,6 @@ const AudioDirector = {
     cut.frequency.value = 2400;
     cut.gain.value = -3;
     hp.connect(cut).connect(environment.gain);
-    // Early stone reflections extend the short cathedral samples to ~420 ms.
     const hall = ctx.createGain();
     hall.connect(manager.destination);
     for (const [seconds,level] of [[.069,.27],[.146,.15],[.24,.07]]) {
@@ -91,8 +88,6 @@ const AudioDirector = {
     }
     this.tick();
   },
-  // Menu music starts softly (0) and swells smoothly to a gentle level (0.34, below gameplay music)
-  // so button hover/press SFX remain clearly audible.
   MENU_TARGET_LEVEL: 0.34,
   playMenu(scene, fadeInMs = 2800) {
     if (!SHOWCASE_CONFIG.audio || !scene?.cache.audio.exists("music_menu")) return;
@@ -160,7 +155,6 @@ const AudioDirector = {
     this.loops.clear();
     this.track = null;
     this.exploreSeek = 0;
-    // Finish fading out any lingering menu theme smoothly into the in-game score instead of hard-cutting.
     if (hadMenu) this.fadeOutMenu(scene, 650);
     else this.stopMenu();
     this.mix = this.buses(scene);
@@ -183,8 +177,6 @@ const AudioDirector = {
     this.track = null;
     this.exploreSeek = 0;
   },
-  // Keep the same sound when adjacent rooms share a bed. A reversed fade starts
-  // at its current level even when the player doubles back through a doorway.
   fade(scene,key,to,ms,seek=0,curve="linear") {
     let l = this.loops.get(key);
     if (!l) {
@@ -217,8 +209,6 @@ const AudioDirector = {
       if (v !== l.output) l.sound.setVolume(l.output = v);
     }
   },
-  // All music levels reduced by 20% (explore: 0.48 -> 0.384, boss/miniboss: 0.56 -> 0.448)
-  // and all score transitions use smooth equal-power crossfades by default.
   score(scene,name,ms=1200,curve="power") {
     const key = name && "music_famine_" + name;
     if (key === this.track) return;
@@ -266,18 +256,8 @@ const AudioDirector = {
       ["amb_creak_metal",11,18,.18],["amb_crow_caw",9,16,.20],["amb_creak_metal",11,18,.18],
       ["amb_stone_drip",5,11,.22],null,["amb_stone_drip",12,20,.14],
   ],
-  engage(scene) {
-    this.enter(scene);
-    this.score(scene,null,900,"power");
-    this.fade(scene,"amb_cathedral_drone",.14,350);
-  },
   boss(scene) { this.score(scene,"boss",1200,"power"); },
   phase2(scene) { this.score(scene,"boss_p2",1200,"power"); },
-  playMusic(scene, key) {
-    if (key === "music_menu") return this.playMenu(scene);
-    const name = key?.startsWith("music_famine_") ? key.slice("music_famine_".length) : key;
-    return this.score(scene, name, 1200, "power");
-  },
   defeat(scene) {
     this.score(scene,null,1200,"exp");
     this.fade(scene,"amb_cathedral_drone",.24,600);

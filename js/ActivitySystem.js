@@ -1,5 +1,3 @@
-// Miniboss arena-gate & combat-lock controller with animated FamineRedesign portcullis gates.
-// NPCs, lore plaques, secret caches, and puzzles remain scrapped.
 const ActivitySystem = {
   INTERACT_RADIUS: 42,
 
@@ -68,11 +66,8 @@ const ActivitySystem = {
           .setDepth(depths.leaf)
           .setMask(mask)
           .setVisible(false);
-        // FRONT stands on the floor like the gate canvas, but is taller: the east wall goes up to the top of the room.
         const addFront = (depth) => scene.add.image(left, raw.floorY, prefix + "front").setOrigin(0, 1).setDepth(depth);
         const hasFront = gateSpec.layers.front && scene.textures.exists(prefix + "front");
-        // The same picture twice: the gate canvas's part behind the actors, and the wall east of the opening over
-        // them and the fog, open or closed.
         const frontUpper = hasFront ? addFront(depths.frontUpper) : null;
         if (frontUpper) frontUpper.setCrop(0, frontUpper.height - canvas.height, frontUpper.width, canvas.height);
         const front = hasFront ? addFront(depths.front) : null;
@@ -86,7 +81,6 @@ const ActivitySystem = {
             scene.ground.add(block);
           }
         }
-        // The west half of the same picture belongs to the room's other arch and stays as it is.
         let wall = null;
         const painted = gateSpec.wall && scene.children.list.find((o) => o.texture && o.texture.key === gateSpec.wall);
         if (painted) {
@@ -120,7 +114,6 @@ const ActivitySystem = {
       const blocker = scene.add.rectangle(raw.x, raw.floorY - bh / 2, bw, bh, 0x000000, 0);
       scene.physics.add.existing(blocker, true);
       blocker.isPlatform = false;
-      blocker.isGateBlocker = true;
       scene.ground.add(blocker);
       item.collider = blocker;
       ActivitySystem.applyGateVisual(item, isOpen, false, scene);
@@ -134,27 +127,23 @@ const ActivitySystem = {
       dialogueOpenFor: null,
       prompt: null,
       panel: null,
-      toast: null,
       toastUntil: 0,
       arenaLocks: {},
     };
   },
 
-  // A key lying on the floor (placeholder art drawn here until the owner approves a sprite).
   createKey(scene, raw) {
     if (!scene.textures.exists("cathedral_key")) {
       const tex = scene.textures.createCanvas("cathedral_key", 16, 8);
       const ctx = tex.getContext();
       ctx.fillStyle = "#e4c25a";
-      ctx.fillRect(1, 1, 5, 6); // bow
-      ctx.fillRect(6, 3, 9, 2); // shaft
-      ctx.fillRect(11, 5, 1, 2); // teeth
+      ctx.fillRect(1, 1, 5, 6);
+      ctx.fillRect(6, 3, 9, 2);
+      ctx.fillRect(11, 5, 1, 2);
       ctx.fillRect(13, 5, 2, 2);
-      ctx.clearRect(3, 3, 1, 2); // hole in the bow
+      ctx.clearRect(3, 3, 1, 2);
       tex.refresh();
     }
-    // Room 4: the owner's painted 16x7 key lies on the kneeling statue's hands (statue art px (12,26) = room px (1407,150) before the 2026-12-20 nudge of 3 px left, 4 px down, then 5 px right (net 2 px right of the original, 4 px down);
-    // the pickup column is room px x 1480, floor 272), just above DRESSING (-2). Everywhere else: the placeholder.
     const statueKey = "famine_redesign_" + (raw.template || raw.roomId) + "_key_statue_key";
     const onStatue = scene.textures.exists(statueKey);
     const sprite = onStatue
@@ -179,7 +168,6 @@ const ActivitySystem = {
       }
       if (art.moving && art.moving.scene) art.moving.setVisible(false);
       if (art.frontUpper && art.frontUpper.scene) art.frontUpper.setVisible(isOpen);
-      // Opening after a trap, it stays over him until the lift is done.
       const lifting = isOpen && wasClosed && playFeedback && scene;
       if (!lifting) ActivitySystem.setTrapLayers(item, false);
       if (item.sprite && item.sprite.scene) {
@@ -245,12 +233,10 @@ const ActivitySystem = {
     }
     if (playFeedback && isOpen && scene) {
       Sfx.play(scene, item.keyFlag ? "gate_cathedral_unseal" : "gate_release", 0.82);
-      // A shaking gate brings its own small shakes, one per jolt.
       if (scene.shakeCamera && !(art && (art.spec.animation.shake || art.spec.trap))) scene.shakeCamera(110, 0.0022);
     }
   },
 
-  // While it holds him the gate's pieces are over the actors and its blocker ends at the trap face.
   setTrapLayers(item, raised) {
     const art = item.gateArt;
     if (!art || !art.spec.trap || !!art.raised === raised) return;
@@ -268,14 +254,10 @@ const ActivitySystem = {
     block.body.updateFromGameObject();
   },
 
-  // A gate with a trapRoom drops shut once the hero is wholly inside that room, and opens again when the boss is
-  // dead. Nothing is saved: a death or a reload builds the gate afresh from its flags, so it is open again.
   updateTrap(scene, item) {
     const p = scene.player.body;
-    // No living boss (dead, or combat switched off) means no trap: nothing could ever let him out.
     const fight = !!scene.hollowKing && !scene.hollowKing.defeated;
     if (item.state === "trapped") {
-      // West of it while shut can only be a warp: open it at once.
       if (!fight || p.center.x < item.x) ActivitySystem.applyGateVisual(item, true, !fight, scene);
       return;
     }
@@ -284,9 +266,9 @@ const ActivitySystem = {
     if (!room || p.left < Math.max(room.minX, item.collider.body.right + 8, item.x + ((item.gateArt && item.gateArt.spec.trap && item.gateArt.spec.trap.faceX) || 0) + 2) || p.right > room.maxX ||
       p.bottom < room.minY || p.bottom > room.maxY) return;
 
-    ActivitySystem.applyGateVisual(item, false, false, scene); // solid from this frame on
+    ActivitySystem.applyGateVisual(item, false, false, scene);
     item.state = "trapped";
-    Sfx.play(scene, "arena_lock", 0.78);
+    Sfx.play(scene, "gate_cathedral_unseal", 0.82);
     const art = item.gateArt;
     if (!art) return;
     const anim = art.spec.animation;
@@ -302,7 +284,6 @@ const ActivitySystem = {
         art.motion = null;
         art.moving.setVisible(false);
         item.sprite.setVisible(true);
-        Sfx.play(scene, "gate_cathedral_slam", 0.92);
         if (typeof ArenaWall !== "undefined") ArenaWall.slam(scene, anim.dust, item.x + 4, item.floorY, art.spec.trap && art.spec.trap.dust);
       },
     });
@@ -371,7 +352,6 @@ const ActivitySystem = {
     const safeLines = (Array.isArray(lines) ? lines : [String(lines || "")]).slice(0, 3);
     const key = "act_panel_" + title + "_" + safeLines.join("|");
     UITheme.cardKey(scene, key, { title, lines: safeLines, minWidth: 200 });
-    // A boss bar holds the bottom of the screen; the panel then sits above it.
     const barUp = [scene._hkHud, scene._minibossHud].some((hud) => hud && hud.container.visible);
     st.panel = scene.add
       .image(vp.x + vp.w / 2, vp.y + vp.h - (barUp ? 48 : 14), key)
@@ -397,8 +377,6 @@ const ActivitySystem = {
     st.toastUntil = scene.time.now + durationMs;
   },
 
-  // In-world labels are just the name (owner 2026-12-18): no verbs. Only a locked thing says so.
-  // A gate with no key (it rises when its miniboss dies) has no label at all.
   promptForItem(item) {
     if (item.kind === "gate" || item.kind === "shortcut") {
       if (!item.keyFlag) return "";
@@ -436,10 +414,7 @@ const ActivitySystem = {
         ActivitySystem.showToast(scene, item.name || "Supply Cache", "Exploration mode — cache rewards disabled.", 1800);
         return true;
       }
-      if (SaveManager.hasClaimedReward(item.id)) {
-        ActivitySystem.showToast(scene, item.name || "Supply Cache", "Already looted.", 1600);
-        return true;
-      }
+      if (SaveManager.hasClaimedReward(item.id)) return true;
       if (item.requiredFlag && !SaveManager.getFlag(item.requiredFlag)) {
         Sfx.play(scene, "parry_fail", 0.45, { cooldownMs: 180 });
         ActivitySystem.showToast(scene, item.name || "Locked Cache", item.lockHint || "Defeat the guardian to unseal.", 2200);
@@ -450,7 +425,6 @@ const ActivitySystem = {
       item.state = "claimed";
       if (item.sprite) item.sprite.setAlpha(0.55).setTint(0x6d7d6e);
       if (item.halo && item.halo.scene) item.halo.setVisible(false);
-      // Supply cache reward: restore full HP and stamina cleanly
       const p = scene.player;
       if (p && p.active) {
         p.setData("hp", p.getData("maxHp") || 100);
@@ -459,15 +433,11 @@ const ActivitySystem = {
       }
       Sfx.play(scene, "cache_open", 0.78);
       Sfx.play(scene, "secret_reveal", 0.72);
-      ActivitySystem.showToast(scene, item.name || "Supply Cache", item.rewardText || "Supplies recovered — Health & Stamina restored.", 2600);
       return true;
     }
 
     if (item.kind === "puzzle" || item.kind === "lever") {
-      if (item.state === "solved") {
-        ActivitySystem.showToast(scene, item.name || "Lever", "Mechanism already engaged.", 1400);
-        return true;
-      }
+      if (item.state === "solved") return true;
       item.state = "solved";
       if (item.flag) SaveManager.setFlag(item.flag, true);
       if (item.sprite) item.sprite.setTint(0x98f2d8);
@@ -477,25 +447,21 @@ const ActivitySystem = {
       Sfx.play(scene, "mechanism_click", 0.8);
       Sfx.play(scene, "puzzle_solved", 0.7);
       ActivitySystem.syncGates(scene, true);
-      ActivitySystem.showToast(scene, item.name || "Mechanism", item.solvedText || "Stone mechanism shifted. Gate unsealed.", 2400);
       return true;
     }
 
     if (item.kind === "key") {
-      // A review session never writes progress.
       if (typeof EnvReviewMode === "undefined" || EnvReviewMode.canPersistProgress()) SaveManager.setFlag(item.flag, true);
       item.state = "solved";
       if (item.sprite) item.sprite.destroy();
       if (item.halo) item.halo.destroy();
       Sfx.play(scene, "key_pickup", 0.96);
-      ActivitySystem.showToast(scene, item.name, "", 2200);
       return true;
     }
 
     if (item.kind === "gate" && item.keyFlag && item.state === "idle" && SaveManager.getFlag(item.keyFlag)) {
       SaveManager.setFlag(item.requiredFlag, true);
       ActivitySystem.syncGates(scene, true);
-      ActivitySystem.showToast(scene, item.name, "", 2200);
       return true;
     }
 

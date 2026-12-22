@@ -1,21 +1,17 @@
-// The Starved (Famine, M1.6): slow ground melee. Shuffles toward the knight,
-// winds up with flashing eyes (hits do not interrupt it), throws itself into a
-// grabbing lunge, and lies on the ground after it: the punish window.
-// Placed in LDtk as the "Starved" entity; reset like rats on restart.
 const STARVED_CONFIG = {
   hp: 3,
-  walkSpeed: 30,         // px/s (rat: 50)
-  visionRange: 260,      // px, needs line of sight
-  visionHeight: 48,      // px of vertical difference it still reacts to
-  lungeTrigger: 150,     // px: starts the wind-up inside this distance
-  windupFrameMs: 150,    // 4 frames = 600 ms warning
-  lungeMs: 300,          // the dangerous part
-  lungeSpeed: 460,       // px/s during the lunge (about 140 px)
+  walkSpeed: 30,
+  visionRange: 260,
+  visionHeight: 48,
+  lungeTrigger: 150,
+  windupFrameMs: 150,
+  lungeMs: 300,
+  lungeSpeed: 460,
   lungeDamage: 30,
-  groundFrameMs: [70, 60, 80, 90, 100, 100, 100, 80, 70, 80, 70], // 900 ms on the ground
-  cooldownMs: 2500,      // from one wind-up start to the next
-  body: { w: 14, h: 46, x: 42, y: 54 }, // facing right, inside the 100x100 frame
-  reach: { w: 26, h: 26, y: 8 },        // lunge grab zone in front of the body
+  groundFrameMs: [70, 60, 80, 90, 100, 100, 100, 80, 70, 80, 70],
+  cooldownMs: 2500,
+  body: { w: 14, h: 46, x: 42, y: 54 },
+  reach: { w: 26, h: 26, y: 8 },
 };
 
 const Starved = {
@@ -97,14 +93,13 @@ const Starved = {
   },
 
   onDamaged(scene, s, hp, hitDir) {
-    if (hp <= 0 || s.getData("state") !== "idle") return; // preserve windup super-armor & ground punish
+    if (hp <= 0 || s.getData("state") !== "idle") return;
     s.setData({ state: "hurt", hurtUntil: scene.time.now + 240 });
     s.setDragX(650);
     s.setVelocityX(hitDir * 68);
     s.anims.play("starved_hurt");
   },
 
-  // World rectangle the lunge can grab: just in front of the body.
   reachRect(s) {
     const r = STARVED_CONFIG.reach;
     const b = s.body;
@@ -137,7 +132,7 @@ const Starved = {
             Phaser.Geom.Intersects.RectangleToRectangle(Starved.reachRect(s), player.body)) {
           s.setData("lungeHit", true);
           scene.hurtPlayer(C.lungeDamage, s.getData("dir"), s);
-          if (s.getData("state") === "stunned") return; // parried
+          if (s.getData("state") === "stunned") return;
         }
         const atLedge = s.body.blocked.down && !Starved.groundAhead(scene, s, s.getData("dir"));
         if (elapsed >= C.lungeMs || s.body.blocked.left || s.body.blocked.right || atLedge) {
@@ -170,7 +165,6 @@ const Starved = {
         if (s.body.blocked.down) s.setVelocityX(0);
         return;
       }
-      // idle / approach
       if (!Starved.canSee(scene, s)) {
         s.setVelocityX(0);
         if (!s.anims.isPlaying || s.anims.currentAnim.key !== "starved_idle") s.anims.play("starved_idle");

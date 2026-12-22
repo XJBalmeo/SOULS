@@ -1,27 +1,14 @@
-// The cathedral (room 6) is framed whole (owner 2026-12-18): the view eases from the normal 512 px to the room's
-// own 672, centred on the room so none of the entrance hall is in it, and in the same movement pans up until the
-// whole rose window shows. The floor moves down the screen with the pan and stays in view.
-// Nothing snaps. Zoom, pan and centring are one eased blend from the normal follow, driven by where he stands on a
-// stretch of floor and smoothed by a critically damped spring: stop halfway and it holds, turn back and it
-// retraces. It is all the way there a quarter into the room, and while the boss lives it then stays locked there;
-// only after the kill does walking out ease it back. A fall in the room (death, or the Death parry encounter)
-// eases it back to the normal view of him, and reviving eases it out again.
-// While the camera is taken over, its free follow is carried on here, so taking over and handing back cannot jump.
-// The view does not change while the cathedral gate is shut.
-// Screen-fixed objects (HUD, overlays) are counter-scaled for the render only, so they keep their size and
-// position and all the code that places them by scene.viewport stays as it is.
 const ROOM_ZOOM_CONFIG = {
   template: "Level_4",
   baseZoom: 2.5,
-  viewTopPx: 182, // top of the zoomed view from the room top: keeps ground visible above the boss bar (owner)
-  startPx: -200, // the stretch of floor the move is spread over, measured from the room's west edge
-  endPx: 120, // the spring trails him a little, so the move is done by 168 px, a quarter of the room
-  stiffness: 5, // spring rate, 1/s: lower is lazier
-  fallStiffness: 3, // back to him as he falls, and out again if he parries Death and rises
-  warpPx: 100, // further than this in one frame is a teleport, not walking
+  viewTopPx: 182,
+  startPx: -200,
+  endPx: 120,
+  stiffness: 5,
+  fallStiffness: 3,
+  warpPx: 100,
 };
 
-// Critically damped spring: s = { x, v } moves toward target without overshooting.
 function roomZoomSpring(s, target, rate, dt) {
   const d = s.x - target;
   const k = (s.v + rate * d) * dt;
@@ -41,10 +28,10 @@ const RoomZoom = {
     if (!room) return;
     const C = ROOM_ZOOM_CONFIG;
     const cam = scene.cameras.main;
-    const zoom = { x: 0, v: 0 }; // progress along the stretch of floor, smoothed
-    let free = null; // while taken over: the centre the normal follow would have
-    let held = false; // in with the living boss: locked on the room
-    let rising = false; // revived, still on the way back out
+    const zoom = { x: 0, v: 0 };
+    let free = null;
+    let held = false;
+    let rising = false;
     const last = { x: 0, y: 0 };
     const moved = [];
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -64,7 +51,6 @@ const RoomZoom = {
       last.x = p.x;
       last.y = p.y;
       const away = scene.isSpawning || scene.currentWing !== room.wing;
-      // Spawning or teleporting: the camera is being placed, there is nothing to ease.
       if (away || warped) release();
       if (away) return;
 
@@ -80,7 +66,6 @@ const RoomZoom = {
       roomZoomSpring(zoom, at, rising ? C.fallStiffness : C.stiffness, Math.min(delta, 100) / 1000);
       if (zoom.x === 0) {
         if (fallen) {
-          // All the way back on him. The lock is remembered for the revive.
           const keep = held;
           release();
           held = keep;
@@ -90,7 +75,6 @@ const RoomZoom = {
         return;
       }
 
-      // The normal follow, one frame on (what Camera.preRender does with the lerp set by Spawn, in the wing).
       const wb = scene.wingBounds[room.wing];
       const margin = SPAWN_CONFIG.cameraEdgeMarginPx;
       const halfW = cam.width / C.baseZoom / 2;
@@ -99,8 +83,6 @@ const RoomZoom = {
       free.x = clamp(free.x + (p.x - cam.followOffset.x - free.x) * cam.lerp.x, wb.minX - margin + halfW, wb.maxX + margin - halfW);
       free.y = clamp(free.y + (p.y - cam.followOffset.y - free.y) * cam.lerp.y, wb.minY + halfH, wb.maxY - halfH);
 
-      // From that view to the room's, flat at both ends. The width grows by a constant ratio, which reads as an
-      // even pull-back.
       const e = 0.5 - Math.cos(Math.PI * zoom.x) / 2;
       const roomW = room.maxX - room.minX;
       const w = 2 * halfW * Math.pow(roomW / (2 * halfW), e);
@@ -111,7 +93,7 @@ const RoomZoom = {
       const cy = free.y + e * (room.minY + C.viewTopPx + roomH / 2 - free.y);
 
       cam.setZoom(z);
-      cam.setBounds(cx - w / 2, cy - h / 2, w, h); // bounds the size of the view: the camera sits exactly there
+      cam.setBounds(cx - w / 2, cy - h / 2, w, h);
     };
 
     const before = () => {

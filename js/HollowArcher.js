@@ -1,34 +1,26 @@
-// Hollow Archer (Famine): a ranged enemy using the owner's HOLLOW_ARCHER_*
-// sheets. Takes a moment to reach for an arrow, nock, draw (with an amber
-// full draw) and shoot straight at chest height, reloads, and runs away
-// to make distance when the knight gets close. Placed in LDtk as "HollowArcher"; resets on retry.
 const ARCHER_CONFIG = {
   hp: 3,
-  visionRange: 420,     // px, needs a clear line of sight
-  visionHeight: 56,     // px: only shoots at a knight roughly level with it (arrows fly flat)
-  loseSightMs: 600,     // a draw is cancelled after this long without sight
-  // Draw (grab -> nock -> draw -> hold) frame durations across frames 0..10 of
-  // HOLLOW_ARCHER_ATTACK.png (1300 ms total before firing).
+  visionRange: 420,
+  visionHeight: 56,
+  loseSightMs: 600,
   drawFrameMs: [120, 110, 110, 110, 110, 100, 100, 90, 150, 150, 150],
-  // Release follow-through durations across frames 11..16 of HOLLOW_ARCHER_ATTACK.png.
   releaseFrameMs: [55, 55, 60, 60, 35, 35],
-  // Run: per-frame ms for the 12 frames of HOLLOW_ARCHER_RUN.png.
   runFrameMs: [91, 91, 46, 45, 46, 45, 91, 91, 46, 45, 46, 45],
-  reloadMs: 1500,       // from release until it can start grabbing the next arrow
+  reloadMs: 1500,
   hurtFrameMs: [50, 45, 35, 20, 35, 30, 65, 55, 45, 40],
   deathFrameMs: [35, 35, 40, 35, 40, 40, 40, 40, 40, 35, 25, 25, 20, 45, 45, 400],
-  arrowSpeed: 320,      // px/s, straight, no drop
-  arrowRange: 600,      // px before the arrow disappears
+  arrowSpeed: 320,
+  arrowRange: 600,
   arrowDamage: 15,
-  arrowHeight: 7,       // px below sprite centre (y=57 in 100x100 frame: 43 px above floor)
-  arrowMuzzle: 11,      // px in front of sprite centre where arrows appear
-  retreatTriggerRange: 130,   // knight closer than this triggers retreat run
-  retreatInterruptRange: 85,  // knight this close during early grab/nock aborts draw to flee
-  retreatSafeRange: 210,      // stops retreating once this far from the knight
-  retreatSpeed: 105,          // px/s retreat speed
-  retreatMaxMs: 1400,         // max single retreat run duration
-  retreatCooldownMs: 1200,    // cooldown after ending a retreat so cornered archers still fight
-  body: { w: 20, h: 52, x: 40, y: 48 }, // inside the 100x100 frame, feet at y=100
+  arrowHeight: 7,
+  arrowMuzzle: 11,
+  retreatTriggerRange: 130,
+  retreatInterruptRange: 85,
+  retreatSafeRange: 210,
+  retreatSpeed: 105,
+  retreatMaxMs: 1400,
+  retreatCooldownMs: 1200,
+  body: { w: 20, h: 52, x: 40, y: 48 },
 };
 
 const HollowArcher = {
@@ -56,12 +48,10 @@ const HollowArcher = {
     scene.createAnimOnce({ key: "archer_death", frames: timed("archer_death", C.deathFrameMs, 0), repeat: 0 });
   },
 
-  // Called once per GameScene.create, before spawning.
   setup(scene) {
     HollowArcher.createAnims(scene);
     scene.archers = scene.add.group();
     scene.arrows = scene.physics.add.group({ allowGravity: false });
-    // Walls stop arrows; one-way platforms and ropes do not.
     scene.physics.add.overlap(scene.arrows, scene.ground, (arrow) => {
       if (!arrow.active) return;
       const dir = -Math.sign(arrow.body.velocity.x || 1);
@@ -70,9 +60,9 @@ const HollowArcher = {
       arrow.destroy();
     }, (arrow, block) => !block.isPlatform && !block.isRope);
     scene.physics.add.overlap(scene.player, scene.arrows, (player, arrow) => {
-      if (!arrow.active || arrow.getData("deflected") || scene.isPlayerInvulnerable()) return; // a roll passes straight through
+      if (!arrow.active || arrow.getData("deflected") || scene.isPlayerInvulnerable()) return;
       const direction = Math.sign(arrow.body.velocity.x) || 1;
-      if (Guard.deflectArrow(scene, arrow, direction)) return; // parried: it flies back
+      if (Guard.deflectArrow(scene, arrow, direction)) return;
       arrow.destroy();
       Sfx.play(scene, "arrow_hit", 0.8);
       scene.hurtPlayer(ARCHER_CONFIG.arrowDamage, direction, { kind: "arrow" });
@@ -99,7 +89,7 @@ const HollowArcher = {
       retreatCooldownUntil: 0,
       arrow: null,
     });
-    HollowArcher.face(archer, -1); // watches toward the room entrance until it sees the knight
+    HollowArcher.face(archer, -1);
     archer.anims.play("archer_idle");
     archer.once("destroy", () => {
       HollowArcher.stopDrawSound(archer);
@@ -149,7 +139,6 @@ const HollowArcher = {
     }
   },
 
-  // dir: -1 faces left, 1 faces right. The body offset is mirrored with the art.
   face(archer, dir) {
     const b = ARCHER_CONFIG.body;
     const facing = dir < 0 ? -1 : 1;
@@ -214,7 +203,7 @@ const HollowArcher = {
     if ((scene.parryDeath && scene.parryDeath.isActive()) || !archer.active || archer.getData("hp") <= 0) return;
     const dir = archer.getData("dir") || 1;
     const old = archer.getData("arrow");
-    if (old && old.active) old.destroy(); // one arrow in flight per archer
+    if (old && old.active) old.destroy();
     const spawnX = archer.x + dir * C.arrowMuzzle;
     const spawnY = archer.y + C.arrowHeight;
     archer.setData("state", "reload");
@@ -231,14 +220,13 @@ const HollowArcher = {
     arrow.setDepth(11);
     arrow.setFlipX(dir < 0);
     arrow.body.setSize(28, 4);
-    arrow.body.setOffset(2, 1); // hitbox on the shaft of the 32x7 arrow
+    arrow.body.setOffset(2, 1);
     arrow.body.allowGravity = false;
     arrow.setVelocityX(dir * C.arrowSpeed);
     arrow.setData({ startX: arrow.x, dir });
     archer.setData("arrow", arrow);
   },
 
-  // White fading streak behind a flying arrow, so the knight sees it coming.
   drawTrail(scene, arrow) {
     const dir = Math.sign(arrow.body.velocity.x);
     let trail = arrow.getData("trail");
@@ -247,7 +235,6 @@ const HollowArcher = {
       arrow.setData("trail", trail);
       arrow.once("destroy", () => trail.destroy());
     }
-    // A deflected arrow turns around: the streak restarts from the turn.
     if (dir !== arrow.getData("trailDir")) arrow.setData({ trailDir: dir, trailFrom: arrow.x });
     const length = Math.min(56, Math.abs(arrow.x - arrow.getData("trailFrom")));
     const tail = Math.round(arrow.x - dir * 14);
@@ -338,7 +325,7 @@ const HollowArcher = {
         if (sees && distX < C.retreatTriggerRange && retreatReady && HollowArcher.canMove(scene, archer, away)) {
           HollowArcher.startRetreat(scene, archer, away, time);
         } else if (sees) {
-          HollowArcher.face(archer, towardPlayer); // direction is locked for the whole draw
+          HollowArcher.face(archer, towardPlayer);
           archer.setData("state", "draw");
           archer.anims.play("archer_draw");
           const snd = Sfx.play(scene, "bow_draw", 0.7);
@@ -357,7 +344,7 @@ const HollowArcher = {
         ) {
           HollowArcher.startRetreat(scene, archer, away, time);
         } else if (time - archer.getData("lastSeenAt") > C.loseSightMs) {
-          archer.setData("state", "idle"); // lowers the bow when the knight hides
+          archer.setData("state", "idle");
           archer.anims.play("archer_idle");
           HollowArcher.stopDrawSound(archer);
         }

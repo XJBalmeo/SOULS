@@ -1,9 +1,3 @@
-// The one look of every UI surface: "iron and bronze reliquary" (docs/UI_THEME.md). The frames take their
-// colours from the owner's health and stamina bar. The lettering is an original pixel serif drawn below, so no
-// font file or licence is involved, and any string can be shown (names and lines from the level data included).
-
-// Glyph rows, "/" separated. Capitals and digits start at row 0 (9 rows), small letters at row 3 (x-height 6);
-// a leading "n:" gives another start row. Rows 9-10 are the descenders.
 const UI_GLYPHS = {
   A: "...#.../...#.../..#.#../..#.#../.#...#./.#####./.#...#./#.....#/##...##",
   B: "#####./.#...#/.#...#/.#..#./.####./.#...#/.#...#/.#...#/#####.",
@@ -45,6 +39,7 @@ const UI_GLYPHS = {
   l: "0:##./.#./.#./.#./.#./.#./.#./.#./###",
   m: "3:##.#.#./.##.#.#/.#..#.#/.#..#.#/.#..#.#/###.###",
   n: "3:##.#./.##.#/.#..#/.#..#/.#..#/###.#",
+  ñ: "0:.##.#/#.##./...../##.#./.##.#/.#..#/.#..#/.#..#/###.#",
   o: "3:.###./#...#/#...#/#...#/#...#/.###.",
   p: "3:####./.#..#/.#..#/.#..#/.#..#/.###./.#.../###..",
   q: "3:.####/#..#./#..#./#..#./#..#./.###./...#./..###",
@@ -102,21 +97,21 @@ const UI_GLYPHS = {
 const UITheme = {
   C: {
     void: "#0a100c",
-    iron: "#1a1a14", // the health bar's own plate
+    iron: "#1a1a14",
     bronzeDark: "#2c1c0d",
     bronze: "#4b3118",
     bronzeLight: "#7a5a2e",
-    gilt: "#b18232", // the health bar's trail colour
+    gilt: "#b18232",
     giltBright: "#e8c877",
-    text: "#ffffff", // all lettering (owner 2026-12-18)
-    textOff: "#6e6e6e", // unavailable entries only
+    text: "#ffffff",
+    textOff: "#6e6e6e",
     blood: "#a04445",
     bloodDark: "#581416",
     sage: "#87a08d",
     stone: "#2b342a",
     stoneLight: "#3d4a3a",
   },
-  LINE: 13, // text line height in font pixels
+  LINE: 13,
   missing: new Set(),
 
   glyph(ch) {
@@ -145,7 +140,6 @@ const UITheme = {
     return Math.max(0, w - track);
   },
 
-  // Splits on newlines and, with maxWidth, between words.
   wrap(content, maxWidth = Infinity, track = 1) {
     const out = [];
     for (const paragraph of String(content).split("\n")) {
@@ -162,8 +156,6 @@ const UITheme = {
     return out;
   },
 
-  // Draws one line; (x, y) is the top left of the capitals. Lettering has no outline (owner 2026-12-18), so
-  // whatever it stands on has to be dark enough to read against.
   line(ctx, text, x, y, color = this.C.text, track = 1) {
     ctx.fillStyle = color;
     let gx = x;
@@ -182,7 +174,6 @@ const UITheme = {
     this.line(ctx, text, Math.round(cx - this.lineWidth(text, track) / 2), y, color, track);
   },
 
-  // A canvas texture drawn once per key.
   texture(scene, key, w, h, draw) {
     if (!scene.textures.exists(key)) {
       const tex = scene.textures.createCanvas(key, Math.ceil(w), Math.ceil(h));
@@ -202,7 +193,6 @@ const UITheme = {
     });
   },
 
-  // A thin rule that fades out to both sides, with a diamond in the middle.
   divider(ctx, cx, y, w, color = this.C.gilt) {
     const half = Math.floor(w / 2);
     ctx.fillStyle = color;
@@ -223,7 +213,6 @@ const UITheme = {
     }
   },
 
-  // Iron plate with a bronze rim and cut corners, like the health bar's socket.
   panel(ctx, x, y, w, h, { accent = this.C.bronzeLight, alpha = 0.95 } = {}) {
     const C = this.C;
     const cut = (inset, color) => {
@@ -248,7 +237,6 @@ const UITheme = {
     }
   },
 
-  // A framed box with an optional title, divider and body lines, all centred.
   cardKey(scene, key, { title = "", lines = [], minWidth = 120, maxWidth = 380 } = {}) {
     if (scene.textures.exists(key)) return key;
     const body = lines.flatMap((l) => this.wrap(l, maxWidth));
@@ -263,21 +251,18 @@ const UITheme = {
     });
   },
 
-  // A soft pool of darkness under lettering that has to sit on a bright picture.
   shadeKey(scene, w, h) {
     return this.texture(scene, "ui_shade_" + w + "x" + h, w, h, (ctx) => {
       ctx.fillStyle = this.C.void;
-      ctx.globalAlpha = 0.13; // five flat layers, each a little further in
+      ctx.globalAlpha = 0.13;
       for (let i = 0; i < 5; i++) ctx.fillRect(i * 9, i * 2, w - i * 18, h - i * 4);
     });
   },
 
-  // The frame of a boss health bar (its fill is drawn over it).
   barKey(scene, barW, barH) {
     return this.texture(scene, "ui_bar_" + barW + "x" + barH, barW + 28, barH + 8, (ctx, w, h) => {
       const C = this.C;
       const mid = Math.floor(h / 2);
-      // End caps first, clear of the rim, so the rim's mid-bronze column is never notched.
       for (const x of [5, w - 6]) {
         this.diamond(ctx, x, mid, 5, C.void);
         this.diamond(ctx, x, mid, 4, C.bronzeLight);
@@ -294,9 +279,6 @@ const UITheme = {
     });
   },
 
-  // Screen UI marked `steady` does not move when the camera shakes. Call before any other set-up that moves
-  // screen objects for the render (RoomZoom), then call the returned function after it: the order of the two
-  // listeners is what keeps both restores right.
   steadyUI(scene) {
     const cam = scene.cameras.main;
     const moved = [];
@@ -326,7 +308,6 @@ const UITheme = {
     return () => scene.events.on("prerender", shift);
   },
 
-  // Shown while files load (only when there is something to load).
   loadingScreen(scene) {
     if (!scene.load.list.size) return;
     const { width, height } = scene.scale;

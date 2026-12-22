@@ -1,7 +1,3 @@
-// Famine atmospheric layers (Option A): mid-ground ruined Gothic skyline parallax,
-// RenderTexture-batched stratified stone interior walls, moonlit lancet windows with
-// diagonal pixel light shafts, architectural reliefs/props, flickering braziers & torches,
-// drifting ash/mist, and no combat VFX (owner, 2026-12-19).
 const BiomeAtmosphere = {
   preload(scene) {
     const v = "?v=" + Date.now();
@@ -79,7 +75,6 @@ const BiomeAtmosphere = {
     scene.waterBasins = [];
     scene.nextEmberAt = 0;
 
-    // Lightweight drifting ash/spore motes in viewport space
     scene.ashMotes = [];
     for (let i = 0; i < 24; i++) {
       const mote = scene.add
@@ -103,8 +98,6 @@ const BiomeAtmosphere = {
     }
   },
 
-  // Batches static interior brick walls, pilasters, arches, windows, and static stone props
-  // into a single RenderTexture per room to cut display-object count dramatically.
   renderRoomDecor(scene, decor, offsetX, offsetY, roomW = 800, roomH = 800) {
     if (!decor) return;
     const padRows = decor.padRows || 0;
@@ -116,7 +109,6 @@ const BiomeAtmosphere = {
         (w) => col >= w.col && col < w.col + w.wCols && row >= w.row && row < w.row + w.hRows,
       );
 
-    // Scratch sprite reused across RenderTexture stamps (never added to scene display list)
     const hasArch = scene.textures.exists("famine_arch");
     const hasV2 = scene.textures.exists("famine_v2_props");
     const stamp = scene.make.image({ key: "famine_props", frame: "bg_wall_q0", add: false });
@@ -148,7 +140,6 @@ const BiomeAtmosphere = {
       return true;
     };
 
-    // 1. Stratified interior stone walls (dark vault ceiling -> mid ashlar -> chamfered dado plinth)
     for (const [c0, r0, c1, r1] of decor.bgRects || []) {
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
@@ -164,7 +155,6 @@ const BiomeAtmosphere = {
           drawFrame(frame, offsetX + c * 16, offsetY + (padRows + r) * 16, 0, 0, 1);
         }
       }
-      // Optional Gothic pilaster ribs along tall halls (strictly opaque)
       if (decor.pilasterCols) {
         for (const pc of decor.pilasterCols) {
           if (pc < c0 || pc > c1) continue;
@@ -175,7 +165,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 1b. Recessed Gothic blind arches stamped flush onto interior stone walls
     if (scene.textures.get("famine_props").has("wall_arch_recess")) {
       for (const wa of decor.wallArches || []) {
         const wx = offsetX + wa.col * 16;
@@ -184,7 +173,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 1c. Sealed vestibule doorway backing behind left/right room transitions
     if (scene.textures.get("famine_props").has("portal_backing")) {
       for (const pt of decor.portals || []) {
         const px = offsetX + pt.col * 16;
@@ -193,7 +181,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 1d. High-craft FAMINE_ARCH large landmarks, facades, stained glass, niche bays & belfry piers
     if (hasArch && decor.archFeatures && decor.archFeatures.length) {
       const sortedArch = [...decor.archFeatures].sort((a, b) => (a.depth ?? -2) - (b.depth ?? -2));
       for (const af of sortedArch) {
@@ -226,7 +213,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 1e. Overhanging vault ribs & ceiling corbels (Ossuary / Crypt ceilings)
     if (hasArch && decor.ceilingCorbels && decor.ceilingCorbels.length) {
       for (const cc of decor.ceilingCorbels) {
         const cx = offsetX + cc.col * 16 + 8;
@@ -235,7 +221,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 1f. Structural platform supports & diagonal braces underneath one-way ledges
     if (hasArch && decor.platformSupports && decor.platformSupports.length) {
       for (const ps of decor.platformSupports) {
         const sx = offsetX + ps.col * 16 + 8;
@@ -261,7 +246,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 2. Gothic window frames (baked into room backdrop) + live moonlight shafts & glow halos
     for (const w of windows) {
       const wx = offsetX + w.col * 16;
       const wy = offsetY + (padRows + w.row) * 16;
@@ -285,7 +269,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 2b. Full ceiling-to-floor fluted Gothic columns (no floating shafts)
     if (scene.textures.get("famine_props").has("pillar_shaft")) {
       for (const fp of decor.fullPillars || []) {
         const px = offsetX + fp.col * 16 - 2;
@@ -299,7 +282,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 2c. Carved Gothic transition portals framing entrance/exit thresholds
     if (scene.textures.get("famine_props").has("portal_arch_l")) {
       for (const pt of decor.portals || []) {
         if (pt.jamb === false) continue;
@@ -309,7 +291,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 3. Static architectural props (stamped into backdrop) vs animated braziers/torches/foreground props
     for (const p of decor.props || []) {
       const px = offsetX + p.col * 16;
       const yOff = p.yOffset || 0;
@@ -386,7 +367,6 @@ const BiomeAtmosphere = {
       }
     }
 
-    // 3b. Native FAMINE_V2_PROPS dressing stamped directly onto static room RenderTexture
     if (hasV2 && decor.v2Props && decor.v2Props.length) {
       for (const vp of decor.v2Props) {
         const ox = vp.ox ?? 0.5;
@@ -415,7 +395,6 @@ const BiomeAtmosphere = {
     if (archStamp) archStamp.destroy();
     stamp.destroy();
 
-    // 4. Flooded water basins (layered dark teal body + sunlit/moonlit ripple crest at depth 12)
     BiomeAtmosphere.renderWaterBasins(scene, decor, offsetX, offsetY);
   },
 
@@ -468,7 +447,6 @@ const BiomeAtmosphere = {
       const w = 512, h = 288;
       const tex = scene.textures.createCanvas("famine_sky_bg", w, h);
       const ctx = tex.getContext();
-      // Banded twilight sky (no mushy blur) + pale harvest moon + faint stars
       const bands = [
         [0, 64, "#0b1210"], [64, 128, "#111e1a"], [128, 192, "#192a23"],
         [192, 240, "#23392e"], [240, 288, "#2c4637"],
@@ -477,7 +455,6 @@ const BiomeAtmosphere = {
         ctx.fillStyle = col;
         ctx.fillRect(0, y0, w, y1 - y0);
       }
-      // Clean stepped twilight transitions between sky bands (no harsh dotted scanline)
       const bandTransitions = [
         [63, 2, "#0e1815"],
         [127, 2, "#15241e"],
@@ -488,14 +465,12 @@ const BiomeAtmosphere = {
         ctx.fillStyle = col;
         ctx.fillRect(0, yy, w, hh);
       }
-      // Distant pale stars
       for (let i = 0; i < 48; i++) {
         const sx = (i * 97 + 31) % w;
         const sy = (i * 53 + 17) % 142;
         ctx.fillStyle = i % 3 === 0 ? "#c8dec0" : "#6c876e";
         ctx.fillRect(sx, sy, 1, 1);
       }
-      // Giant Pale Moon + subtle ringed aureole + pixel craters
       const mx = 392, my = 72;
       for (const [r, col] of [
         [52, "rgba(130, 174, 146, 0.14)"],
@@ -551,7 +526,6 @@ const BiomeAtmosphere = {
       for (const [x, bw, th] of towers) {
         const y0 = h - th;
         ctx.fillRect(x, y0 + 26, bw, th - 26);
-        // Pointed Gothic gable + thin belfry lancet
         const mid = x + bw / 2;
         for (let row = 0; row < 26; row++) {
           const span = Math.max(1, Math.floor((row / 26) * (bw * 0.45)));
@@ -561,8 +535,6 @@ const BiomeAtmosphere = {
         ctx.fillRect(mid - 1, y0 + 30, 2, 14);
         ctx.fillStyle = "#111b15";
       }
-      // Leave 2px transparent bottom margin so GL_REPEAT vertical sampling
-      // on tileSprite never wraps the solid base band into row 0 at the top.
       ctx.fillRect(0, h - 36, w, 34);
       tex.refresh();
     }

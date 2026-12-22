@@ -1,6 +1,6 @@
 // Hollow Archer (Famine): a ranged enemy using the owner's HOLLOW_ARCHER_*
 // sheets. Takes a moment to reach for an arrow, nock, draw (with an amber
-// full-draw glint) and shoot straight at chest height, reloads, and runs away
+// full draw) and shoot straight at chest height, reloads, and runs away
 // to make distance when the knight gets close. Placed in LDtk as "HollowArcher"; resets on retry.
 const ARCHER_CONFIG = {
   hp: 3,
@@ -101,10 +101,8 @@ const HollowArcher = {
     });
     HollowArcher.face(archer, -1); // watches toward the room entrance until it sees the knight
     archer.anims.play("archer_idle");
-    const glint = HollowArcher.createGlint(scene, archer);
     archer.once("destroy", () => {
       HollowArcher.stopDrawSound(archer);
-      HollowArcher.destroyGlint(archer, glint);
     });
     archer.on("animationcomplete", (anim) => {
       if (archer.getData("hp") <= 0) return;
@@ -126,44 +124,6 @@ const HollowArcher = {
     });
     scene.archers.add(archer);
     return archer;
-  },
-
-  createGlint(scene, archer) {
-    const container = scene.add.container(archer.x, archer.y).setDepth(11).setVisible(false);
-    const outer = scene.add.rectangle(0, 0, 4, 4, 0xffb84d).setAngle(45);
-    const core = scene.add.rectangle(0, 0, 2, 2, 0xfff0b8);
-    container.add([outer, core]);
-    archer.setData("glint", container);
-    return container;
-  },
-
-  syncGlint(archer) {
-    const glint = archer.getData("glint");
-    if (!glint || !glint.scene) return;
-    const frame = archer.anims.currentFrame;
-    const isFullDraw =
-      archer.active &&
-      archer.getData("hp") > 0 &&
-      archer.getData("state") === "draw" &&
-      frame &&
-      frame.textureFrame === 5;
-    if (!isFullDraw) {
-      glint.setVisible(false);
-      return;
-    }
-    const dir = archer.getData("dir") || 1;
-    glint.setPosition(
-      Math.round(archer.x + dir * ARCHER_CONFIG.arrowMuzzle),
-      Math.round(archer.y + ARCHER_CONFIG.arrowHeight),
-    );
-    glint.setVisible(true);
-  },
-
-  destroyGlint(archer, glintRef = null) {
-    const glint = glintRef || (archer.data ? archer.getData("glint") : null);
-    if (!glint) return;
-    if (archer.data) archer.setData("glint", null);
-    if (glint.scene) glint.destroy();
   },
 
   stopDrawSound(archer) {
@@ -228,7 +188,6 @@ const HollowArcher = {
     HollowArcher.face(archer, away);
     archer.setVelocityX(away * ARCHER_CONFIG.retreatSpeed);
     archer.anims.play("archer_run", true);
-    HollowArcher.syncGlint(archer);
   },
 
   onDamaged(scene, archer, hp) {
@@ -236,7 +195,6 @@ const HollowArcher = {
     if (hp <= 0) {
       archer.setData("state", "dead");
       archer.setVelocityX(0);
-      HollowArcher.syncGlint(archer);
       return;
     }
     const away = scene.player.x < archer.x ? 1 : -1;
@@ -249,7 +207,6 @@ const HollowArcher = {
     } else {
       archer.setVelocityX(0);
     }
-    HollowArcher.syncGlint(archer);
   },
 
   fire(scene, archer) {
@@ -263,7 +220,6 @@ const HollowArcher = {
     archer.setData("state", "reload");
     archer.setData("reloadUntil", scene.time.now + C.reloadMs);
     archer.anims.play("archer_release");
-    HollowArcher.syncGlint(archer);
     Sfx.play(scene, "bow_release", 0.8);
 
     if (scene.hasWallBetween(archer.x, spawnY, spawnX, spawnY)) {
@@ -282,10 +238,33 @@ const HollowArcher = {
     archer.setData("arrow", arrow);
   },
 
+  // White fading streak behind a flying arrow, so the knight sees it coming.
+  drawTrail(scene, arrow) {
+    const dir = Math.sign(arrow.body.velocity.x);
+    let trail = arrow.getData("trail");
+    if (!trail) {
+      trail = scene.add.graphics().setDepth(10);
+      arrow.setData("trail", trail);
+      arrow.once("destroy", () => trail.destroy());
+    }
+    // A deflected arrow turns around: the streak restarts from the turn.
+    if (dir !== arrow.getData("trailDir")) arrow.setData({ trailDir: dir, trailFrom: arrow.x });
+    const length = Math.min(56, Math.abs(arrow.x - arrow.getData("trailFrom")));
+    const tail = Math.round(arrow.x - dir * 14);
+    const y = Math.round(arrow.y);
+    trail.clear();
+    for (let d = 0; d < length; d += 8) {
+      const w = Math.min(8, length - d);
+      trail.fillStyle(0xffffff, 0.9 * (1 - d / 56));
+      trail.fillRect(dir > 0 ? tail - d - w : tail + d, y - 1, w, 3);
+    }
+  },
+
   update(scene, time) {
     const C = ARCHER_CONFIG;
     const wb = scene.physics.world.bounds;
     scene.arrows.getChildren().slice().forEach((arrow) => {
+      HollowArcher.drawTrail(scene, arrow);
       if (
         Math.abs(arrow.x - arrow.getData("startX")) > C.arrowRange ||
         arrow.x < wb.left - 32 ||
@@ -299,7 +278,6 @@ const HollowArcher = {
       if (archer.getData("state") === "idle" && scene.player && (Math.abs(archer.y - scene.player.y) > 960 || Math.abs(archer.x - scene.player.x) > 1100)) {
         return;
       }
-      HollowArcher.syncGlint(archer);
       if (archer.getData("hp") <= 0) return;
 
       const state = archer.getData("state");
@@ -382,7 +360,6 @@ const HollowArcher = {
           archer.setData("state", "idle"); // lowers the bow when the knight hides
           archer.anims.play("archer_idle");
           HollowArcher.stopDrawSound(archer);
-          HollowArcher.syncGlint(archer);
         }
       } else if (state === "reload") {
         const releasing = archer.anims.isPlaying && archer.anims.currentAnim?.key === "archer_release";

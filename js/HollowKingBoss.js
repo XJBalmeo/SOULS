@@ -392,7 +392,6 @@ const HollowKingBoss = {
     if (!boss.weigh.erupted && t >= W.damageAt) {
       boss.weigh.erupted = true;
       Sfx.play(scene, "hk_judge_erupt", 0.92);
-      if (scene.shakeCamera) scene.shakeCamera(160, 0.004);
     }
     // Mark: frame 0 opens (70 ms), then 1-4 flicker.
     const mark = t < W.warnAt + 70 ? 0 : 1 + (Math.floor((t - W.warnAt - 70) / 90) % 4);

@@ -34,28 +34,28 @@ const CarrionCrow = {
     scene.createAnimOnce({
       key: "crow_idle",
       frames: scene.anims.generateFrameNumbers("crow_idle"),
-      frameRate: 12,
+      frameRate: 24,
       repeat: -1,
     });
     scene.createAnimOnce({
       key: "crow_telegraph",
-      frames: timed("crow_telegraph", [95, 120, 150, 185]),
+      frames: timed("crow_telegraph", [55, 40, 45, 75, 70, 80, 105, 80]),
       repeat: 0,
     });
     scene.createAnimOnce({
       key: "crow_dive",
       frames: scene.anims.generateFrameNumbers("crow_dive"),
-      frameRate: 14,
+      frameRate: 28,
       repeat: -1,
     });
     scene.createAnimOnce({
       key: "crow_hurt",
-      frames: timed("crow_hurt", [55, 65, 65, 50]),
+      frames: timed("crow_hurt", [30, 25, 40, 25, 35, 30, 25, 25]),
       repeat: 0,
     });
     scene.createAnimOnce({
       key: "crow_death",
-      frames: timed("crow_death", [65, 75, 85, 95, 110, 280]),
+      frames: timed("crow_death", [60, 45, 45, 70, 50, 50, 70, 60, 260]),
       repeat: 0,
     });
   },
@@ -169,17 +169,67 @@ const CarrionCrow = {
       return;
     }
     if (crow.getData("state") === "stunned") return;
-    crow.setData({ state: "hurt", hurtUntil: scene.time.now + 220 });
+    crow.setData({ state: "hurt", hurtUntil: scene.time.now + 235 });
     crow.setAngle(-10 * hitDir);
     crow.setVelocity(hitDir * 52, 0);
     crow.anims.play("crow_hurt", true);
+  },
+
+  // White dive trail like the arrow's, but drawn along the path the crow has
+  // flown, so it follows any angle. It starts at a spot inside the bird that
+  // is solid in every dive frame (frame pixel 55,43, within 10.5 px), so its
+  // blunt end is never seen. No other pose covers that spot, so the trail goes
+  // as soon as the dive ends.
+  drawTrail(scene, crow) {
+    let pts = crow.getData("trailPts") || [];
+    if (crow.getData("state") === "dive" && crow.getData("hp") > 0) {
+      // body.center is the frame centre (50,50), current even before the sprite syncs.
+      const c = crow.body.center;
+      const ox = crow.flipX ? -5 : 5;
+      const cos = Math.cos(crow.rotation);
+      const sin = Math.sin(crow.rotation);
+      pts.unshift({ x: c.x + ox * cos + 7 * sin, y: c.y + ox * sin - 7 * cos });
+      pts.length = Math.min(pts.length, 80);
+    } else {
+      pts = [];
+    }
+    crow.setData("trailPts", pts);
+
+    let trail = crow.getData("trail");
+    if (!trail) {
+      if (!pts.length) return;
+      trail = scene.add.graphics().setDepth(crow.depth - 1);
+      crow.setData("trail", trail);
+      crow.once("destroy", () => trail.destroy());
+    }
+    trail.clear();
+    // Fading 8 px bands, 21 px wide across the flight line at any angle.
+    let d = 0;
+    for (let i = 1; i < pts.length && d < 72; i++) {
+      const a = pts[i - 1];
+      const step = Math.hypot(pts[i].x - a.x, pts[i].y - a.y);
+      if (!step) continue;
+      const ux = (pts[i].x - a.x) / step;
+      const uy = (pts[i].y - a.y) / step;
+      // Split the piece where it crosses into the next alpha band.
+      for (let s = 0; s < step && d < 72; ) {
+        const len = Math.min(step - s, 8 - (d % 8), 72 - d);
+        const at = (t, side) => ({ x: a.x + ux * t - uy * side, y: a.y + uy * t + ux * side });
+        trail.fillStyle(0xffffff, 0.9 * (1 - (Math.floor(d / 8 + 1e-6) * 8) / 72));
+        trail.fillPoints([at(s, -10.5), at(s + len, -10.5), at(s + len, 10.5), at(s, 10.5)], true);
+        s += len;
+        d += len;
+      }
+    }
   },
 
   update(scene, time) {
     const C = CROW_CONFIG;
     const p = scene.player.body.center;
     scene.crows.getChildren().forEach((crow) => {
-      if (!crow.active || crow.getData("hp") <= 0) return;
+      if (crow.body) CarrionCrow.drawTrail(scene, crow);
+      if (!crow.active) return;
+      if (crow.getData("hp") <= 0) return;
       const state = crow.getData("state");
       if (state === "patrol" && (Math.abs(crow.y - p.y) > 960 || Math.abs(crow.x - p.x) > 1100)) {
         if (crow.body && (crow.body.velocity.x !== 0 || crow.body.velocity.y !== 0)) crow.setVelocity(0, 0);

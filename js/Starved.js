@@ -12,7 +12,7 @@ const STARVED_CONFIG = {
   lungeMs: 300,          // the dangerous part
   lungeSpeed: 460,       // px/s during the lunge (about 140 px)
   lungeDamage: 30,
-  groundFrameMs: [300, 300, 150, 150], // 900 ms on the ground
+  groundFrameMs: [70, 60, 80, 90, 100, 100, 100, 80, 70, 80, 70], // 900 ms on the ground
   cooldownMs: 2500,      // from one wind-up start to the next
   body: { w: 14, h: 46, x: 42, y: 54 }, // facing right, inside the 100x100 frame
   reach: { w: 26, h: 26, y: 8 },        // lunge grab zone in front of the body
@@ -23,7 +23,7 @@ const Starved = {
     const frame = { frameWidth: 100, frameHeight: 100 };
     const dir = "SPRITES/ENEMIES/FAMINE/";
     ["idle", "walk", "windup", "lunge", "ground", "hurt", "death"].forEach((name) => {
-      scene.load.spritesheet("starved_" + name, dir + "STARVED_" + name.toUpperCase() + ".png", frame);
+      scene.load.spritesheet("starved_" + name, dir + "STARVED_" + name.toUpperCase() + ".png?v=" + Date.now(), frame);
     });
   },
 
@@ -33,10 +33,10 @@ const Starved = {
     scene.createAnimOnce({ key: "starved_idle", frames: scene.anims.generateFrameNumbers("starved_idle"), frameRate: 16, repeat: -1 });
     scene.createAnimOnce({ key: "starved_walk", frames: scene.anims.generateFrameNumbers("starved_walk"), frameRate: 12, repeat: -1 });
     scene.createAnimOnce({ key: "starved_windup", frames: timed("starved_windup", [C.windupFrameMs, C.windupFrameMs, C.windupFrameMs, C.windupFrameMs]), repeat: 0 });
-    scene.createAnimOnce({ key: "starved_lunge", frames: timed("starved_lunge", [60, C.lungeMs - 60, 200]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_lunge", frames: timed("starved_lunge", [30, 30, (C.lungeMs - 60) / 2, (C.lungeMs - 60) / 2, 200]), repeat: 0 });
     scene.createAnimOnce({ key: "starved_ground", frames: timed("starved_ground", C.groundFrameMs), repeat: 0 });
-    scene.createAnimOnce({ key: "starved_hurt", frames: timed("starved_hurt", [45, 50, 50, 55, 55, 45, 40, 40]), repeat: 0 });
-    scene.createAnimOnce({ key: "starved_death", frames: timed("starved_death", [80, 85, 85, 90, 95, 100, 120, 300]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_hurt", frames: timed("starved_hurt", [30, 20, 50, 30, 30, 30, 20, 30]), repeat: 0 });
+    scene.createAnimOnce({ key: "starved_death", frames: timed("starved_death", [40, 60, 75, 65, 60, 55, 65, 55, 65, 55, 60, 300]), repeat: 0 });
   },
 
   setup(scene) {

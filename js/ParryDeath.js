@@ -1,37 +1,49 @@
 // Parry Death (M1.4A): the once-per-campaign encounter on the first fatal hit.
-// The knight is downed, then Death plays (owner's SPRITES/DEATHS/DEATH.png,
-// owner 2026-11-18): 19 full-screen frames of 512x288 centred on the knight.
-//   frames 1-13   100 ms   skeletal hands summon the scythe   DEATH_APPROACH
-//   frames 14-16   80 ms   the spin, looped a random number of frames,
-//                          stopping on any of the three        DEATH_APPROACH
-//   frame 17      100 ms   the scythe stands up (warning)      TELEGRAPH
-//   frame 18      350 ms   the strike: the only parryable frame SINGLE_STRIKE
-//   frame 19              the kill, drawn above the knight     NORMAL_DEATH
-// Frames 1-18 are drawn below the knight, frame 19 above him. A parry
-// (right click) during frame 18 revives with 25% HP and full stamina in the same
-// fight; a click before it, or none, is a normal death.
+// The knight is downed, then Death plays (SPRITES/DEATHS/DEATH.png, owner
+// 2026-12-22): full-screen frames of 512x288 centred on the knight, on a grid
+// of 8 columns. Sheet indices (0-based) and frame numbers of each part:
+//   0-29   spawn F01-F30, 1370 ms: hands summon the scythe      DEATH_APPROACH
+//   30-36  transition F1-F7, then 37 (the old frame 14) once    DEATH_APPROACH
+//   38-43  spin F01-F06, 40 ms, looped a random number of
+//          frames, always left after F04 or F05                 DEATH_APPROACH
+//   44-58  strike F01-F15: spin exit, wind-up, blade shine      DEATH_APPROACH
+//   59-63  strike F16 (warning) to F20 (release)                TELEGRAPH
+//   64     strike F21, 350 ms: the only parryable frame         SINGLE_STRIKE
+//   65-73  strike F22-F30: the kill, drawn above the knight,
+//          F25 impact, F30 held                                 NORMAL_DEATH
+// A parry (right click) during strike F21 revives with 25% HP and full stamina
+// in the same fight; a click before it, or none, is a normal death.
 // Contract: docs/PARRY_DEATH_CONTRACT.md.
 const PARRY_DEATH_CONFIG = {
   enabled: true,
   // Parry is the right mouse button (owner 2026-11-14). No on-screen hint.
   downedMs: 900,         // hurt (21 frames) + collapse to the ground before Death appears
-  frameMs: 100,          // frames 1-13, 17 and 19
-  spinFrames: [14, 15, 16], // 1-based frames of the spin loop
-  spinFrameMs: 80,
-  // The spin runs this many frames (random, inclusive) before frame 17, so it
-  // can stop on any of its three frames. 3-30 frames = 0.24-2.4 s.
-  spinMinFrames: 3,
-  spinMaxFrames: 30,
-  windowMs: 350,         // frame 18, the strike: the only moment a parry counts (owner 2026-11-18: was 100)
+  // Per-frame times (ms), from the NOTES.md of each approved art folder.
+  spawnMs: [80, 70, 50, 40, 40, 40, 40, 40, 50, 60, 40, 40, 40, 40, 40,
+    40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 60, 40, 80],
+  transitionMs: [80, 120, 60, 50, 50, 50, 60, 40], // the last one is the old frame 14
+  // Strike F01-F30. F21 lasts windowMs instead, and F30 is held for failMs.
+  strikeMs: [40, 40, 40, 40, 50, 60, 70, 60, 60, 60, 60, 60, 60, 60, 60, 100, 50, 30, 30, 30, 350,
+    30, 30, 30, 80, 50, 70, 60, 70, 90],
+  frameMs: null,         // test seam: one time for every spawn, transition and strike frame
+  spinFrames: [39, 40, 41, 42, 43, 44], // 1-based sheet frames of the spin loop
+  spinFrameMs: 40,
+  // The spin runs a random number of frames in these bounds (inclusive), ending
+  // on one of spinExitFrames (1-based within the loop): the strike follows on
+  // cleanly from F05 or F04, never from F06.
+  spinMinFrames: 6,
+  spinMaxFrames: 60,
+  spinExitFrames: [4, 5],
+  windowMs: 350,         // strike F21: the only moment a parry counts (owner 2026-11-18: was 100)
   successMs: 1000,       // freeze on the last parry frame (crack screen) before the white flash
   successFlashMs: 300,   // the white flash that clears the crack screen
   // With the flash, right after the freeze, the screen shakes (owner 2026-11-18).
   successShakeMs: 300,
   successShakeIntensity: 0.004, // as calm as the spawn shake (SPAWN_CONFIG.spawnShakeIntensity)
-  failMs: 600,           // frame 19 stays this long before the fade to black
+  failMs: 600,           // the kill's last frame is held this long before the fade to black
   reviveMs: 500,
   reviveInvulnerableMs: 1500,
-  earlyPressFails: true, // pressing before frame 18 spends the attempt
+  earlyPressFails: true, // pressing before strike F21 spends the attempt
   // Where the 512x288 frame's centre sits relative to the knight's sprite
   // centre (world px). 0, 0 = the knight in the middle of the screen.
   offsetX: 0,
@@ -84,27 +96,40 @@ class ParryDeathEncounter {
       !!campaign && !campaign.parryDeathUsed;
   }
 
-  // How many 80 ms spin frames play before frame 17.
+  // True if the spin may be left after its n-th frame.
+  isSpinExit(n) {
+    const C = PARRY_DEATH_CONFIG;
+    return C.spinExitFrames.includes(((n - 1) % C.spinFrames.length) + 1);
+  }
+
+  // How many spin frames play before the strike.
   rollSpinFrames() {
     const C = PARRY_DEATH_CONFIG;
     if (C.forcedSpinFrames !== null && C.forcedSpinFrames !== undefined) return C.forcedSpinFrames;
+    const counts = [];
+    for (let n = C.spinMinFrames; n <= C.spinMaxFrames; n++) if (this.isSpinExit(n)) counts.push(n);
     const r = (C.rng || Math.random)();
-    return C.spinMinFrames + Math.min(Math.floor(r * (C.spinMaxFrames - C.spinMinFrames + 1)), C.spinMaxFrames - C.spinMinFrames);
+    return counts[Math.min(Math.floor(r * counts.length), counts.length - 1)];
   }
 
   // The frame-by-frame plan: { frame (0-based), ms, state }.
   buildTimeline() {
     const C = PARRY_DEATH_CONFIG;
     const t = [];
-    const spinStart = C.spinFrames[0] - 1;
-    for (let f = 0; f < spinStart; f++) t.push({ frame: f, ms: C.frameMs, state: "DEATH_APPROACH" });
+    const ms = (own) => (C.frameMs === null ? own : C.frameMs);
+    C.spawnMs.concat(C.transitionMs).forEach((own, f) => t.push({ frame: f, ms: ms(own), state: "DEATH_APPROACH" }));
     this.spinCount = this.rollSpinFrames();
     for (let i = 0; i < this.spinCount; i++) {
-      t.push({ frame: C.spinFrames[i % C.spinFrames.length] - 1, ms: C.spinFrameMs, state: "DEATH_APPROACH", spin: true });
+      t.push({ frame: C.spinFrames[i % C.spinFrames.length] - 1, ms: C.spinFrameMs, state: "DEATH_APPROACH", spin: i + 1 });
     }
-    t.push({ frame: 16, ms: C.frameMs, state: "TELEGRAPH" });
-    t.push({ frame: 17, ms: C.windowMs, state: "SINGLE_STRIKE" });
-    t.push({ frame: 18, ms: Infinity, state: "NORMAL_DEATH" });
+    const strikeStart = C.spinFrames[C.spinFrames.length - 1]; // 0-based sheet index of strike F01
+    C.strikeMs.forEach((own, i) => {
+      const n = i + 1; // strike frame number
+      const state = n < 16 ? "DEATH_APPROACH" : n < 21 ? "TELEGRAPH" : n === 21 ? "SINGLE_STRIKE" : "NORMAL_DEATH";
+      // The last frame stays on screen (update counts failMs on it).
+      const time = n === C.strikeMs.length ? Infinity : n === 21 ? C.windowMs : ms(own);
+      t.push({ frame: strikeStart + i, ms: time, state });
+    });
     return t;
   }
 
@@ -196,7 +221,9 @@ class ParryDeathEncounter {
         if (t >= C.reviveMs) this.finishRevive();
         break;
       case "NORMAL_DEATH":
-        if (t >= C.failMs) this.finishFail();
+        // Impact through the hold, then the fade to death.
+        this.advanceFrames(delta);
+        if (this.step === this.timeline.length - 1 && this.stepMs >= C.failMs) this.finishFail();
         break;
     }
   }
@@ -218,7 +245,8 @@ class ParryDeathEncounter {
   // Steps through the timeline by game time (frozen while paused).
   advanceFrames(delta) {
     this.stepMs += delta;
-    while (this.state !== "NORMAL_DEATH" && this.stepMs >= this.timeline[this.step].ms) {
+    // A parry stops the frames where they are.
+    while (this.state !== "PARRY_SUCCESS" && this.stepMs >= this.timeline[this.step].ms) {
       this.stepMs -= this.timeline[this.step].ms;
       this.enterStep(this.step + 1);
     }
@@ -238,7 +266,7 @@ class ParryDeathEncounter {
       this.windowOpenAt = this.elapsedMs;
       this.setPhase("SINGLE_STRIKE");
     } else if (step.state === "NORMAL_DEATH") {
-      this.reaper.setDepth(DEATH_CONFIG.dimDepth + 2); // frame 19: the scythe in front of the knight
+      this.reaper.setDepth(DEATH_CONFIG.dimDepth + 2); // strike F22 on: the scythe in front of the knight
       if (this.outcome === null) this.resolve("fail", "late");
       else this.setPhase("NORMAL_DEATH");
     }
@@ -264,7 +292,7 @@ class ParryDeathEncounter {
     if (outcome === "success") {
       // Owner 2026-11-14: the dim becomes the crack screen at once, the parry
       // plays and freezes on its last frame; the flash comes in endSuccessFreeze.
-      // Death holds frame 18 (the blocked strike).
+      // Death holds strike F21 (the blocked strike).
       this.track(Sfx.play(scene, "parry_clang", 0.95));
       this.track(Sfx.play(scene, "parry_death_shatter", 1.0));
       const p = scene.player;
@@ -276,12 +304,14 @@ class ParryDeathEncounter {
     }
     this.track(Sfx.play(scene, "parry_fail"));
     if (this.state === "NORMAL_DEATH" || this.timeline[this.step].state === "NORMAL_DEATH") {
-      this.setPhase("NORMAL_DEATH"); // late: frame 19 is already showing
+      this.setPhase("NORMAL_DEATH"); // late: the kill is already showing
       return;
     }
-    // Early: Death goes on to the kill without parryable frames; the spin
-    // ends after the frame it is on. Frame 19 then leads to the death (failMs).
-    const rest = this.timeline.slice(this.step + 1).filter((s) => !s.spin);
+    // Early: Death goes on to the kill, which can no longer be parried; the
+    // spin ends at its next exit frame. The kill then leads to the death.
+    let exit = Math.max(this.timeline[this.step].spin || 0, 1);
+    while (!this.isSpinExit(exit)) exit++;
+    const rest = this.timeline.slice(this.step + 1).filter((s) => !s.spin || s.spin <= exit);
     this.timeline = this.timeline.slice(0, this.step + 1).concat(rest);
   }
 

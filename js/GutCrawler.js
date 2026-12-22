@@ -1,6 +1,6 @@
 // Gut Crawler (Famine regular enemy #6):
 // Low-profile quadrupedal skeletal-feral hound that skitters close to the floor
-// (dodgeable by jumping cleanly over it), crouches in an amber-eyed telegraph,
+// (dodgeable by jumping cleanly over it), crouches in a telegraph,
 // and performs a fast horizontal rush (parryable & stunnable via right-click Guard).
 const CRAWLER_CONFIG = {
   hp: 2,
@@ -31,12 +31,14 @@ const GutCrawler = {
 
   createAnims(scene) {
     const timed = (key, durations) => durations.map((duration, frame) => ({ key, frame, duration }));
-    scene.createAnimOnce({ key: "crawler_idle", frames: scene.anims.generateFrameNumbers("crawler_idle"), frameRate: 9, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_skitter", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 13, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_telegraph", frames: timed("crawler_telegraph", [90, 100, 120, 150]), repeat: 0 });
-    scene.createAnimOnce({ key: "crawler_rush", frames: scene.anims.generateFrameNumbers("crawler_rush"), frameRate: 16, repeat: -1 });
-    scene.createAnimOnce({ key: "crawler_hurt", frames: timed("crawler_hurt", [55, 65, 65, 50]), repeat: 0 });
-    scene.createAnimOnce({ key: "crawler_death", frames: timed("crawler_death", [65, 70, 80, 90, 110, 260]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_idle", frames: scene.anims.generateFrameNumbers("crawler_idle"), frameRate: 18, repeat: -1 });
+    scene.createAnimOnce({ key: "crawler_skitter", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 25, repeat: -1 });
+    // Same frames, faster, so the paws do not slide at chase speed.
+    scene.createAnimOnce({ key: "crawler_chase", frames: scene.anims.generateFrameNumbers("crawler_skitter"), frameRate: 48, repeat: -1 });
+    scene.createAnimOnce({ key: "crawler_telegraph", frames: timed("crawler_telegraph", [45, 45, 30, 30, 40, 35, 50, 35, 35, 45, 70]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_rush", frames: timed("crawler_rush", [35, 35, 35, 35, 35, 35, 30, 30, 30, 30, 30, 30, 30, 30]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_hurt", frames: timed("crawler_hurt", [18, 20, 17, 30, 17, 18, 35, 30, 25, 25]), repeat: 0 });
+    scene.createAnimOnce({ key: "crawler_death", frames: timed("crawler_death", [20, 45, 22, 24, 24, 20, 20, 40, 45, 45, 50, 320]), repeat: 0 });
   },
 
   setup(scene) {
@@ -225,7 +227,8 @@ const GutCrawler = {
       }
       GutCrawler.face(crawler, dir);
       if (crawler.body.blocked.down) crawler.setVelocityX(dir * speed);
-      if (crawler.anims.currentAnim?.key !== "crawler_skitter") crawler.anims.play("crawler_skitter", true);
+      const gait = speed === C.chaseSpeed ? "crawler_chase" : "crawler_skitter";
+      if (crawler.anims.currentAnim?.key !== gait) crawler.anims.play(gait, true);
     });
   },
 };
